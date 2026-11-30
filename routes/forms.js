@@ -8,7 +8,7 @@ const router     = express.Router();
 
 // ─── Mailer ──────────────────────────────────────────────────────────────────
 function createTransporter() {
-  return nodemailer.createTransporter({
+  return nodemailer.createTransport({
     host:   process.env.SMTP_HOST || 'smtp.hostinger.com',
     port:   parseInt(process.env.SMTP_PORT) || 465,
     secure: process.env.SMTP_SECURE !== 'false',
