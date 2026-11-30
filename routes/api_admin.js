@@ -474,8 +474,24 @@ router.post('/collections/:key', requireAuth, async (req, res, next) => {
           itemData.sortOrder = existing.reduce((max, c) => Math.max(max, Number(c.sortOrder) || 0), 0) + 1;
         }
       }
+
+      // Standardize Live / Draft status across all collections
+      const isExplicitDraft = req.body.status === 'draft' || req.body.isDraft === true || req.body.isDraft === 'true';
+      const isExplicitLive = req.body.status === 'published' || req.body.status === 'live' || req.body.isPublished === true || req.body.isActive === true;
+      let finalDraft = false;
+      if (isExplicitDraft) {
+        finalDraft = true;
+      } else if (isExplicitLive) {
+        finalDraft = false;
+      } else {
+        finalDraft = itemData.isActive === false || itemData.isPublished === false || itemData.status === 'draft';
+      }
+      itemData.status = finalDraft ? 'draft' : 'published';
+      itemData.isActive = !finalDraft;
+      itemData.isPublished = !finalDraft;
+
       const saved = await cmsStore.saveItem(key, itemData);
-      res.json({ success: true, message: 'Item saved successfully', data: saved });
+      res.json({ success: true, message: finalDraft ? 'Saved as Draft' : 'Published Live', data: saved });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }
@@ -490,9 +506,26 @@ router.patch('/collections/:key/:id/toggle', requireAuth, async (req, res) => {
     try {
       const item = cmsStore.getItem(key, id);
       if (!item) return res.status(404).json({ success: false, error: 'Item not found' });
-      const newStatus = !(item.isActive !== false);
-      const updated = await cmsStore.saveItem(key, { ...item, isActive: newStatus });
-      res.json({ success: true, message: `Status changed to ${newStatus ? 'Active' : 'Paused'}`, data: updated });
+
+      const currentlyDraft = item.status === 'draft' || item.isActive === false || item.isPublished === false;
+      let targetDraft;
+      if (req.body && req.body.status) {
+        targetDraft = req.body.status === 'draft';
+      } else {
+        targetDraft = !currentlyDraft;
+      }
+      const newStatus = targetDraft ? 'draft' : 'published';
+      const updated = await cmsStore.saveItem(key, {
+        ...item,
+        status: newStatus,
+        isActive: !targetDraft,
+        isPublished: !targetDraft
+      });
+      res.json({
+        success: true,
+        message: targetDraft ? 'Moved to Drafts (Hidden from site)' : 'Published Live to the site! ✦',
+        data: updated
+      });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }
