@@ -71,6 +71,10 @@
           index: i,
           title:   (li.querySelector('h3')?.textContent || '').trim(),
           tagline: (li.querySelector('p')?.textContent  || '').trim(),
+          // <strong> in the source line = highlighted phrase on the card
+          tagParts: [...(li.querySelector('p')?.childNodes || [])].map(n => ({
+            text: n.textContent, hl: n.nodeName === 'STRONG'
+          })),
           tags:    [...li.querySelectorAll('ul > li')].map(t => t.textContent.trim()),
           media: {
             src,
@@ -87,10 +91,26 @@
       const num = h('span', 'card__num');   num.textContent = pad2(d.index + 1);
       const ttl = h('h3', 'card__title');   ttl.textContent = d.title;
       ttl.style.setProperty('--len', Math.max(12, d.title.length));
-      const tag = h('p',  'card__tag');     tag.textContent = d.tagline;
+      const tag = h('p',  'card__tag');
+      d.tagParts.forEach(p => {
+        if (!p.hl) { tag.append(document.createTextNode(p.text)); return; }
+        const hl = h('span', 'card__hl'); hl.textContent = p.text; tag.append(hl);
+      });
+      if (!tag.textContent.trim()) tag.textContent = d.tagline;
       const ul  = h('ul', 'card__list');
       d.tags.slice(0, 4).forEach(t => { const li = h('li'); li.textContent = t; ul.append(li); });
-      card.append(num, ttl, tag, ul);
+
+      // "01 / 05" + a dash per service; the first card also nudges people to scroll
+      const prog = h('div', 'card__prog'); prog.setAttribute('aria-hidden', 'true');
+      const count = h('span', 'card__count');
+      const cur = h('b'); cur.textContent = pad2(d.index + 1);
+      count.append(cur, document.createTextNode(' / ' + pad2(this.count)));
+      const dashes = h('span', 'card__dashes');
+      for (let k = 0; k < this.count; k++) { const i = h('i'); if (k === d.index) i.className = 'on'; dashes.append(i); }
+      prog.append(count, dashes);
+      if (d.index === 0 && this.count > 1) { const hint = h('span', 'card__hint'); hint.textContent = 'Scroll ↓'; prog.append(hint); }
+
+      card.append(prog, num, ttl, tag, ul);
 
       const media = h('div', 'media');
       let video = null;

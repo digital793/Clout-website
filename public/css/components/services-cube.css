@@ -85,9 +85,23 @@
 }
 .svc .card > *{position:absolute;left:0;right:0;margin:0;color:inherit;font-family:inherit;text-transform:none}
 .svc .card__num{
-  top:21.6%;transform:translateY(-50%);
-  font-size:39.5cqmin;font-weight:700;line-height:1;letter-spacing:-.02em;
+  top:24%;transform:translateY(-50%);
+  font-size:36cqmin;font-weight:700;line-height:1;letter-spacing:-.02em;
+  /* outlined (like the hero's "WE'RE HERE TO FIX THAT.") so the service name reads first */
+  color:transparent;-webkit-text-stroke:max(1.5px,.55cqmin) var(--svc-ink);
 }
+/* progress: "01 / 05" + one dash per service, top of the card */
+.svc .card__prog{
+  top:3.6%;display:flex;align-items:center;justify-content:center;gap:1.6cqmin;
+  font-size:2.1cqmin;font-weight:600;letter-spacing:.14em;line-height:1;
+}
+.svc .card__count b{font-weight:800}
+.svc .card__dashes{display:flex;gap:.8cqmin}
+.svc .card__dashes i{width:3.6cqmin;height:.55cqmin;border-radius:1cqmin;background:var(--svc-ink);opacity:.22}
+.svc .card__dashes i.on{opacity:1}
+.svc .card__hint{opacity:.7;animation:svc-nudge 1.6s ease-in-out infinite}
+@keyframes svc-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(.6cqmin)}}
+@media (prefers-reduced-motion:reduce){.svc .card__hint{animation:none}}
 .svc .card__title{
   top:46.9%;transform:translateY(-50%);
   font-size:min(7.9cqmin,calc(128cqw / var(--len,12))); /* long titles shrink to fit (--len set by JS) */
@@ -97,8 +111,14 @@
 .svc .card__tag{
   top:60.4%;transform:translateY(-50%);
   left:8%;right:8%;
-  font-size:2.65cqmin;font-weight:400;line-height:1.35;
-  color:rgba(6,5,5,.72);text-wrap:balance;
+  font-size:3.15cqmin;font-weight:500;line-height:1.45;
+  color:var(--svc-ink);text-wrap:balance;
+}
+/* highlighted phrase in the tagline (wrap words in *stars* in the admin) */
+.svc .card__hl{
+  display:inline;background:var(--svc-ink);color:var(--svc-yellow);font-weight:700;
+  padding:.25cqmin 1.3cqmin;border-radius:99px;white-space:nowrap;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
 }
 .svc .card__list{
   list-style:none;padding:0;
@@ -143,9 +163,11 @@
   .svc .face{transform:rotateY(calc(var(--k) * 90deg)) translateZ(calc(var(--d) / 2))}
   .svc .cube--r .face{transform:rotateY(calc(var(--k) * -90deg)) translateZ(calc(var(--d) / 2))}
 
-  .svc .card__num{font-size:40.5cqmin;top:21.5%}
+  .svc .card__num{font-size:35cqmin;top:25%}
   .svc .card__title{font-size:min(9.2cqmin,calc(128cqw / var(--len,12)));top:47%}
-  .svc .card__tag{font-size:3.2cqmin;top:62%;left:7%;right:7%}
+  .svc .card__tag{font-size:3.7cqmin;top:62%;left:7%;right:7%}
+  .svc .card__prog{font-size:2.6cqmin;top:3.4%}
+  .svc .card__dashes i{width:4.4cqmin;height:.7cqmin}
   .svc .card__list{left:4.4%;right:4.4%;bottom:5.6%;font-size:3.2cqmin}
   .svc .card__list li{height:7.4cqmin}
   .svc .card__list li:nth-child(odd){padding-right:4cqmin}

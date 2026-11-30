@@ -795,7 +795,7 @@ const defaultSeed = {
     {
       "id": 1,
       "name": "Branding",
-      "line": "Identity built to convert, not just look pretty.",
+      "line": "Identity *built to convert*, not just look pretty.",
       "points": [
         "Identity",
         "Strategy",
@@ -811,7 +811,7 @@ const defaultSeed = {
     {
       "id": 2,
       "name": "Digital Marketing",
-      "line": "Culture moves fast. We build presence that keeps pace.",
+      "line": "Culture moves fast. We build presence that *keeps pace*.",
       "points": [
         "Social Media",
         "Strategy",
@@ -827,7 +827,7 @@ const defaultSeed = {
     {
       "id": 3,
       "name": "Content Creation",
-      "line": "Scroll speed is brutal. Our content survives it.",
+      "line": "Scroll speed is brutal. Our content *survives it*.",
       "points": [
         "Video Production",
         "Photography",
@@ -843,7 +843,7 @@ const defaultSeed = {
     {
       "id": 4,
       "name": "Performance Marketing",
-      "line": "Anyone can get clicks. We get customers.",
+      "line": "Anyone can get clicks. *We get customers.*",
       "points": [
         "Meta & Google Ads",
         "Funnel Optimization",
@@ -859,7 +859,7 @@ const defaultSeed = {
     {
       "id": 5,
       "name": "Web Design",
-      "line": "Your site is judged in 3 seconds. We make them count.",
+      "line": "Your site is judged in *3 seconds*. We make them count.",
       "points": [
         "UI/UX",
         "Development",
