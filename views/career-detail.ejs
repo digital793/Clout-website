@@ -1,0 +1,96 @@
+<%- include('partials/head', {
+  title,
+  meta,
+  currentPath,
+  wfPage: '6a1c8ff165d062b2a6e7b9b0',
+  bodyClass: '',
+  extraHead: "<link href=\"/css/pages/careers-graphic-designer.css\" rel=\"stylesheet\" type=\"text/css\">"
+}) %>
+
+<%- include('partials/navbar') %>
+
+<% const c = (typeof career !== 'undefined' && career) ? career : {}; %>
+
+<section id="antik-content-02" class="section-large-2 career-details">
+  <div class="container-medium career-detail">
+    <div class="topic-1">
+      <h5 class="h5-heading career-detail"><%= c.title || 'Career Opportunity' %></h5>
+      <div class="div-block-241">
+        <p class="paragraph-large no-left-padding date-time-text careers black"><%= c.openRoles || '1 Open Role' %></p>
+      </div>
+    </div>
+    <div class="div-block-241">
+      <div class="code-embed-8 w-embed"><svg width="16" height="16" viewbox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g clip-path="url(#clip0_4055_18494)">
+            <mask id="mask0_4055_18494" style="mask-type:luminance" maskunits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+              <path d="M16 0H0V16H16V0Z" fill="white"></path>
+            </mask>
+            <g mask="url(#mask0_4055_18494)">
+              <path d="M8.00189 9.44642C6.58188 9.44642 5.42188 8.29308 5.42188 6.86642C5.42188 5.43972 6.58188 4.29305 8.00189 4.29305C9.42189 4.29305 10.5819 5.44638 10.5819 6.87308C10.5819 8.29975 9.42189 9.44642 8.00189 9.44642ZM8.00189 5.29305C7.13522 5.29305 6.42188 5.99972 6.42188 6.87308C6.42188 7.74642 7.12856 8.45308 8.00189 8.45308C8.87522 8.45308 9.58189 7.74642 9.58189 6.87308C9.58189 5.99972 8.86856 5.29305 8.00189 5.29305Z" fill="#434138"></path>
+              <path d="M8.00107 15.1733C7.01441 15.1733 6.02109 14.8 5.24776 14.06C3.28109 12.1667 1.10776 9.14667 1.92776 5.55333C2.66776 2.29333 5.51443 0.833332 8.00107 0.833332C8.00107 0.833332 8.00107 0.833332 8.00774 0.833332C10.4944 0.833332 13.3411 2.29333 14.0811 5.56C14.8944 9.15333 12.7211 12.1667 10.7544 14.06C9.98107 14.8 8.98774 15.1733 8.00107 15.1733ZM8.00107 1.83333C6.06109 1.83333 3.56776 2.86667 2.90776 5.77333C2.18776 8.91333 4.16109 11.62 5.94776 13.3333C7.10107 14.4467 8.90774 14.4467 10.0611 13.3333C11.8411 11.62 13.8144 8.91333 13.1077 5.77333C12.4411 2.86667 9.94107 1.83333 8.00107 1.83333Z" fill="#434138"></path>
+            </g>
+          </g>
+          <defs>
+            <clippath id="clip0_4055_18494">
+              <rect width="16" height="16" fill="white"></rect>
+            </clippath>
+          </defs>
+        </svg>
+      </div>
+      <p class="paragraph-large no-left-padding date-time-text"><%= c.location || 'Chennai' %></p>
+      <p class="paragraph-large no-left-padding date-time-text"><strong class="dot">.</strong></p>
+      <p class="paragraph-large no-left-padding date-time-text"><%= c.employmentType || 'Full Time' %></p>
+    </div>
+  </div>
+  <div class="background">
+    <div class="background-marble"></div>
+  </div>
+</section>
+
+<section class="section-large no-top-padding">
+  <div class="container-large-3 top-padding">
+    <div class="uui-text-rich-text w-richtext">
+      <h2>Overview</h2>
+      <% if (c.overview) { %>
+        <% c.overview.split(/\n\n+/).forEach(para => { %>
+          <p><%= para %></p>
+        <% }) %>
+      <% } else if (c.shortDesc) { %>
+        <p><%= c.shortDesc %></p>
+      <% } %>
+
+      <% if (Array.isArray(c.requirements) && c.requirements.length > 0) { %>
+        <h2>Requirements</h2>
+        <ul role="list">
+          <% c.requirements.forEach(req => { %>
+            <li><%= req %></li>
+          <% }) %>
+        </ul>
+      <% } %>
+
+      <% if (Array.isArray(c.responsibilities) && c.responsibilities.length > 0) { %>
+        <h2>Responsibilities</h2>
+        <ul role="list">
+          <% c.responsibilities.forEach(resp => { %>
+            <li><%= resp %></li>
+          <% }) %>
+        </ul>
+      <% } %>
+
+      <% if (Array.isArray(c.benefits) && c.benefits.length > 0) { %>
+        <h2>What You Will Get</h2>
+        <ul role="list">
+          <% c.benefits.forEach(ben => { %>
+            <li><%= ben %></li>
+          <% }) %>
+        </ul>
+      <% } %>
+      <p>&zwj;</p>
+    </div>
+    <a href="<%= c.applyUrl || (c.employmentType === 'Internship' ? '/careers/apply-web-internship' : '/careers/apply-job') %>" class="submit-button-4 careers-detail w-button">Apply Now</a>
+  </div>
+</section>
+
+<%- include('partials/footer', {
+  extraScripts: ""
+}) %>

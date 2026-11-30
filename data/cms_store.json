@@ -2830,7 +2830,566 @@
       "ip": "192.168.1.192",
       "referrer": "",
       "time": 1795433238506
+    },
+    {
+      "path": "/",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051099
+    },
+    {
+      "path": "/about-us",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051145
+    },
+    {
+      "path": "/our-services",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051155
+    },
+    {
+      "path": "/our-works",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051166
+    },
+    {
+      "path": "/contact-us",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051179
+    },
+    {
+      "path": "/careers",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051185
+    },
+    {
+      "path": "/blog",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051199
+    },
+    {
+      "path": "/careers/internship",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051222
+    },
+    {
+      "path": "/careers/apply-job",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051234
+    },
+    {
+      "path": "/careers/apply-web-internship",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051245
+    },
+    {
+      "path": "/careers/content-creator-intern",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051252
+    },
+    {
+      "path": "/careers/content-writer-intern",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051268
+    },
+    {
+      "path": "/careers/graphic-designer-intern",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051280
+    },
+    {
+      "path": "/careers/junior-graphic-designer",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051295
+    },
+    {
+      "path": "/careers/product-manager-intern",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051304
+    },
+    {
+      "path": "/careers/project-manager-intern",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051316
+    },
+    {
+      "path": "/careers/sales-intern",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051331
+    },
+    {
+      "path": "/careers/video-editor-intern",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051345
+    },
+    {
+      "path": "/careers/web-development-intern",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051351
+    },
+    {
+      "path": "/careers/graphic-designer",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051362
+    },
+    {
+      "path": "/careers/video-editor",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051369
+    },
+    {
+      "path": "/404",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051385
+    },
+    {
+      "path": "/401",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018051401
+    },
+    {
+      "path": "/careers/senior-motion-designer",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018866501
+    },
+    {
+      "path": "/careers",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018866516
+    },
+    {
+      "path": "/careers",
+      "ip": "::1",
+      "referrer": "",
+      "time": 1796018866533
     }
   ],
-  "blogContentMigrationVersion": 1
+  "blogContentMigrationVersion": 1,
+  "careers": [
+    {
+      "id": 1,
+      "title": "Video Editor",
+      "slug": "video-editor",
+      "category": "Video & Motion",
+      "employmentType": "Full Time",
+      "location": "Chennai",
+      "openRoles": "2 Open Roles",
+      "experience": "1+ years",
+      "shortDesc": "We're looking for a Video Editor who sees the story hidden inside the footage. Someone who can take raw clips, shape narratives, and deliver content that keeps people watching. You understand that great editing is more than transitions and effects.",
+      "overview": "We're looking for a Video Editor who sees the story hidden inside the footage. Someone who can take raw clips, shape narratives, and deliver content that keeps people watching. You understand that great editing is more than transitions and effects — it's pacing, emotion, timing, and knowing exactly what to keep and what to cut.\n\nIf you care about storytelling as much as technical execution, you'll fit right in.\n\nGreat content doesn't just look good. It makes people feel something.",
+      "requirements": [
+        "1+ years of experience in video editing, post-production, content creation, or a related creative role.",
+        "Strong editing skills across formats — short-form social content, brand films, ad campaigns, YouTube videos, and everything in between.",
+        "Proficient in editing software such as Premiere Pro or equivalent. After Effects and motion graphics experience are a strong bonus.",
+        "A strong storytelling instinct that goes beyond transitions and trending audio - you understand pacing, narrative structure, audience retention, and emotional impact.",
+        "Comfortable working in a fast-paced environment without compromising quality - you can manage feedback, tight deadlines, and changing priorities effectively.",
+        "A portfolio that demonstrates versatility - not just polished edits, but clear examples of how your editing enhanced the story, message, or performance of the content."
+      ],
+      "responsibilities": [
+        "Own the post-production process end-to-end - from raw footage to final delivery.",
+        "Edit across formats: social content, ad films, brand campaigns, product videos, and YouTube content.",
+        "Edit with intent - every cut, transition, and audio choice should serve the story.",
+        "Collaborate closely with creative and strategy teams to bring ideas to life.",
+        "Stay on top of platform trends, formats, and what's actually performing - Reels, YouTube, and beyond.",
+        "Manage your own timelines, revisions, and deliverables without needing to be chased."
+      ],
+      "benefits": [
+        "Real projects from day one - brand campaigns, ad films, and content seen by real audiences.",
+        "A creative environment that values storytelling and craft - not just speed.",
+        "Direct collaboration with creative leads and strategists who push the work further.",
+        "Room to grow fast - editing, motion design, creative direction, and content strategy are all paths forward.",
+        "A team that genuinely enjoys what they build - and the people they build it with."
+      ],
+      "applyUrl": "/careers/apply-job",
+      "sortOrder": 1,
+      "isActive": true,
+      "featured": true
+    },
+    {
+      "id": 2,
+      "title": "Graphic Designer",
+      "slug": "graphic-designer",
+      "category": "Design & Creative",
+      "employmentType": "Full Time",
+      "location": "Chennai",
+      "openRoles": "2 Open Roles",
+      "experience": "2–4 years",
+      "shortDesc": "We're looking for a designer who thinks in ideas first and pixels second. Someone with a strong visual instinct, a hunger to make things that actually land, and the craft to back it up. You'll work across brand identity, social content, campaigns, and everything in between.",
+      "overview": "We're looking for a designer who thinks in ideas first and pixels second. Someone with a strong visual instinct, a hunger to make things that actually land, and the craft to back it up. You'll work across brand identity, social content, campaigns, and everything in between - for consumer brands that need to matter to the right people.\n\nIf you care about the details nobody asked you to care about, you'll fit right in.",
+      "requirements": [
+        "2–4 years of experience in graphic design, visual communication, or brand design.",
+        "A portfolio that shows range - social content, brand identity, and campaign work, not just one lane.",
+        "Proficiency in Illustrator, and Photoshop. Motion Design skills are a strong bonus.",
+        "A point of view - you should be able to tell us why a design decision works, not just that it looks good.",
+        "Comfortable taking briefs, pushing them further, and presenting the thinking behind it."
+      ],
+      "responsibilities": [
+        "Design across brand identity, social media, campaigns, digital ads, and marketing collateral.",
+        "Work closely with strategists and content leads to translate briefs into sharp visual output.",
+        "Maintain and evolve brand systems for multiple clients across categories.",
+        "Deliver work that's on-brief, on-brand, and on time — without letting quality slip under pressure.",
+        "Stay plugged into design trends, platform behaviour, and cultural movements that affect how brands show up.",
+        "Contribute ideas in concepting sessions — not just execution after the thinking is done."
+      ],
+      "benefits": [
+        "The chance to work on real brands with real stakes — not spec work or internal decks.",
+        "Direct access to founders and creative leads who will push your work and your thinking.",
+        "A culture that takes craft seriously — we care about the difference between good and great.",
+        "Room to grow fast — we promote on output, not tenure.",
+        "A team that's as invested in your growth as it is in the work."
+      ],
+      "applyUrl": "/careers/apply-job",
+      "sortOrder": 2,
+      "isActive": true,
+      "featured": true
+    },
+    {
+      "id": 3,
+      "title": "Junior Graphic Designer",
+      "slug": "junior-graphic-designer",
+      "category": "Design & Creative",
+      "employmentType": "Full Time",
+      "location": "Chennai",
+      "openRoles": "1 Open Role",
+      "experience": "0–1 year",
+      "shortDesc": "We're looking for a young designer who's hungry to learn and grow fast. Someone with sharp visual instinct, a good eye for detail, and the drive to turn briefs into work that actually lands. Freshers welcome.",
+      "overview": "We're looking for a young designer who's hungry to learn and grow fast. Someone with sharp visual instinct, a good eye for detail, and the drive to turn briefs into work that actually lands. You'll get hands-on across ad creatives, social content, and web assets - for consumer brands that need to matter to the right people.",
+      "requirements": [
+        "0–1 year experience in graphic design; freshers welcome.",
+        "Working knowledge of Photoshop and Illustrator; Canva a must; Figma is a plus.",
+        "A portfolio showing social posts, ad creatives or web assets.",
+        "A good eye for detail and willingness to iterate on feedback.",
+        "Comfortable juggling tasks across teams in a fast paced setup."
+      ],
+      "responsibilities": [
+        "Create engaging digital and social media graphics.",
+        "Assist senior designers in campaign asset creation.",
+        "Maintain branding guidelines across client assets.",
+        "Prepare production-ready design files.",
+        "Participate in brainstorming and creative concepting sessions."
+      ],
+      "benefits": [
+        "Mentorship from experienced creative directors and senior designers.",
+        "Opportunity to work on established and emerging brands.",
+        "Accelerated career progression based on talent and output.",
+        "Dynamic, fun agency atmosphere in Chennai."
+      ],
+      "applyUrl": "/careers/apply-job",
+      "sortOrder": 3,
+      "isActive": true,
+      "featured": false
+    },
+    {
+      "id": 4,
+      "title": "Product Manager Intern",
+      "slug": "product-manager-intern",
+      "category": "Product & Tech",
+      "employmentType": "Internship",
+      "location": "Chennai",
+      "openRoles": "1 Open Role (Fresher)",
+      "experience": "Fresher",
+      "shortDesc": "We're looking for a Product Manager Intern who wants to build things that actually ship. Someone curious, structured, and eager to bridge the gap between ideas, design, and execution.",
+      "overview": "We're looking for a Product Manager Intern who wants to build things that actually ship. Someone curious, structured, and eager to bridge the gap between ideas, design, and execution. You'll work closely with founders, designers, and developers to take products from concept to launch.",
+      "requirements": [
+        "Freshers, pre-final or final year students with strong analytical and problem-solving skills.",
+        "Passion for consumer tech, UI/UX, and digital products.",
+        "Clear written and verbal communication skills.",
+        "Familiarity with Figma, Notion, or product management tools is a plus.",
+        "Ability to break complex problems into simple actionable tasks."
+      ],
+      "responsibilities": [
+        "Collaborate with engineering and design to define product specifications.",
+        "Map user journeys and gather client/user feedback.",
+        "Track sprint deliverables and ensure milestones are met.",
+        "Conduct competitive benchmarking and market research.",
+        "Document feature requirements and release notes."
+      ],
+      "benefits": [
+        "Direct mentorship from founders and lead product managers.",
+        "Experience building live digital products used by real consumers.",
+        "High-impact ownership from week one.",
+        "Opportunity for a full-time PPO conversion based on performance."
+      ],
+      "applyUrl": "/careers/apply-web-internship",
+      "sortOrder": 4,
+      "isActive": true,
+      "featured": true
+    },
+    {
+      "id": 5,
+      "title": "Web Development Intern",
+      "slug": "web-development-intern",
+      "category": "Product & Tech",
+      "employmentType": "Internship",
+      "location": "Chennai",
+      "openRoles": "2 Open Roles (Fresher)",
+      "experience": "Fresher",
+      "shortDesc": "We're looking for a Web Development Intern who loves turning designs into clean, responsive, and high-performance websites with slick animations and interactions.",
+      "overview": "We're looking for a Web Development Intern who loves turning designs into clean, responsive, and high-performance websites. If you have an eye for detail, care about animations and interactions, and want to build real-world digital experiences for ambitious brands, this is for you.",
+      "requirements": [
+        "Strong foundation in HTML5, CSS3/SCSS, and modern JavaScript (ES6+).",
+        "Experience with modern web frameworks or responsive design principles.",
+        "Basic understanding of Node.js, Git, and web performance optimization.",
+        "Eye for pixel-perfect design translation and smooth micro-interactions (GSAP/CSS animation).",
+        "Eagerness to learn and build real client projects."
+      ],
+      "responsibilities": [
+        "Translate Figma designs into pixel-perfect, responsive web pages.",
+        "Implement interactions, micro-animations, and scroll effects.",
+        "Ensure cross-browser compatibility and mobile responsiveness.",
+        "Collaborate with backend engineers to integrate APIs and dynamic content.",
+        "Optimize web assets and code for speed, accessibility, and SEO."
+      ],
+      "benefits": [
+        "Hands-on experience shipping production websites for real brands.",
+        "Learn modern frontend performance, animation techniques, and full-stack integration.",
+        "One-on-one mentorship from senior developers.",
+        "Pathway to full-time junior developer role upon successful internship."
+      ],
+      "applyUrl": "/careers/apply-web-internship",
+      "sortOrder": 5,
+      "isActive": true,
+      "featured": true
+    },
+    {
+      "id": 6,
+      "title": "Content Creator Intern",
+      "slug": "content-creator-intern",
+      "category": "Content & Copywriting",
+      "employmentType": "Internship",
+      "location": "Chennai",
+      "openRoles": "1 Open Role (Fresher)",
+      "experience": "Fresher",
+      "shortDesc": "We're looking for a Content Creator Intern who lives and breathes social media, trends, and storytelling. Someone who can pick up a phone, shoot, script, and create engaging content that stops the scroll.",
+      "overview": "We're looking for a Content Creator Intern who lives and breathes social media, trends, and storytelling. Someone who can pick up a phone, shoot, script, and create engaging content that stops the scroll. If you know what makes people share, comment, and connect, let's talk.",
+      "requirements": [
+        "Comfortable on camera or behind the lens shooting viral social formats.",
+        "Deep understanding of Instagram Reels, YouTube Shorts, and viral culture.",
+        "Proficiency with mobile video editing apps (CapCut, VN, etc.).",
+        "Strong scripting and narrative skills with attention-grabbing hooks.",
+        "Passion for pop culture, consumer brands, and internet trends."
+      ],
+      "responsibilities": [
+        "Ideate, script, and shoot short-form videos for agency and client social channels.",
+        "Collaborate with creative strategists to produce trend-jacking content.",
+        "Participate in on-site client shoots, events, and brand campaigns.",
+        "Analyze social metrics and iterate on hooks, formats, and audio choices.",
+        "Keep the content calendar active with fresh, engaging ideas."
+      ],
+      "benefits": [
+        "Build a killer portfolio with content reaching tens of thousands of viewers.",
+        "Access to professional studio gear, lights, and editing tools.",
+        "Creative freedom to test new formats and ideas.",
+        "Opportunity to turn into a full-time content lead."
+      ],
+      "applyUrl": "/careers/apply-web-internship",
+      "sortOrder": 6,
+      "isActive": true,
+      "featured": false
+    },
+    {
+      "id": 7,
+      "title": "Sales Intern",
+      "slug": "sales-intern",
+      "category": "Marketing & Growth",
+      "employmentType": "Internship",
+      "location": "Chennai",
+      "openRoles": "1 Open Role (Fresher)",
+      "experience": "Fresher",
+      "shortDesc": "We're looking for a driven, communicative, and hungry Sales Intern to join our business development team. You'll learn how a creative agency pitches, negotiates, and wins brand partnerships.",
+      "overview": "We're looking for a driven, communicative, and hungry Sales Intern to join our business development team. You'll learn how a creative agency pitches, negotiates, and wins brand partnerships. If you're confident, love meeting people, and want to learn sales from the ground up, apply now.",
+      "requirements": [
+        "Outgoing, confident communicator with persuasive verbal and written English.",
+        "Hunger to learn business development, client pitching, and relationship building.",
+        "Organized and proactive with email outreach and follow-ups.",
+        "Interest in advertising, branding, and digital media industry.",
+        "Tenacity and resilience in prospecting new clients."
+      ],
+      "responsibilities": [
+        "Research and identify prospective brand partners and decision makers.",
+        "Assist in preparing customized agency pitch decks and proposals.",
+        "Manage outreach through LinkedIn, email, and discovery calls.",
+        "Coordinate meetings and assist in client presentations.",
+        "Track pipeline progress in CRM and report insights to management."
+      ],
+      "benefits": [
+        "Front-row seat to deal-making with high-profile brands.",
+        "Direct coaching from agency founders on negotiation and sales psychology.",
+        "Lucrative incentive opportunities for closed client partnerships.",
+        "High probability of full-time Business Development Executive offer."
+      ],
+      "applyUrl": "/careers/apply-web-internship",
+      "sortOrder": 7,
+      "isActive": true,
+      "featured": false
+    },
+    {
+      "id": 8,
+      "title": "Content Writer Intern",
+      "slug": "content-writer-intern",
+      "category": "Content & Copywriting",
+      "employmentType": "Internship",
+      "location": "Chennai",
+      "openRoles": "1 Open Role (Fresher)",
+      "experience": "Fresher",
+      "shortDesc": "We're looking for a wordsmith who can capture brand voices, craft compelling narratives, and write copy that converts. From social captions and blog posts to pitch decks and website copy.",
+      "overview": "We're looking for a wordsmith who can capture brand voices, craft compelling narratives, and write copy that converts. From social captions and blog posts to pitch decks and website copy, you'll write across multiple formats for exciting brands.",
+      "requirements": [
+        "Flawless written English with strong grammar, tone modulation, and vocabulary.",
+        "Ability to write catchy headlines, punchy hooks, and structured long-form articles.",
+        "Portfolio or samples of articles, blogs, social posts, or creative writing.",
+        "Understanding of SEO basics and search-friendly content writing.",
+        "Receptive to creative feedback and quick turnarounds."
+      ],
+      "responsibilities": [
+        "Write engaging social media copy, captions, and script treatments.",
+        "Research and draft SEO-optimized blog posts and industry articles.",
+        "Write website copy, landing pages, and email newsletters.",
+        "Develop distinctive brand tones and copy guidelines for new clients.",
+        "Proofread and polish agency communications and decks."
+      ],
+      "benefits": [
+        "Byline on high-ranking articles and published campaigns for leading brands.",
+        "Daily feedback from senior copywriters and creative directors.",
+        "Master the craft of conversion copywriting and brand storytelling.",
+        "Full-time copywriter offer for standout performers."
+      ],
+      "applyUrl": "/careers/apply-web-internship",
+      "sortOrder": 8,
+      "isActive": true,
+      "featured": false
+    },
+    {
+      "id": 9,
+      "title": "Graphic Designer Intern",
+      "slug": "graphic-designer-intern",
+      "category": "Design & Creative",
+      "employmentType": "Internship",
+      "location": "Chennai",
+      "openRoles": "1 Open Role (Fresher)",
+      "experience": "Fresher",
+      "shortDesc": "We're looking for a hungry, creative Graphic Designer Intern to join our design studio. You'll work on brand identity, social creatives, digital campaigns, and marketing collateral under the mentorship of senior designers. Freshers welcome!",
+      "overview": "We're looking for a hungry, creative Graphic Designer Intern to join our design studio. You'll work on brand identity, social creatives, digital campaigns, and marketing collateral under the mentorship of senior designers. Freshers welcome!",
+      "requirements": [
+        "Good understanding of design principles: typography, grid, layout, and color theory.",
+        "Familiarity with Adobe Photoshop, Illustrator, and Canva. Figma is a bonus.",
+        "Portfolio of sample design projects (college work, personal projects, or redesigns).",
+        "Enthusiastic attitude with eagerness to take feedback and refine work.",
+        "Ability to meet deadlines in a fast-paced agency setting."
+      ],
+      "responsibilities": [
+        "Design social media graphics, posters, and digital ads for client accounts.",
+        "Assist senior designers in creating logo options and brand identity assets.",
+        "Format presentation decks and marketing collateral.",
+        "Prepare assets for web and print production.",
+        "Stay updated with modern visual design trends."
+      ],
+      "benefits": [
+        "Work on real client deliverables seen across digital platforms.",
+        "Rapid skill development under experienced art directors.",
+        "Access to agency design tools, mockups, and premium font libraries.",
+        "Path to junior graphic designer role upon completion."
+      ],
+      "applyUrl": "/careers/apply-web-internship",
+      "sortOrder": 9,
+      "isActive": true,
+      "featured": false
+    },
+    {
+      "id": 10,
+      "title": "Video Editor Intern",
+      "slug": "video-editor-intern",
+      "category": "Video & Motion",
+      "employmentType": "Internship",
+      "location": "Chennai",
+      "openRoles": "1 Open Role (Fresher)",
+      "experience": "Fresher",
+      "shortDesc": "We're looking for a Video Editor Intern who understands pacing, music sync, and modern social video formats (Reels, TikTok, YouTube Shorts). You'll work alongside our video team to edit fast-paced, high-engagement content for top brands.",
+      "overview": "We're looking for a Video Editor Intern who understands pacing, music sync, and modern social video formats (Reels, TikTok, YouTube Shorts). You'll work alongside our video team to edit fast-paced, high-engagement content for top brands.",
+      "requirements": [
+        "Proficiency in Premiere Pro, Final Cut Pro, DaVinci Resolve, or CapCut.",
+        "Strong sense of timing, rhythm, audio leveling, and visual pacing.",
+        "Sample video reel or links to videos you have edited.",
+        "Basic knowledge of color grading, subtitles, and motion graphics.",
+        "Passionate about video storytelling and creator culture."
+      ],
+      "responsibilities": [
+        "Edit short-form vertical videos (Reels, Shorts) with kinetic typography and sound design.",
+        "Assist in cutting rough assemblies for brand commercials and YouTube videos.",
+        "Organize media bins, footage archives, and project files.",
+        "Create engaging video thumbnails and teaser clips.",
+        "Iterate on feedback and export videos in optimized codecs."
+      ],
+      "benefits": [
+        "Edit high-production footage shot with cinema cameras.",
+        "Learn advanced editing workflows, pacing, and color science.",
+        "Mentorship from experienced commercial video editors.",
+        "High chance of absorption into full-time video editing team."
+      ],
+      "applyUrl": "/careers/apply-web-internship",
+      "sortOrder": 10,
+      "isActive": true,
+      "featured": false
+    },
+    {
+      "id": 11,
+      "title": "Project Manager Intern",
+      "slug": "project-manager-intern",
+      "category": "Management",
+      "employmentType": "Internship",
+      "location": "Chennai",
+      "openRoles": "1 Open Role (Fresher)",
+      "experience": "Fresher",
+      "shortDesc": "We're looking for a detail-oriented Project Manager Intern to coordinate client deliverables, manage creative workflows, and ensure projects cross the finish line on time.",
+      "overview": "We're looking for a detail-oriented Project Manager Intern to coordinate client deliverables, manage creative workflows, and ensure projects cross the finish line on time. You will be the operational backbone connecting clients and creative teams.",
+      "requirements": [
+        "Exceptional organizational skills, punctuality, and attention to detail.",
+        "Clear communication and diplomatic coordination abilities.",
+        "Comfortable with task tracking tools (Notion, Trello, Asana, Google Sheets).",
+        "Problem-solving mindset under pressure.",
+        "Interest in creative agency operations and management."
+      ],
+      "responsibilities": [
+        "Track client deliverables, revisions, and project timelines across teams.",
+        "Coordinate task handoffs between writers, designers, editors, and developers.",
+        "Schedule client review calls and document meeting action items.",
+        "Ensure creative assets adhere to quality checklists before client delivery.",
+        "Help streamline internal studio workflows."
+      ],
+      "benefits": [
+        "Master project management and operations in a premier creative agency.",
+        "Direct interaction with leadership, department heads, and clients.",
+        "Develop leadership, crisis-management, and negotiation skills.",
+        "Fast-track to full-time Project Coordinator / Account Manager position."
+      ],
+      "applyUrl": "/careers/apply-web-internship",
+      "sortOrder": 11,
+      "isActive": true,
+      "featured": false
+    }
+  ]
 }

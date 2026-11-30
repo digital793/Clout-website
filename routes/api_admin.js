@@ -128,7 +128,8 @@ const keyToPrivilege = {
   blogs: 'blogs',
   team: 'team',
   testimonials: 'testimonials',
-  serviceCube: 'services'
+  serviceCube: 'services',
+  careers: 'careers'
 };
 
 // Video: a file in /videos/ or a full https link. Cover image: /images/ or /videos/ path, or https link.
@@ -371,9 +372,94 @@ router.post('/collections/:key', requireAuth, async (req, res, next) => {
             .filter(t => t.page === page)
             .reduce((max, t) => Math.max(max, Number(t.sortOrder) || 0), 0) + 1;
         }
+      } else if (key === 'careers') {
+        const title = String(req.body.title || '').trim();
+        let slug = String(req.body.slug || '').trim().toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        if (!slug && title) {
+          slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        }
+        const category = String(req.body.category || 'General').trim();
+        const employmentType = String(req.body.employmentType || 'Full Time').trim();
+        const location = String(req.body.location || 'Chennai').trim();
+        const openRoles = String(req.body.openRoles || '1 Open Role').trim();
+        const experience = String(req.body.experience || '').trim();
+        const shortDesc = String(req.body.shortDesc || req.body.overview || '').trim();
+        const overview = String(req.body.overview || req.body.shortDesc || '').trim();
+        const applyUrl = String(req.body.applyUrl || (employmentType === 'Internship' ? '/careers/apply-web-internship' : '/careers/apply-job')).trim();
+
+        if (!title) {
+          return res.status(400).json({ success: false, error: 'Position title is required.' });
+        }
+        if (!slug) {
+          return res.status(400).json({ success: false, error: 'Valid URL slug is required.' });
+        }
+
+        const parseList = val => {
+          if (Array.isArray(val)) return val.map(s => String(s).trim()).filter(Boolean);
+          if (typeof val === 'string') {
+            return val.split(/\r?\n/)
+              .map(s => s.replace(/^[-*•\d.)\s]+/, '').trim())
+              .filter(Boolean);
+          }
+          return [];
+        };
+
+        const requirements = parseList(req.body.requirements);
+        const responsibilities = parseList(req.body.responsibilities);
+        const benefits = parseList(req.body.benefits);
+
+        // Check unique slug across careers except self
+        const existing = cmsStore.getCollection('careers');
+        if (existing.some(c => c.slug === slug && String(c.id) !== String(req.body.id || ''))) {
+          return res.status(409).json({ success: false, error: `A position with URL slug "${slug}" already exists.` });
+        }
+
+        itemData = {
+          id: req.body.id ? Number(req.body.id) : undefined,
+          title,
+          slug,
+          category,
+          employmentType,
+          location,
+          openRoles,
+          experience,
+          shortDesc,
+          overview,
+          requirements,
+          responsibilities,
+          benefits,
+          applyUrl,
+          isActive: req.body.isActive !== false && req.body.isActive !== 'false',
+          featured: req.body.featured === true || req.body.featured === 'true'
+        };
+
+        const order = Number(req.body.sortOrder);
+        if (Number.isFinite(order) && order > 0) itemData.sortOrder = order;
+        if (!itemData.id && !itemData.sortOrder) {
+          itemData.sortOrder = existing.reduce((max, c) => Math.max(max, Number(c.sortOrder) || 0), 0) + 1;
+        }
       }
       const saved = await cmsStore.saveItem(key, itemData);
       res.json({ success: true, message: 'Item saved successfully', data: saved });
+    } catch (err) {
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+});
+
+router.patch('/collections/:key/:id/toggle', requireAuth, async (req, res) => {
+  const { key, id } = req.params;
+  const priv = keyToPrivilege[key];
+  if (!priv) return res.status(400).json({ success: false, error: 'Invalid collection key' });
+  return requirePrivilege(priv)(req, res, async () => {
+    try {
+      const item = cmsStore.getItem(key, id);
+      if (!item) return res.status(404).json({ success: false, error: 'Item not found' });
+      const newStatus = !(item.isActive !== false);
+      const updated = await cmsStore.saveItem(key, { ...item, isActive: newStatus });
+      res.json({ success: true, message: `Status changed to ${newStatus ? 'Active' : 'Paused'}`, data: updated });
     } catch (err) {
       res.status(500).json({ success: false, error: err.message });
     }

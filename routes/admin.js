@@ -91,6 +91,7 @@ router.get('/dashboard', requireAuth, requirePrivilege('dashboard'), async (req,
   const totalBlogs = cmsStore.getCollection('blogs').length;
   const totalTeam = cmsStore.getCollection('team').length;
   const totalCaseStudies = cmsStore.getCollection('caseStudies').length;
+  const totalCareers = cmsStore.getCollection('careers').length;
 
   res.render('admin/dashboard', {
     title: 'Executive Dashboard — Cloutgency CMS',
@@ -105,7 +106,8 @@ router.get('/dashboard', requireAuth, requirePrivilege('dashboard'), async (req,
       totalBlogs,
       totalTeam,
       totalCaseStudies,
-      totalCollectionEntries: totalServices + totalWorks + totalBlogs + totalTeam + totalCaseStudies,
+      totalCareers,
+      totalCollectionEntries: totalServices + totalWorks + totalBlogs + totalTeam + totalCaseStudies + totalCareers,
       totalSubmissions: (submissions.contact?.length || 0) + (submissions.careers?.length || 0)
     }
   });
@@ -214,6 +216,19 @@ router.get('/collections/testimonials', requireAuth, requirePrivilege('testimoni
     user: req.session.user,
     items,
     tab: req.query.page === 'about' ? 'about' : 'home'
+  });
+});
+
+// Careers & Hiring Opportunities
+router.get('/collections/careers', requireAuth, requirePrivilege('careers'), (req, res) => {
+  const items = cmsStore.getCollection('careers')
+    .slice()
+    .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+  res.render('admin/careers', {
+    title: 'Careers & Hiring Management — Cloutgency CMS',
+    activeTab: 'careers',
+    user: req.session.user,
+    items
   });
 });
 
