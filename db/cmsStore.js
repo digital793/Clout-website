@@ -309,6 +309,28 @@ const cmsStore = {
     return data.pages || defaultSeed.pages;
   },
 
+  // Replace a section outright (used for studio drafts, where removed keys must go away)
+  async replacePageSection(pageSlug, sectionKey, content) {
+    const data = loadJsonStore();
+    if (!data.pages) data.pages = {};
+    if (!data.pages[pageSlug]) data.pages[pageSlug] = {};
+    data.pages[pageSlug][sectionKey] = content;
+    saveJsonStore(data);
+
+    const pool = getPool();
+    if (pool) {
+      try {
+        await pool.query(
+          'INSERT INTO cms_page_content (page_slug, section_key, content_json) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE content_json = ?',
+          [pageSlug, sectionKey, JSON.stringify(content), JSON.stringify(content)]
+        );
+      } catch (e) {
+        console.warn('MySQL Section sync notice:', e.message);
+      }
+    }
+    return content;
+  },
+
   async updatePageSection(pageSlug, sectionKey, content) {
     const data = loadJsonStore();
     if (!data.pages) data.pages = {};

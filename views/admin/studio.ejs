@@ -33,6 +33,50 @@
     .live-link:hover { color: var(--text); }
     .publish-btn { background: var(--gold); color: #000; border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .publish-btn:disabled { opacity: .35; cursor: not-allowed; }
+    /* status pill */
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel-2); font-size: 12px; font-weight: 600; white-space: nowrap; max-width: 320px; }
+    .status-pill span { overflow: hidden; text-overflow: ellipsis; }
+    .pill-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--green); box-shadow: 0 0 0 3px rgba(46,213,115,.18); }
+    .status-pill.live { color: #b9f3cf; }
+    .status-pill.draft { color: #cfe9ff; border-color: rgba(126,200,255,.35); }
+    .status-pill.draft .pill-dot { background: #7ec8ff; box-shadow: 0 0 0 3px rgba(126,200,255,.2); }
+    .status-pill.dirty { color: #ffe680; border-color: rgba(255,215,0,.4); }
+    .status-pill.dirty .pill-dot { background: var(--gold); animation: pill-pulse 1.6s ease-in-out infinite; }
+    @keyframes pill-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,215,0,.55); } 50% { box-shadow: 0 0 0 6px rgba(255,215,0,0); } }
+    /* split action button */
+    .action { position: relative; display: inline-flex; border-radius: 10px; box-shadow: 0 6px 20px rgba(255,215,0,.12); }
+    .act-main, .act-toggle { background: var(--gold); color: #000; border: 0; font-weight: 800; cursor: pointer; transition: filter .15s, background .15s; }
+    .act-main { padding: 9px 16px; border-radius: 10px 0 0 10px; white-space: nowrap; min-width: 128px; }
+    .act-toggle { width: 34px; border-radius: 0 10px 10px 0; border-left: 1px solid rgba(0,0,0,.18); display: grid; place-items: center; }
+    .act-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; transition: transform .2s; }
+    .act-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .act-main:hover:not(:disabled), .act-toggle:hover { filter: brightness(1.07); }
+    .act-main:disabled { background: #2a2a31; color: var(--muted); cursor: default; }
+    .act-main:disabled + .act-toggle { background: #2a2a31; color: var(--text); }
+    .action:has(.act-main:disabled) { box-shadow: none; }
+    .act-menu { position: absolute; right: 0; top: calc(100% + 8px); width: 300px; background: #121217; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 6px; box-shadow: 0 18px 50px rgba(0,0,0,.65); z-index: 20; transform-origin: top right; animation: menu-in .14s ease-out; }
+    @keyframes menu-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+    .act-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 10px; color: var(--text); cursor: pointer; }
+    .act-item:hover:not(:disabled), .act-item:focus-visible { background: rgba(255,255,255,.05); outline: none; }
+    .act-item:disabled { opacity: .35; cursor: not-allowed; }
+    .ai-ico { width: 32px; height: 32px; flex: none; border-radius: 9px; display: grid; place-items: center; background: rgba(255,255,255,.05); }
+    .ai-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .ai-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .ai-txt b { font-size: 13px; }
+    .ai-txt small { font-size: 11.5px; color: var(--muted); }
+    .act-item kbd { font: 600 10px/1 ui-monospace, Consolas, monospace; color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: 3px 5px; }
+    .act-item.go .ai-ico { background: var(--gold); color: #000; }
+    .ai-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--gold); color: #000; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+    .ai-count:empty { display: none; }
+    .act-item.danger { color: #ff8a95; }
+    .act-item.danger .ai-ico { background: rgba(255,71,87,.12); }
+    .act-sep { height: 1px; background: var(--border); margin: 4px 6px; }
+    .draft-btn { background: var(--panel-2); color: var(--text); border: 1px solid rgba(255,215,0,.45); border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .draft-btn.ghost { border-color: var(--border); color: var(--muted); }
+    .draft-btn:hover:not(:disabled) { background: var(--gold-soft); }
+    .draft-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .badge.draft { color: #7ec8ff; border: 1px solid rgba(126,200,255,.45); }
+    .status.draft { color: #7ec8ff; }
 
     .body { display: grid; grid-template-columns: 270px 1fr 330px; min-height: 0; }
 
@@ -95,7 +139,7 @@
     .toast.show { opacity: 1; transform: none; }
     .toast.error { border-color: var(--red); }
 
-    @media (max-width: 1100px) { .body { grid-template-columns: 220px 1fr 280px; } .live-link, .status { display: none; } }
+    @media (max-width: 1100px) { .body { grid-template-columns: 220px 1fr 280px; } .live-link, .status-pill span { display: none; } .status-pill { padding: 8px; } }
   </style>
 </head>
 <body>
@@ -108,9 +152,19 @@
       <button type="button" data-device="tablet">Tablet</button>
       <button type="button" data-device="phone">Phone</button>
     </div>
-    <span class="status" id="status">No unpublished changes</span>
     <a href="<%= page.path %>" target="_blank" class="live-link">View page &#8599;</a>
-    <button type="button" class="publish-btn" id="publishBtn" disabled>Publish &amp; Save</button>
+    <div class="status-pill live" id="statusPill" role="status" aria-live="polite"><i class="pill-dot"></i><span id="status">Live</span></div>
+    <div class="action" id="actionWrap">
+      <button type="button" class="act-main" id="mainAction" disabled>Up to date</button>
+      <button type="button" class="act-toggle" id="menuToggle" aria-haspopup="menu" aria-expanded="false" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="act-menu" id="actionMenu" role="menu" hidden>
+        <button type="button" role="menuitem" class="act-item" id="draftBtn"><span class="ai-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></span><span class="ai-txt"><b>Save as draft</b><small>Keep your changes without going live</small></span><kbd>Ctrl S</kbd></button>
+        <button type="button" role="menuitem" class="act-item" id="editDraftBtn"><span class="ai-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></span><span class="ai-txt"><b>Edit draft</b><small>Go back to your last saved draft</small></span></button>
+        <button type="button" role="menuitem" class="act-item go" id="publishBtn"><span class="ai-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg></span><span class="ai-txt"><b>Publish live</b><small>Put every change on the website</small></span><span class="ai-count" id="publishCount"></span></button>
+        <div class="act-sep"></div>
+        <button type="button" role="menuitem" class="act-item danger" id="discardBtn"><span class="ai-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></span><span class="ai-txt"><b>Discard draft</b><small>Throw it away and go back to what's live</small></span></button>
+      </div>
+    </div>
   </header>
 
   <div class="body">
@@ -121,7 +175,7 @@
 
     <main class="canvas">
       <div class="frame-wrap" id="frameWrap">
-        <iframe id="preview" title="Page preview" src="<%= page.path %>?studio=1"></iframe>
+        <iframe id="preview" title="Page preview" src="<%= page.path %>?studio=draft"></iframe>
       </div>
       <div class="loading" id="loading">Loading preview…</div>
     </main>
@@ -155,7 +209,25 @@
 
   var fields = {};      // key -> { key, label, type, els: [], original }
   var order = [];       // keys in page order
-  var pending = {};     // key -> new value (string) or null (back to original)
+  // saved draft (on the server, not live); unpublished changes start from it
+  var DRAFT = <%- JSON.stringify(typeof draft !== 'undefined' && draft ? draft : { fields: {} }).replace(/</g, '\\u003c') %>;
+  var pending = JSON.parse(JSON.stringify(DRAFT.fields || {}));  // key -> new value (string) or null (back to original)
+  var draftBtn = document.getElementById('draftBtn');
+  var discardBtn = document.getElementById('discardBtn');
+  var editDraftBtn = document.getElementById('editDraftBtn');
+  var mainAction = document.getElementById('mainAction');
+  var menuToggle = document.getElementById('menuToggle');
+  var actionMenu = document.getElementById('actionMenu');
+  var busyLabel = '';
+  function setBusy(label) { busyLabel = label || ''; closeMenu(); updateStatus(); }
+  function openMenu() { actionMenu.hidden = false; menuToggle.setAttribute('aria-expanded', 'true'); var first = actionMenu.querySelector('.act-item:not(:disabled)'); if (first) first.focus(); }
+  function closeMenu() { actionMenu.hidden = true; menuToggle.setAttribute('aria-expanded', 'false'); }
+  function stable(o) { return JSON.stringify(Object.keys(o).sort().reduce(function (a, k) { a[k] = o[k]; return a; }, {})); }
+  var draftSnapshot = stable(pending);
+  function draftDirty() { return stable(pending) !== draftSnapshot; }
+  function hasServerDraft() { return !!DRAFT.savedAt && Object.keys(DRAFT.fields || {}).length > 0; }
+  function inDraft(key) { return DRAFT.fields && Object.prototype.hasOwnProperty.call(DRAFT.fields, key) && DRAFT.fields[key] === pending[key]; }
+  function fmtTime(iso) { var d = new Date(iso); return d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
   var selected = null;
   var doc = null;
 
@@ -223,10 +295,29 @@
 
   function updateStatus() {
     var n = Object.keys(pending).length;
+    var dirty = draftDirty();
+    var pill = document.getElementById('statusPill');
     publishBtn.disabled = n === 0;
-    publishBtn.textContent = n ? 'Publish & Save (' + n + ')' : 'Publish & Save';
-    statusEl.textContent = n ? n + ' unpublished change' + (n > 1 ? 's' : '') : 'No unpublished changes';
-    statusEl.className = 'status' + (n ? ' dirty' : '');
+    document.getElementById('publishCount').textContent = n ? String(n) : '';
+    draftBtn.disabled = !dirty;
+    editDraftBtn.disabled = !(dirty && hasServerDraft());
+    discardBtn.disabled = !(hasServerDraft() || n);
+    if (dirty) {
+      statusEl.textContent = 'Unsaved changes'; pill.className = 'status-pill dirty';
+      pill.title = n + ' change' + (n === 1 ? '' : 's') + ' not saved yet. Save as draft to keep them.';
+    } else if (hasServerDraft()) {
+      statusEl.textContent = 'Draft saved · ' + fmtTime(DRAFT.savedAt) + (DRAFT.savedBy ? ' by ' + DRAFT.savedBy : '');
+      pill.className = 'status-pill draft';
+      pill.title = n + ' change' + (n === 1 ? '' : 's') + ' in the draft, not live yet.';
+    } else {
+      statusEl.textContent = 'Live'; pill.className = 'status-pill live';
+      pill.title = 'Everything here is live on the website.';
+    }
+    // the main button is always the next sensible step
+    if (busyLabel) { mainAction.textContent = busyLabel; mainAction.disabled = true; mainAction.dataset.act = ''; }
+    else if (dirty) { mainAction.textContent = 'Save draft'; mainAction.disabled = false; mainAction.dataset.act = 'draft'; }
+    else if (n) { mainAction.textContent = 'Publish live'; mainAction.disabled = false; mainAction.dataset.act = 'publish'; }
+    else { mainAction.textContent = 'Up to date'; mainAction.disabled = true; mainAction.dataset.act = ''; }
     navList.querySelectorAll('.nav-item').forEach(function (b) {
       b.classList.toggle('changed', Object.prototype.hasOwnProperty.call(pending, b.dataset.key));
     });
@@ -271,7 +362,7 @@
   function renderInspector(f, visible) {
     var isPending = Object.prototype.hasOwnProperty.call(pending, f.key);
     var isSaved = Object.prototype.hasOwnProperty.call(SAVED, f.key);
-    var badge = isPending ? '<span class="badge pending">Unpublished</span>' : isSaved ? '<span class="badge saved">Edited</span>' : '';
+    var badge = badgeFor(f.key);
     var value = currentValue(f.key);
     var html = '<div class="panel-title">Edit</div>' +
       '<div class="field-label">' + esc(f.label) + badge + '</div>' +
@@ -304,7 +395,7 @@
         '<div class="row" style="margin-top:0"><input class="url-input" id="addUrl" placeholder="/images/photo.webp or https://…" style="flex:1">' +
         '<button type="button" class="btn" id="addUrlBtn">Add</button></div>' +
         '<div class="hint">Square images look best. The slider keeps at least 2 images.</div></div>' +
-        '<div class="note">The slider on the preview updates after you click Publish &amp; Save.</div>';
+        '<div class="note">The slider on the preview updates after you Save draft or Publish.</div>';
     } else if (f.type === 'href') {
       html += '<div class="group"><div class="group-title">Link</div>' +
         '<input class="url-input" id="valueInput" value="' + esc(value) + '">' +
@@ -400,6 +491,13 @@
     });
   }
 
+  function badgeFor(key) {
+    if (Object.prototype.hasOwnProperty.call(pending, key)) {
+      return inDraft(key) ? '<span class="badge draft">Draft</span>' : '<span class="badge pending">Unsaved</span>';
+    }
+    return Object.prototype.hasOwnProperty.call(SAVED, key) ? '<span class="badge saved">Live edit</span>' : '';
+  }
+
   function setPending(key, value) {
     // what's live now: the published edit, or the original if never edited
     var live = Object.prototype.hasOwnProperty.call(SAVED, key) ? SAVED[key] : fields[key].original;
@@ -408,9 +506,9 @@
     paint(key, value);
     updateStatus();
     var badgeHost = inspector.querySelector('.field-label');
-    if (badgeHost && !badgeHost.querySelector('.badge.pending') && pending.hasOwnProperty(key)) {
+    if (badgeHost && selected === key) {
       var old = badgeHost.querySelector('.badge'); if (old) old.remove();
-      badgeHost.insertAdjacentHTML('beforeend', '<span class="badge pending">Unpublished</span>');
+      badgeHost.insertAdjacentHTML('beforeend', badgeFor(key));
     }
     var undo = document.getElementById('undoBtn'); if (undo) undo.disabled = !pending.hasOwnProperty(key);
   }
@@ -426,7 +524,7 @@
         document.getElementById('valueInput').value = res.url;
         document.getElementById('imgPreview').src = res.url;
         setPending(f.key, res.url);
-        toast('Image uploaded — click Publish & Save to put it live');
+        toast('Image uploaded — Save draft to keep it, or Publish to put it live');
       })
       .catch(function (e) { toast(e.message, true); })
       .finally(function () { btn.disabled = false; btn.textContent = 'Upload new image'; });
@@ -435,7 +533,7 @@
   // ---------- publish ----------
   publishBtn.addEventListener('click', function () {
     var body = { fields: pending };
-    publishBtn.disabled = true; publishBtn.textContent = 'Publishing…';
+    setBusy('Publishing…');
     fetch('/api/admin/studio/' + PAGE, {
       method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body)
     })
@@ -446,10 +544,71 @@
           if (pending[k] === null) delete SAVED[k]; else SAVED[k] = pending[k];
         });
         pending = {};
+        DRAFT = { fields: {} }; draftSnapshot = stable(pending);
         toast('Published — the page is updated');
         reloadPreview();
       })
-      .catch(function (e) { toast(e.message, true); updateStatus(); });
+      .catch(function (e) { toast(e.message, true); })
+      .finally(function () { setBusy(''); });
+  });
+
+  // ---------- drafts ----------
+  draftBtn.addEventListener('click', function () {
+    setBusy('Saving draft…');
+    fetch('/api/admin/studio/' + PAGE + '/draft', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ fields: pending })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.success) throw new Error(res.error || 'Could not save the draft');
+        DRAFT = res.draft; draftSnapshot = stable(pending);
+        toast('Draft saved — not live yet. Publish when ready.');
+        reloadPreview();
+      })
+      .catch(function (e) { toast(e.message, true); })
+      .finally(function () { setBusy(''); if (selected && fields[selected]) select(selected, false); });
+  });
+
+  discardBtn.addEventListener('click', function () {
+    if (!confirm('Discard the draft? The page goes back to what is live now. This cannot be undone.')) return;
+    setBusy('Discarding…');
+    fetch('/api/admin/studio/' + PAGE + '/draft', { method: 'DELETE', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res.success) throw new Error(res.error || 'Could not discard the draft');
+        pending = {}; DRAFT = { fields: {} }; draftSnapshot = stable(pending);
+        toast('Draft discarded');
+        reloadPreview();
+      })
+      .catch(function (e) { toast(e.message, true); })
+      .finally(function () { setBusy(''); });
+  });
+
+  // Edit draft: drop unsaved edits and go back to the last saved draft
+  editDraftBtn.addEventListener('click', function () {
+    closeMenu();
+    pending = JSON.parse(JSON.stringify(DRAFT.fields || {})); draftSnapshot = stable(pending);
+    toast('Back to your saved draft');
+    updateStatus(); reloadPreview();
+  });
+
+  // split button + menu
+  mainAction.addEventListener('click', function () {
+    if (mainAction.dataset.act === 'draft') draftBtn.click();
+    else if (mainAction.dataset.act === 'publish') publishBtn.click();
+  });
+  menuToggle.addEventListener('click', function (e) { e.stopPropagation(); actionMenu.hidden ? openMenu() : closeMenu(); });
+  actionMenu.addEventListener('click', function (e) { if (e.target.closest('.act-item')) closeMenu(); });
+  document.addEventListener('click', function (e) { if (!e.target.closest('#actionWrap')) closeMenu(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeMenu();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!draftBtn.disabled) draftBtn.click(); }
+    if (!actionMenu.hidden && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      var items = [].slice.call(actionMenu.querySelectorAll('.act-item:not(:disabled)'));
+      var i = items.indexOf(document.activeElement);
+      var next = items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+      if (next) { e.preventDefault(); next.focus(); }
+    }
   });
 
   // ---------- preview frame ----------
@@ -514,7 +673,7 @@
       f.original = Object.prototype.hasOwnProperty.call(ORIGINALS, key) ? ORIGINALS[key] : readValue(f);
     });
     // keep unpublished edits visible after a reload
-    Object.keys(pending).forEach(function (k) { if (fields[k] && pending[k] !== null) paint(k, pending[k]); });
+    Object.keys(pending).forEach(function (k) { if (fields[k]) paint(k, pending[k] === null ? fields[k].original : pending[k]); });
 
     // clicking in the preview selects instead of following links
     doc.addEventListener('click', function (e) {
@@ -523,6 +682,10 @@
       if (e.target.closest && e.target.closest('a')) e.preventDefault();
     }, true);
     doc.addEventListener('submit', function (e) { e.preventDefault(); }, true);
+    doc.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!draftBtn.disabled) draftBtn.click(); }
+    });
+    doc.addEventListener('click', closeMenu);
 
     buildNav();
     if (selected && fields[selected]) select(selected, true);
@@ -540,7 +703,7 @@
   });
 
   window.addEventListener('beforeunload', function (e) {
-    if (Object.keys(pending).length) { e.preventDefault(); e.returnValue = ''; }
+    if (draftDirty()) { e.preventDefault(); e.returnValue = ''; }
   });
 })();
 </script>

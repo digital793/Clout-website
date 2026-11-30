@@ -29,6 +29,55 @@ function getEdits(page) {
   return edits;
 }
 
+// ─── Drafts ───────────────────────────────────────────────────────────────────
+// A draft is a set of unpublished changes: { key: value } where null = back to original.
+// Saved in "studio-draft-<page>" (and "studio-draft-shared" for Ready to Win) with who/when.
+// The live site never reads drafts; only the studio preview (?studio=draft, admins) does.
+const draftSlug = (page) => `studio-draft-${page}`;
+const SHARED_DRAFT_SLUG = 'studio-draft-shared';
+
+function readDraft(slug) {
+  const d = (cmsStore.getPageContent(slug) || {}).draft;
+  return d && d.fields ? d : { fields: {}, savedAt: null, savedBy: null };
+}
+
+function getDraft(page) {
+  const own = readDraft(draftSlug(page));
+  const shared = readDraft(SHARED_DRAFT_SLUG);
+  const fields = {};
+  for (const [k, v] of Object.entries(own.fields)) if (!isSharedKey(k)) fields[k] = v;
+  for (const [k, v] of Object.entries(shared.fields)) if (isSharedKey(k)) fields[k] = v;
+  // newest save wins for the "saved at / by" line
+  const latest = [own, shared].filter(d => d.savedAt).sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)))[0];
+  return { fields, savedAt: latest ? latest.savedAt : null, savedBy: latest ? latest.savedBy : null };
+}
+
+async function saveDraft(page, fields, user) {
+  const own = {}, shared = {};
+  for (const [k, v] of Object.entries(fields)) (isSharedKey(k) ? shared : own)[k] = v;
+  const meta = { savedAt: new Date().toISOString(), savedBy: user || 'admin' };
+  await cmsStore.replacePageSection(draftSlug(page), 'draft', Object.keys(own).length ? { fields: own, ...meta } : null);
+  // the shared draft (Ready to Win) is only touched when this save has shared changes,
+  // or when the editor removed the shared changes they had loaded
+  await cmsStore.replacePageSection(SHARED_DRAFT_SLUG, 'draft', Object.keys(shared).length ? { fields: shared, ...meta } : null);
+  return getDraft(page);
+}
+
+async function clearDraft(page) {
+  await cmsStore.replacePageSection(draftSlug(page), 'draft', null);
+  await cmsStore.replacePageSection(SHARED_DRAFT_SLUG, 'draft', null);
+}
+
+// published edits with a draft on top (null in the draft = original template value)
+function getDraftEdits(page) {
+  const edits = getEdits(page);
+  for (const [k, v] of Object.entries(getDraft(page).fields)) {
+    if (v === null || v === undefined) delete edits[k];
+    else edits[k] = v;
+  }
+  return edits;
+}
+
 // Only allow site paths, https links, or mailto/tel for button links
 const safeHref = (url) => {
   const u = String(url).trim();
@@ -126,9 +175,15 @@ function renderWithEdits(res, view, data, page) {
     const req = res.req || {};
     const wantsOriginal = req.query && req.query.studio === 'original' && req.session && req.session.user;
     if (wantsOriginal) return res.set('Cache-Control', 'no-store').send(html);
-    try { out = applyEdits(html, getEdits(page)); } catch (e) { console.warn('Studio edits not applied:', e.message); }
+    // the studio preview shows the saved draft on top of the live edits — admins only
+    const wantsDraft = req.query && req.query.studio === 'draft' && req.session && req.session.user;
+    try { out = applyEdits(html, wantsDraft ? getDraftEdits(page) : getEdits(page)); } catch (e) { console.warn('Studio edits not applied:', e.message); }
+    if (wantsDraft) res.set('Cache-Control', 'no-store');
     res.send(out);
   });
 }
 
-module.exports = { studioSlug, SHARED_SLUG, isSharedKey, readFields, safeHref, getEdits, applyEdits, renderWithEdits };
+module.exports = {
+  studioSlug, SHARED_SLUG, isSharedKey, readFields, safeHref, getEdits, applyEdits, renderWithEdits,
+  getDraft, saveDraft, clearDraft
+};

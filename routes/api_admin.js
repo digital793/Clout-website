@@ -24,22 +24,27 @@ router.post('/pages/:slug/:section', requireAuth, requirePrivilege('pages'), asy
 });
 
 // ─── Page Studio: publish text/image edits ──────────────────────────────────
-const { studioSlug, SHARED_SLUG, isSharedKey, readFields, safeHref } = require('../middleware/pageContent');
+const { studioSlug, SHARED_SLUG, isSharedKey, readFields, safeHref, saveDraft, clearDraft } = require('../middleware/pageContent');
 const STUDIO_PAGES = ['home', 'about'];
+
+// shared check for publish and draft saves: "section.field" keys, string or null values
+function readStudioFields(body) {
+  const input = (body && body.fields) || {};
+  const fields = {};
+  for (const [key, value] of Object.entries(input)) {
+    if (!/^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/.test(key)) return { error: `Invalid field: ${key}` };
+    if (value !== null && (typeof value !== 'string' || value.length > 20000)) return { error: `Invalid value for ${key}` };
+    fields[key] = value; // null = back to the original text
+  }
+  return { fields };
+}
 
 router.post('/studio/:page', requireAuth, requirePrivilege('pages'), async (req, res) => {
   try {
     const { page } = req.params;
     if (!STUDIO_PAGES.includes(page)) return res.status(404).json({ success: false, error: 'Unknown page' });
-    const input = (req.body && req.body.fields) || {};
-    const fields = {};
-    for (const [key, value] of Object.entries(input)) {
-      if (!/^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$/.test(key)) return res.status(400).json({ success: false, error: `Invalid field: ${key}` });
-      if (value !== null && (typeof value !== 'string' || value.length > 20000)) {
-        return res.status(400).json({ success: false, error: `Invalid value for ${key}` });
-      }
-      fields[key] = value; // null = back to the original text
-    }
+    const { fields, error } = readStudioFields(req.body);
+    if (error) return res.status(400).json({ success: false, error });
     if (!Object.keys(fields).length) return res.status(400).json({ success: false, error: 'Nothing to publish' });
     // shared sections (Ready to Win) are saved once for every page
     const pageFields = {}, sharedFields = {};
@@ -47,9 +52,37 @@ router.post('/studio/:page', requireAuth, requirePrivilege('pages'), async (req,
     const saved = {};
     if (Object.keys(pageFields).length) Object.assign(saved, await cmsStore.updatePageSection(studioSlug(page), 'fields', pageFields));
     if (Object.keys(sharedFields).length) Object.assign(saved, await cmsStore.updatePageSection(SHARED_SLUG, 'fields', sharedFields));
+    await clearDraft(page); // the draft is now live
     res.json({ success: true, message: 'Published', fields: saved });
   } catch (err) {
     console.error('Studio publish error:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ─── Page Studio: drafts (saved on the server, not live) ─────────────────────
+router.post('/studio/:page/draft', requireAuth, requirePrivilege('pages'), async (req, res) => {
+  try {
+    const { page } = req.params;
+    if (!STUDIO_PAGES.includes(page)) return res.status(404).json({ success: false, error: 'Unknown page' });
+    const { fields, error } = readStudioFields(req.body);
+    if (error) return res.status(400).json({ success: false, error });
+    const user = req.session.user && (req.session.user.username || req.session.user.email);
+    const draft = await saveDraft(page, fields, user);
+    res.json({ success: true, message: 'Draft saved', draft });
+  } catch (err) {
+    console.error('Studio draft error:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.delete('/studio/:page/draft', requireAuth, requirePrivilege('pages'), async (req, res) => {
+  try {
+    const { page } = req.params;
+    if (!STUDIO_PAGES.includes(page)) return res.status(404).json({ success: false, error: 'Unknown page' });
+    await clearDraft(page);
+    res.json({ success: true, message: 'Draft discarded' });
+  } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
 });

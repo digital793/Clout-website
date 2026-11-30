@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const cmsStore = require('../db/cmsStore');
 const { requireAuth, requirePrivilege } = require('../middleware/auth');
 const workCategories = require('../constants/workCategories');
-const { getEdits, readFields, SHARED_SLUG } = require('../middleware/pageContent');
+const { getEdits, getDraft, readFields, SHARED_SLUG } = require('../middleware/pageContent');
 const readyToWinDefaults = require('../constants/readyToWin');
 const router = express.Router();
 
@@ -141,7 +141,8 @@ router.get('/pages/:slug', requireAuth, requirePrivilege('pages'), (req, res) =>
       user: req.session.user,
       page,
       pages: editablePages,
-      edits: getEdits(page.slug)
+      edits: getEdits(page.slug),
+      draft: getDraft(page.slug)
     });
   }
   res.render('admin/pages', {
