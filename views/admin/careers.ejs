@@ -88,29 +88,29 @@
   <div class="c-stats-grid">
     <div class="c-stat-box">
       <div class="c-stat-lbl">Total Positions</div>
-      <div class="c-stat-num" id="statTotal"><%= items.length %></div>
+      <div class="c-stat-num" id="statTotal">${items.length}</div>
     </div>
     <div class="c-stat-box">
       <div class="c-stat-lbl">Active on Site</div>
-      <div class="c-stat-num green" id="statActive"><%= items.filter(x => x.isActive !== false).length %></div>
+      <div class="c-stat-num green" id="statActive">${items.filter(x => x.isActive !== false).length}</div>
     </div>
     <div class="c-stat-box">
       <div class="c-stat-lbl">Full-Time Roles</div>
-      <div class="c-stat-num gold" id="statFullTime"><%= items.filter(x => x.employmentType === 'Full Time').length %></div>
+      <div class="c-stat-num gold" id="statFullTime">${items.filter(x => x.employmentType === 'Full Time').length}</div>
     </div>
     <div class="c-stat-box">
       <div class="c-stat-lbl">Internships</div>
-      <div class="c-stat-num blue" id="statInternship"><%= items.filter(x => x.employmentType === 'Internship').length %></div>
+      <div class="c-stat-num blue" id="statInternship">${items.filter(x => x.employmentType === 'Internship').length}</div>
     </div>
   </div>
 
   <div class="c-toolbar">
     <div class="c-tabs" role="tablist">
-      <button type="button" class="c-tab active" data-filter="all">All Openings<span class="count" id="countAll">(<%= items.length %>)</span></button>
-      <button type="button" class="c-tab" data-filter="fulltime">Full Time<span class="count" id="countFullTime">(<%= items.filter(x => x.employmentType === 'Full Time').length %>)</span></button>
-      <button type="button" class="c-tab" data-filter="internship">Internships<span class="count" id="countInternship">(<%= items.filter(x => x.employmentType === 'Internship').length %>)</span></button>
-      <button type="button" class="c-tab" data-filter="active">Active Only<span class="count" id="countActiveTab">(<%= items.filter(x => x.isActive !== false).length %>)</span></button>
-      <button type="button" class="c-tab" data-filter="paused">Paused<span class="count" id="countPausedTab">(<%= items.filter(x => x.isActive === false).length %>)</span></button>
+      <button type="button" class="c-tab active" data-filter="all">All Openings<span class="count" id="countAll">(${items.length})</span></button>
+      <button type="button" class="c-tab" data-filter="fulltime">Full Time<span class="count" id="countFullTime">(${items.filter(x => x.employmentType === 'Full Time').length})</span></button>
+      <button type="button" class="c-tab" data-filter="internship">Internships<span class="count" id="countInternship">(${items.filter(x => x.employmentType === 'Internship').length})</span></button>
+      <button type="button" class="c-tab" data-filter="active">Active Only<span class="count" id="countActiveTab">(${items.filter(x => x.isActive !== false).length})</span></button>
+      <button type="button" class="c-tab" data-filter="paused">Paused<span class="count" id="countPausedTab">(${items.filter(x => x.isActive === false).length})</span></button>
     </div>
     <div class="c-search-wrap">
       <svg class="c-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
