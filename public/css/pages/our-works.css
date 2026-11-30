@@ -96,3 +96,27 @@
     display:none;
   }
 }
+
+/* ===== Our Work hand-over (works-transition.js) ===== */
+/* the section is a "sheet" that slides up over the pinned spiral */
+/* no edge, corners or shadow: the spiral fades into this section so the two read as one
+   (the fade itself is at the bottom of the hero, see works-spiral.css) */
+.ow-sheet{position:relative;z-index:3;background:linear-gradient(to bottom,rgba(6,5,5,0) 0,rgba(6,5,5,.6) 70px,rgba(6,5,5,.92) 150px,#060505 220px)}
+/* "Our Work" heading + live project count */
+.ow-heading{position:relative;display:inline-block;transform-origin:50% 100%;will-change:transform,opacity}
+.ow-count{
+  position:absolute;top:.35em;left:100%;margin-left:.35em;
+  font:600 clamp(13px,1.1vw,16px)/1 Outfit,Lufga,Arial,sans-serif;letter-spacing:.08em;
+  color:#FFD700;border:1px solid rgba(255,215,0,.5);border-radius:999px;padding:.45em .8em;white-space:nowrap;
+}
+.ow-count:empty{display:none}
+/* sliding yellow pill behind the active filter (desktop tabs) */
+.ow-tabs{position:relative}
+.ow-tabs .filter-tab{position:relative;z-index:1;background:transparent !important;transition:color .35s ease}
+.ow-tabs .filter-tab.active{color:#000 !important}
+.ow-pill{position:absolute;left:0;top:0;z-index:0;background:#FFD700;border-radius:8px;pointer-events:none;
+  transition:transform .5s cubic-bezier(.65,0,.35,1),width .5s cubic-bezier(.65,0,.35,1),height .5s cubic-bezier(.65,0,.35,1);
+  box-shadow:0 6px 24px rgba(255,215,0,.25)}
+@media (prefers-reduced-motion:reduce){.ow-pill{transition:none}}
+/* this page only: page background matches the hero fade + section (#060505) so there is no step */
+body.body-11{background-color:#060505}

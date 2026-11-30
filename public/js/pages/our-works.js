@@ -132,7 +132,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!cards.length) return;
 
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // respects "reduce motion"; ?motion=on in the address previews the animation anyway
+    if (!/[?&]motion=on\b/.test(location.search) && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       cards.forEach(card => {
         card.style.setProperty("opacity", "1", "important");
         card.style.setProperty("transform", "none", "important");
@@ -149,29 +150,27 @@ document.addEventListener("DOMContentLoaded", function () {
         card.classList.contains("Left_card_wrapper_ourwork") ||
         card.classList.contains("left_card_wraper_ourwork");
 
+      // clean "wipe up" reveal: the card is uncovered from the bottom edge while it rises a little.
+      // The right-hand card follows the left one by a beat.
+      const ease = "cubic-bezier(0.65, 0, 0.35, 1)";
+      const delay = (!isMobile() && !isLeft) ? "0.12s" : "0s";
+      // the wipe goes on the inside of the card: a fully clipped element counts as "not on
+      // screen" for the IntersectionObserver, so the outer card must stay unclipped
+      const inner = card.firstElementChild || card;
       card.style.setProperty("will-change", "opacity, transform", "important");
       card.style.setProperty("opacity", "0", "important");
-
-      if (isMobile()) {
-        card.style.setProperty("transform", isLeft ? "translateX(-50px)" : "translateX(50px)", "important");
-        card.style.setProperty("transition", "opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1)", "important");
-      } else {
-        const desktopTransform = isLeft
-          ? "translate3d(-180px, 140px, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(-14deg) skew(0deg, 0deg)"
-          : "translate3d(180px, 140px, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(14deg) skew(0deg, 0deg)";
-        card.style.setProperty("transform", desktopTransform, "important");
-        card.style.setProperty("transition", "opacity 0.45s ease-out, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)", "important");
-      }
+      card.style.setProperty("transform", isMobile() ? "translateY(40px)" : "translateY(70px)", "important");
+      card.style.setProperty("transition", `opacity .5s ease ${delay}, transform 1s ${ease} ${delay}`, "important");
+      inner.style.setProperty("will-change", "clip-path");
+      inner.style.setProperty("clip-path", "inset(100% 0% 0% 0% round 18px)");
+      inner.style.setProperty("transition", `clip-path 1s ${ease} ${delay}`);
     };
 
     const animateIn = (card) => {
       card.dataset.cardAnimated = "true";
       card.style.setProperty("opacity", "1", "important");
-      if (isMobile()) {
-        card.style.setProperty("transform", "translateX(0)", "important");
-      } else {
-        card.style.setProperty("transform", "translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg)", "important");
-      }
+      card.style.setProperty("transform", "translateY(0)", "important");
+      (card.firstElementChild || card).style.setProperty("clip-path", "inset(0% 0% 0% 0% round 0px)");
     };
 
     cards.forEach(card => setInitialState(card));
@@ -197,11 +196,7 @@ document.addEventListener("DOMContentLoaded", function () {
       resizeTimer = setTimeout(() => {
         cards.forEach(card => {
           if (card.dataset.cardAnimated === "true") {
-            if (isMobile()) {
-              card.style.setProperty("transform", "translateX(0)", "important");
-            } else {
-              card.style.setProperty("transform", "translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg)", "important");
-            }
+            animateIn(card);
           } else {
             setInitialState(card);
           }

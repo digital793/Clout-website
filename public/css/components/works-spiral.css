@@ -41,3 +41,19 @@
   background:linear-gradient(to top,rgba(0,0,0,.94) 0%,rgba(0,0,0,.78) 38%,rgba(0,0,0,.35) 72%,rgba(0,0,0,0) 100%)}}
 @keyframes ws-hero-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#works-spiral canvas,#works-spiral .ws-label{transition:none}#works-spiral .ws-title{animation:none}}
+
+/* ---- Hand-over to Our Work (works-transition.js) ---- */
+/* all hero layers sit in one box so the hero can sink back as one piece */
+#works-spiral .ws-inner{position:absolute;inset:0;transform-origin:50% 40%;will-change:transform,filter;border-radius:0}
+/* phones & small tablets: stronger fade so the headline never fights the cards */
+@media (max-width:767px){
+  #works-spiral .ws-scrim{display:block;position:absolute;left:0;right:0;bottom:0;height:min(56%,420px);pointer-events:none;z-index:1;
+    background:linear-gradient(to top,rgba(0,0,0,.96) 0%,rgba(0,0,0,.85) 40%,rgba(0,0,0,.4) 75%,rgba(0,0,0,0) 100%)}
+  #works-spiral .ws-title{text-shadow:0 4px 30px rgba(0,0,0,.85)}
+}
+/* bottom fade: the spiral melts into the black Our Work section, so hero + section read as one piece */
+#works-spiral .ws-inner::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(140px,24vh,280px);
+  pointer-events:none;z-index:1;
+  background:linear-gradient(to bottom,rgba(6,5,5,0) 0%,rgba(6,5,5,.55) 45%,rgba(6,5,5,.9) 80%,#060505 100%);
+}

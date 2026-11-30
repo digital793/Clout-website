@@ -588,20 +588,10 @@
       S.target += clamp(e.deltaX, -160, 160) * CFG.scrollSensitivity;
       return;
     }
-    S.lastWheel = performance.now(); S.lastInteraction = S.lastWheel;
-    S.target += Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 160) * CFG.scrollSensitivity;
+    // vertical wheel / page scroll no longer spins the spiral: scrolling now hands over to
+    // the Our Work section (see works-transition.js). The spiral keeps its auto-rotate,
+    // drag and horizontal-swipe controls.
   }, { passive: false });
-
-  // Page scroll while the stage is visible (touch scrolling, scrollbar, keyboard…)
-  let prevScroll = window.scrollY;
-  window.addEventListener("scroll", () => {
-    const y = window.scrollY, d = y - prevScroll;
-    prevScroll = y;
-    if (visible && performance.now() - S.lastWheel > 80) {
-      bump();
-      S.target += Math.sign(d) * Math.min(Math.abs(d), 160) * CFG.scrollSensitivity;
-    }
-  }, { passive: true });
 
   // Drag / swipe. Touch only claims HORIZONTAL gestures (touch-action: pan-y), so a
   // vertical swipe scrolls the page on to the next section like normal.
