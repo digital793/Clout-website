@@ -269,20 +269,17 @@ router.get('/careers', (req, res) => {
     'Careers — Join Our Team | Cloutgency',
     "Join the Cloutgency team! We are always looking for talented creatives, marketers, and developers. See our open positions."
   );
+  const careers = cmsStore.getCollection('careers')
+    .filter(c => c.isActive !== false)
+    .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+  pageData.careers = careers;
   res.render('careers', pageData);
 });
 
 // ─── Career Sub-pages ────────────────────────────────────────────────────────
-const careerPages = [
-  'internship', 'apply-job', 'apply-web-internship',
-  'content-creator-intern', 'content-writer-intern',
-  'graphic-designer-intern', 'product-manager-intern',
-  'project-manager-intern', 'sales-intern',
-  'video-editor-intern', 'web-development-intern',
-  'junior-graphic-designer', 'graphic-designer', 'video-editor',
-];
+const staticCareerPages = ['internship', 'apply-job', 'apply-web-internship'];
 
-careerPages.forEach(slug => {
+staticCareerPages.forEach(slug => {
   router.get(`/careers/${slug}`, (req, res) => {
     const viewName = `careers/${slug}`;
     const currentPath = `/careers/${slug}`;
@@ -290,6 +287,31 @@ careerPages.forEach(slug => {
     const description = `Apply for the ${slug.replace(/-/g, ' ')} position at Cloutgency. Join our growing team in Chennai.`;
     res.render(viewName, getPageMeta(currentPath, pageTitle, description));
   });
+});
+
+router.get('/careers/:slug', (req, res, next) => {
+  const slug = req.params.slug.replace(/\.html$/, '');
+  const currentPath = `/careers/${slug}`;
+  const career = cmsStore.getCollection('careers').find(c => c.slug === slug);
+  const customViewPath = path.join(__dirname, '..', 'views', 'careers', `${slug}.ejs`);
+
+  if (fs.existsSync(customViewPath)) {
+    const pageTitle = career ? `${career.title} — Careers | Cloutgency` : `${slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())} — Careers | Cloutgency`;
+    const description = career ? (career.shortDesc || career.overview) : `Apply for the ${slug.replace(/-/g, ' ')} position at Cloutgency. Join our growing team in Chennai.`;
+    const pageData = getPageMeta(currentPath, pageTitle, description);
+    pageData.career = career;
+    return res.render(`careers/${slug}`, pageData);
+  }
+
+  if (career) {
+    const pageTitle = `${career.title} — Careers | Cloutgency`;
+    const description = career.shortDesc || career.overview || `Apply for the ${career.title} position at Cloutgency. Join our growing team in Chennai.`;
+    const pageData = getPageMeta(currentPath, pageTitle, description);
+    pageData.career = career;
+    return res.render('career-detail', pageData);
+  }
+
+  next();
 });
 
 const legacyPageRedirects = {
@@ -317,7 +339,16 @@ Object.entries(legacyPageRedirects).forEach(([legacyPath, destination]) => {
   router.get(`/${legacyPath}`, (req, res) => res.redirect(301, destination));
 });
 
-const legacyCareerPages = careerPages.reduce((aliases, slug) => {
+const allCareerSlugs = [
+  'internship', 'apply-job', 'apply-web-internship',
+  'content-creator-intern', 'content-writer-intern',
+  'graphic-designer-intern', 'product-manager-intern',
+  'project-manager-intern', 'sales-intern',
+  'video-editor-intern', 'web-development-intern',
+  'junior-graphic-designer', 'graphic-designer', 'video-editor',
+];
+
+const legacyCareerPages = allCareerSlugs.reduce((aliases, slug) => {
   const fileSlug = ['graphic-designer', 'video-editor'].includes(slug)
     ? slug
     : `careers-${slug}`;

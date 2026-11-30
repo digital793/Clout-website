@@ -78,6 +78,12 @@ function loadJsonStore() {
     saveJsonStore(cache);
   }
 
+  // Ensure careers collection exists
+  if (cache && (!cache.careers || !Array.isArray(cache.careers) || cache.careers.length === 0)) {
+    cache.careers = JSON.parse(JSON.stringify(defaultSeed.careers || []));
+    saveJsonStore(cache);
+  }
+
   if (!cache) {
     cache = {
       users: [
@@ -99,6 +105,7 @@ function loadJsonStore() {
             'blogs',
             'team',
             'testimonials',
+            'careers',
             'assets',
             'users'
           ],
@@ -112,6 +119,8 @@ function loadJsonStore() {
       caseStudies: JSON.parse(JSON.stringify(defaultSeed.caseStudies)),
       blogs: JSON.parse(JSON.stringify(defaultSeed.blogs)),
       team: JSON.parse(JSON.stringify(defaultSeed.team)),
+      testimonials: JSON.parse(JSON.stringify(defaultSeed.testimonials || [])),
+      careers: JSON.parse(JSON.stringify(defaultSeed.careers || [])),
       submissions: {
         contact: [],
         careers: []
@@ -182,7 +191,15 @@ async function initCmsDatabase() {
     `);
 
     // 4. Dynamic Collections Tables
-    const collections = ['cms_services', 'cms_works', 'cms_case_studies', 'cms_blogs', 'cms_team'];
+    const collections = [
+      'cms_services',
+      'cms_works',
+      'cms_case_studies',
+      'cms_blogs',
+      'cms_team',
+      'cms_testimonials',
+      'cms_careers'
+    ];
     for (const tbl of collections) {
       await conn.query(`
         CREATE TABLE IF NOT EXISTS ${tbl} (
@@ -349,6 +366,31 @@ const cmsStore = {
     }
 
     saveJsonStore(data);
+
+    const pool = getPool();
+    if (pool) {
+      const collectionToTable = {
+        services: 'cms_services',
+        works: 'cms_works',
+        caseStudies: 'cms_case_studies',
+        blogs: 'cms_blogs',
+        team: 'cms_team',
+        testimonials: 'cms_testimonials',
+        careers: 'cms_careers'
+      };
+      const tbl = collectionToTable[collectionName];
+      if (tbl) {
+        try {
+          await pool.query(
+            `INSERT INTO ${tbl} (item_id, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?`,
+            [updatedItem.id, JSON.stringify(updatedItem), JSON.stringify(updatedItem)]
+          );
+        } catch (e) {
+          console.warn(`MySQL saveItem ${collectionName} warning:`, e.message);
+        }
+      }
+    }
+
     return updatedItem;
   },
 
@@ -361,6 +403,28 @@ const cmsStore = {
     const initialLen = data[collectionName].length;
     data[collectionName] = data[collectionName].filter(x => String(x.id) !== String(id));
     saveJsonStore(data);
+
+    const pool = getPool();
+    if (pool) {
+      const collectionToTable = {
+        services: 'cms_services',
+        works: 'cms_works',
+        caseStudies: 'cms_case_studies',
+        blogs: 'cms_blogs',
+        team: 'cms_team',
+        testimonials: 'cms_testimonials',
+        careers: 'cms_careers'
+      };
+      const tbl = collectionToTable[collectionName];
+      if (tbl) {
+        try {
+          await pool.query(`DELETE FROM ${tbl} WHERE item_id = ?`, [id]);
+        } catch (e) {
+          console.warn(`MySQL deleteItem ${collectionName} warning:`, e.message);
+        }
+      }
+    }
+
     return data[collectionName].length < initialLen;
   },
 
