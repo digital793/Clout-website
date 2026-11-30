@@ -84,6 +84,88 @@
       gap: 8px;
       padding-top: 12px;
       border-top: 1px solid var(--border-subtle);
+      align-items: center;
+    }
+    .col-status-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      backdrop-filter: blur(8px);
+      transition: var(--transition);
+    }
+    .col-status-badge.live { background: rgba(46,213,115,.2); color: #2ed573; border: 1px solid rgba(46,213,115,.4); }
+    .col-status-badge.draft { background: rgba(255,177,66,.25); color: #ffb142; border: 1px solid rgba(255,177,66,.5); }
+    .col-status-badge:hover { filter: brightness(1.2); }
+
+    .btn-item-status {
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid transparent;
+    }
+    .btn-item-status.is-draft { background: rgba(46,213,115,.12); color: #2ed573; border-color: rgba(46,213,115,.3); }
+    .btn-item-status.is-draft:hover { background: #2ed573; color: #000; }
+    .btn-item-status.is-live { background: rgba(255,177,66,.12); color: #ffb142; border-color: rgba(255,177,66,.3); }
+    .btn-item-status.is-live:hover { background: #ffb142; color: #000; }
+
+    .item-card.is-draft {
+      opacity: 0.82;
+      border-style: dashed;
+      border-color: rgba(255,177,66,0.35);
+    }
+
+    .col-filter-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .col-filter-tab {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255,255,255,.03);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .col-filter-tab:hover { background: rgba(255,255,255,.06); color: #fff; }
+    .col-filter-tab.active { background: var(--gold); color: #000; border-color: var(--gold); }
+    .col-filter-tab .count { opacity: .75; margin-left: 5px; font-size: 11px; }
+
+    .btn-action-draft {
+      background: rgba(255,177,66,0.15);
+      color: #ffb142;
+      border: 1px solid rgba(255,177,66,0.35);
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-action-draft:hover {
+      background: #ffb142;
+      color: #000;
     }
     .upload-zone {
       border: 2px dashed var(--border-subtle);
@@ -476,30 +558,45 @@
     </button>
   </div>
 
+  <div class="col-filter-tabs" role="tablist">
+    <button type="button" class="col-filter-tab active" data-filter="all" onclick="filterColCards('all')">All Entries<span class="count">(${items.length})</span></button>
+    <button type="button" class="col-filter-tab" data-filter="live" onclick="filterColCards('live')">Live on Site<span class="count">(${items.filter(it => it.status !== 'draft' && it.isActive !== false && it.isPublished !== false).length})</span></button>
+    <button type="button" class="col-filter-tab" data-filter="draft" onclick="filterColCards('draft')">Drafts (Hidden)<span class="count">(${items.filter(it => it.status === 'draft' || it.isActive === false || it.isPublished === false).length})</span></button>
+  </div>
+
   ${items.length === 0 ? `<div class="glass-panel" style="text-align:center;padding:60px 24px;">
     <div style="font-size:36px;margin-bottom:12px;opacity:0.25;">📂</div>
     <p style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;">No entries yet</p>
     <p style="font-size:12px;color:var(--text-muted);margin-bottom:20px;">Click below to add your first entry</p>
     <button type="button" class="btn-action-gold" onclick="document.getElementById('btnOpenNewItem').click()">+ Add First Entry</button>
-  </div>` : `<div class="items-grid">
-    ${items.map(item => `<div class="item-card" id="card_${item.id}">
-      <div class="item-card-media" style="position:relative;overflow:hidden;background:#0d0c12;">
-        ${collectionType === 'team' ? `
-          <img src="${item.image || '/images/Flower.svg'}" alt="${item.name || item.title}" style="width:100%;height:100%;object-fit:cover;transition:opacity 0.3s ease;">
-          ${item.altImage ? `<img src="${item.altImage}" alt="Hover Flip" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.3s ease;" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0'">` : ''}
-          ${item.altImage ? `<span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.8);color:#FFD700;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;border:1px solid rgba(255,215,0,0.35);pointer-events:none;">2 Images · Hover</span>` : ''}
-        ` : ((item.image || item.coverImage || item.photo) ? `<img src="${item.image || item.coverImage || item.photo}" alt="${item.title || item.name}" onerror="this.parentElement.innerHTML='<div class=no-img>No Image</div>'">` : '<div class="no-img">No Image</div>')}
-      </div>
-      <div class="item-card-body">
-        <div class="item-badge">${collectionType === 'team' ? ((item.department ? item.department.toUpperCase() + ' · ' : '') + (item.role || 'Member')) : (collectionType === 'works' ? (workCategories.find(category => category.value === item.category)?.label || item.category || 'Uncategorized') : (item.category || item.role || item.author || collectionType))}</div>
-        <h3 class="item-title">${item.name || item.title || 'Untitled'}</h3>
-        <p class="item-desc">${collectionType === 'team' ? `Flip: ${item.altName || item.name} · ${item.bio || item.role || '—'}` : (collectionType === 'works' ? `${item.client || ''}${item.highlightText ? ` · Highlight: ${item.highlightText}` : ''}${item.videoUrl ? ' · Hover video' : ''}${item.isActive === false ? ' · Hidden' : ''}` : (item.shortDesc || item.summary || item.excerpt || item.bio || '—'))}</p>
-        <div class="item-actions">
-          <button type="button" class="btn-edit-item" style="flex:1;" data-item="${JSON.stringify(item).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}" onclick="openEditModal(this.dataset.item)">Edit ✎</button>
-          <button type="button" class="btn-del-item" onclick="deleteItem('${collectionKey}',${item.id})">✕</button>
+  </div>` : `<div class="items-grid" id="colItemsGrid">
+    ${items.map(item => {
+      const isDraft = item.status === 'draft' || item.isActive === false || item.isPublished === false;
+      return `<div class="item-card ${isDraft ? 'is-draft' : 'is-live'}" id="card_${item.id}" data-card-status="${isDraft ? 'draft' : 'live'}">
+        <div class="item-card-media" style="position:relative;overflow:hidden;background:#0d0c12;">
+          <span class="col-status-badge ${isDraft ? 'draft' : 'live'}" onclick="toggleItemStatus('${collectionKey}', ${item.id})" title="${isDraft ? 'Click to Publish Live on site' : 'Click to save as Draft (hidden from site)'}">
+            ${isDraft ? 'Draft ⏻' : 'Live ●'}
+          </span>
+          ${collectionType === 'team' ? `
+            <img src="${item.image || '/images/Flower.svg'}" alt="${item.name || item.title}" style="width:100%;height:100%;object-fit:cover;transition:opacity 0.3s ease;">
+            ${item.altImage ? `<img src="${item.altImage}" alt="Hover Flip" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.3s ease;" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0'">` : ''}
+            ${item.altImage ? `<span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.8);color:#FFD700;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;border:1px solid rgba(255,215,0,0.35);pointer-events:none;">2 Images · Hover</span>` : ''}
+          ` : ((item.image || item.coverImage || item.photo) ? `<img src="${item.image || item.coverImage || item.photo}" alt="${item.title || item.name}" onerror="this.parentElement.innerHTML='<div class=no-img>No Image</div>'">` : '<div class="no-img">No Image</div>')}
         </div>
-      </div>
-    </div>`).join('')}
+        <div class="item-card-body">
+          <div class="item-badge">${collectionType === 'team' ? ((item.department ? item.department.toUpperCase() + ' · ' : '') + (item.role || 'Member')) : (collectionType === 'works' ? (workCategories.find(category => category.value === item.category)?.label || item.category || 'Uncategorized') : (item.category || item.role || item.author || collectionType))}</div>
+          <h3 class="item-title">${item.name || item.title || 'Untitled'}</h3>
+          <p class="item-desc">${collectionType === 'team' ? `Flip: ${item.altName || item.name} · ${item.bio || item.role || '—'}` : (collectionType === 'works' ? `${item.client || ''}${item.highlightText ? ` · Highlight: ${item.highlightText}` : ''}${item.videoUrl ? ' · Hover video' : ''}${isDraft ? ' · Draft' : ''}` : (item.shortDesc || item.summary || item.excerpt || item.bio || '—'))}</p>
+          <div class="item-actions">
+            <button type="button" class="btn-edit-item" style="flex:1;" data-item="${JSON.stringify(item).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}" onclick="openEditModal(this.dataset.item)">Edit ✎</button>
+            <button type="button" class="btn-item-status ${isDraft ? 'is-draft' : 'is-live'}" onclick="toggleItemStatus('${collectionKey}', ${item.id})" title="${isDraft ? 'Publish Live to website' : 'Save as Draft (Hide from site)'}">
+              ${isDraft ? '✦ Make Live' : '⏻ Draft'}
+            </button>
+            <button type="button" class="btn-del-item" onclick="deleteItem('${collectionKey}',${item.id})">✕</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
   </div>`}
 
   ${collectionType === 'blogs' ? `
@@ -519,12 +616,12 @@
         </div>
         <div class="blog-studio-topbar-right">
           <div class="blog-studio-stat-pill" id="blogTopbarStats">0 words · 1 min read</div>
-          <label class="blog-studio-toggle-label">
-            <input type="checkbox" id="itemIsPublished" checked>
-            <span>Publish Live</span>
-          </label>
-          <button type="button" class="btn-action-gold" onclick="document.getElementById('itemForm').requestSubmit()">
-            Save Article ✦
+          <input type="hidden" id="itemIsPublished" value="true">
+          <button type="button" class="btn-action-draft" onclick="saveBlogWithStatus('draft')" style="padding:7px 14px;font-size:12px;">
+            ⏻ Save as Draft
+          </button>
+          <button type="button" class="btn-action-gold" onclick="saveBlogWithStatus('published')" style="padding:7px 16px;font-size:12px;">
+            ✦ Publish Live
           </button>
           <button type="button" class="btn-studio-close" onclick="closeModal()" title="Close (Esc)">✕</button>
         </div>
@@ -811,9 +908,24 @@
         <div class="form-group"><label class="form-label">External Link / URL (optional)</label><input type="text" class="form-control" id="itemLink" placeholder="/case-study/slug or https://linkedin.com/..."></div>
         <div class="form-group"><label class="form-label">Description / Excerpt / Bio</label><textarea class="form-control" id="itemDesc" rows="4" placeholder="Short description or bio..."></textarea></div>
         `}
-        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;">
+        <div style="background:rgba(255,255,255,0.03);padding:14px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);margin:16px 0;">
+          <label class="form-label" style="margin-bottom:8px;color:#fff;font-size:12px;">Publishing Status</label>
+          <div style="display:flex;gap:24px;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#2ed573;font-weight:700;cursor:pointer;">
+              <input type="radio" name="colItemStatusRadio" value="published" id="colRadLive" checked>
+              <span>● Live on Website (Active)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#ffb142;font-weight:700;cursor:pointer;">
+              <input type="radio" name="colItemStatusRadio" value="draft" id="colRadDraft">
+              <span>⏻ Save as Draft (Saved for later, hidden from public)</span>
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;flex-wrap:wrap;">
           <button type="button" class="btn-live-preview" onclick="closeModal()">Cancel</button>
-          <button type="submit" class="btn-action-gold" id="saveBtn">Save Entry ✦</button>
+          <button type="button" class="btn-action-draft" id="btnColSaveDraft" onclick="submitColForm('draft')">⏻ Save as Draft</button>
+          <button type="button" class="btn-action-gold" id="btnColPublishLive" onclick="submitColForm('published')">✦ Publish Live</button>
         </div>
       </form>
     </div>
@@ -838,6 +950,9 @@
       if (imageUrlInput) imageUrlInput.value = '';
       const videoUrlInput = document.getElementById('itemVideoUrl');
       if (videoUrlInput) videoUrlInput.value = '';
+      const radLive = document.getElementById('colRadLive');
+      const radDraft = document.getElementById('colRadDraft');
+      if (radLive && radDraft) { radLive.checked = true; radDraft.checked = false; }
       const activeCheckbox = document.getElementById('itemIsActive');
       if (activeCheckbox) activeCheckbox.checked = true;
       const publishedCheckbox = document.getElementById('itemIsPublished');
@@ -883,6 +998,13 @@
       form.reset(); clearUpload();
       document.getElementById('itemId').value = item.id || '';
       document.getElementById('itemTitle').value = item.title || item.name || '';
+      const isItemDraft = item.status === 'draft' || item.isActive === false || item.isPublished === false;
+      const radLive = document.getElementById('colRadLive');
+      const radDraft = document.getElementById('colRadDraft');
+      if (radLive && radDraft) {
+        radLive.checked = !isItemDraft;
+        radDraft.checked = isItemDraft;
+      }
       const categoryInput = document.getElementById('itemCategory');
       if (categoryInput) categoryInput.value = item.category || item.role || item.author || '';
       const linkInput = document.getElementById('itemLink');
@@ -1413,10 +1535,37 @@
       updateBlogEditorStats();
     }
 
+    function saveBlogWithStatus(status) {
+      const publishedCheckbox = document.getElementById('itemIsPublished');
+      if (publishedCheckbox) publishedCheckbox.checked = status !== 'draft';
+      document.getElementById('itemForm').requestSubmit();
+    }
+
+    function submitColForm(status) {
+      const radDraft = document.getElementById('colRadDraft');
+      const radLive = document.getElementById('colRadLive');
+      if (radDraft && radLive) {
+        radDraft.checked = status === 'draft';
+        radLive.checked = status !== 'draft';
+      }
+      document.getElementById('itemForm').requestSubmit();
+    }
+
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const btn = document.getElementById('saveBtn');
-      btn.disabled = true; btn.textContent = 'Saving...';
+      const btnLive = document.getElementById('btnColPublishLive') || document.getElementById('saveBtn');
+      const btnDraft = document.getElementById('btnColSaveDraft');
+      if (btnLive) { btnLive.disabled = true; btnLive.textContent = 'Saving...'; }
+      if (btnDraft) { btnDraft.disabled = true; }
+
+      const radDraft = document.getElementById('colRadDraft');
+      let isDraft = false;
+      if (IS_BLOGS) {
+        isDraft = document.getElementById('itemIsPublished') ? !document.getElementById('itemIsPublished').checked : false;
+      } else if (radDraft) {
+        isDraft = radDraft.checked;
+      }
+
       const payload = IS_WORKS ? {
         id: document.getElementById('itemId').value || undefined,
         client: document.getElementById('itemClient').value,
@@ -1429,7 +1578,9 @@
         link: document.getElementById('itemLink').value,
         shortDesc: document.getElementById('itemDesc').value,
         showOnHome: document.getElementById('itemShowOnHome').checked,
-        isActive: document.getElementById('itemIsActive').checked
+        status: isDraft ? 'draft' : 'published',
+        isActive: !isDraft,
+        isDraft: isDraft
       } : IS_BLOGS ? {
         id: document.getElementById('itemId').value || undefined,
         title: document.getElementById('itemTitle').value,
@@ -1441,7 +1592,10 @@
         excerpt: document.getElementById('itemExcerpt').value,
         content: window.getBlogEditorContent(),
         coverImage: document.getElementById('itemImageUrl').value,
-        isPublished: document.getElementById('itemIsPublished').checked
+        status: isDraft ? 'draft' : 'published',
+        isPublished: !isDraft,
+        isActive: !isDraft,
+        isDraft: isDraft
       } : IS_TEAM ? {
         id: document.getElementById('itemId').value || undefined,
         name: document.getElementById('itemTitle').value,
@@ -1456,7 +1610,9 @@
         shortDesc: document.getElementById('itemDesc').value,
         linkedinUrl: (document.getElementById('itemLink') && document.getElementById('itemLink').value) || '',
         link: (document.getElementById('itemLink') && document.getElementById('itemLink').value) || '',
-        isActive: document.getElementById('itemIsActive') ? document.getElementById('itemIsActive').checked : true
+        status: isDraft ? 'draft' : 'published',
+        isActive: !isDraft,
+        isDraft: isDraft
       } : {
         id: document.getElementById('itemId').value || undefined,
         title: document.getElementById('itemTitle').value,
@@ -1464,17 +1620,20 @@
         image: document.getElementById('itemImageUrl').value,
         link: document.getElementById('itemLink').value,
         shortDesc: document.getElementById('itemDesc').value,
+        status: isDraft ? 'draft' : 'published',
+        isActive: !isDraft,
+        isDraft: isDraft
       };
       if (IS_TEAM && !payload.image) {
         showToast('Please upload or provide a default front photo for the team member.', true);
-        btn.disabled = false;
-        btn.textContent = 'Save Entry ✦';
+        if (btnLive) { btnLive.disabled = false; btnLive.textContent = '✦ Publish Live'; }
+        if (btnDraft) { btnDraft.disabled = false; }
         return;
       }
       if (IS_BLOGS && !payload.content.trim()) {
         showToast('Add article content before saving.', true);
-        btn.disabled = false;
-        btn.textContent = 'Save Entry ✦';
+        if (btnLive) { btnLive.disabled = false; btnLive.textContent = '✦ Publish Live'; }
+        if (btnDraft) { btnDraft.disabled = false; }
         return;
       }
       if (!payload.id) delete payload.id;
@@ -1483,11 +1642,52 @@
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
         });
         const r = await res.json();
-        if (r.success) { showToast('Entry saved!'); setTimeout(() => location.reload(), 600); }
-        else { showToast(r.error || 'Save failed', true); }
-      } catch(err) { showToast('Error: ' + err.message, true); }
-      finally { btn.disabled=false; btn.textContent='Save Entry ✦'; }
+        if (r.success) {
+          showToast(isDraft ? 'Saved as Draft! ⏻ (Hidden from site)' : 'Published Live! ✦');
+          setTimeout(() => location.reload(), 500);
+        } else {
+          showToast(r.error || 'Save failed', true);
+        }
+      } catch(err) {
+        showToast('Error: ' + err.message, true);
+      } finally {
+        if (btnLive) { btnLive.disabled = false; btnLive.textContent = '✦ Publish Live'; }
+        if (btnDraft) { btnDraft.disabled = false; }
+      }
     });
+
+    async function toggleItemStatus(colKey, id) {
+      try {
+        const res = await fetch('/api/admin/collections/' + colKey + '/' + id + '/toggle', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const r = await res.json();
+        if (r.success) {
+          showToast(r.message || 'Status updated!');
+          setTimeout(() => location.reload(), 500);
+        } else {
+          showToast(r.error || 'Failed to update status', true);
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, true);
+      }
+    }
+
+    function filterColCards(status) {
+      document.querySelectorAll('.col-filter-tab').forEach(b => b.classList.remove('active'));
+      const activeBtn = document.querySelector('.col-filter-tab[data-filter="' + status + '"]');
+      if (activeBtn) activeBtn.classList.add('active');
+
+      document.querySelectorAll('#colItemsGrid .item-card').forEach(card => {
+        const cardStatus = card.getAttribute('data-card-status');
+        if (status === 'all' || cardStatus === status) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
 
     async function deleteItem(colKey, id) {
       if (!confirm('Delete this entry permanently?')) return;

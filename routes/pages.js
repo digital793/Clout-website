@@ -7,10 +7,19 @@ const cmsStore = require('../db/cmsStore');
 const workCategories = require('../constants/workCategories');
 const { renderWithEdits } = require('../middleware/pageContent');
 
+// Helper to check if a CMS item is published/live (not a draft)
+function isItemLive(item) {
+  if (!item) return false;
+  if (item.status === 'draft') return false;
+  if (item.isActive === false) return false;
+  if (item.isPublished === false) return false;
+  return true;
+}
+
 // Customer Stories for one page ('home' or 'about'), from Content Collections → Testimonials
 function getTestimonials(page) {
   return cmsStore.getCollection('testimonials')
-    .filter(t => t.page === page && t.isActive !== false && t.video)
+    .filter(t => t.page === page && isItemLive(t) && t.video)
     .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0))
     .map(t => ({ video: t.video, poster: t.poster || '', text: t.text || '', name: t.name || '', role: t.role || '' }));
 }
@@ -116,12 +125,12 @@ router.get('/', (req, res) => {
     "Cloutgency is Chennai's leading creative agency for branding & digital marketing. The branding agency in Chennai businesses trust. Build yours today."
   );
   pageData.works = cmsStore.getCollection('works')
-    .filter(work => work.isActive !== false && work.showOnHome)
+    .filter(work => isItemLive(work) && work.showOnHome)
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
   pageData.testimonials = getTestimonials('home');
   // Services cube, from Content Collections → Services
   pageData.serviceCube = cmsStore.getCollection('serviceCube')
-    .filter(svc => svc.isActive !== false && svc.name && svc.media)
+    .filter(svc => isItemLive(svc) && svc.name && svc.media)
     .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
   renderWithEdits(res, 'index', pageData, 'home');
 });
@@ -134,7 +143,7 @@ router.get('/about-us', (req, res) => {
     "Learn about Cloutgency — Chennai's leading creative agency. Our team, our story, and our mission to make brands impossible to ignore."
   );
   pageData.team = cmsStore.getCollection('team')
-    .filter(member => member.isActive !== false)
+    .filter(member => isItemLive(member))
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
   pageData.testimonials = getTestimonials('about');
   renderWithEdits(res, 'about-us', pageData, 'about');
@@ -158,7 +167,7 @@ router.get('/our-works', (req, res) => {
     "See Cloutgency's portfolio — real results for real brands. Branding, campaigns, content, and web projects that made an impact."
   );
   pageData.works = cmsStore.getCollection('works')
-    .filter(work => work.isActive !== false)
+    .filter(work => isItemLive(work))
     .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
   pageData.workCategories = workCategories;
   renderWithEdits(res, 'our-works', pageData, 'works'); // applies the shared Ready to Win edits
@@ -172,7 +181,7 @@ router.get('/blog', (req, res) => {
     "Cloutgency blog — insights, tips, and stories about branding, digital marketing, content creation, and building brands that Gen Z loves."
   );
   pageData.blogs = cmsStore.getCollection('blogs')
-    .filter(blog => blog.isPublished !== false)
+    .filter(blog => isItemLive(blog))
     .sort((a, b) => (a.sortOrder || a.id || 0) - (b.sortOrder || b.id || 0));
   res.render('blog', pageData);
 });
@@ -195,11 +204,11 @@ function renderBlogArticle(req, res) {
   const blog = cmsStore.getCollection('blogs').find(item =>
     item.slug === slug
   );
-  if (blog && blog.isPublished === false) {
+  if (blog && !isItemLive(blog) && (!req.session || !req.session.user)) {
     return res.status(404).render('404', {
       title: 'Article Not Found | Cloutgency',
       meta: {
-        description: 'The article you are looking for is unavailable.',
+        description: 'The article you are looking for is currently a draft.',
         canonical: `${siteUrl}${req.path}`,
         ogImage: `${siteUrl}/images/og-image.jpg`,
         twitterCard: 'summary_large_image'
@@ -270,7 +279,7 @@ router.get('/careers', (req, res) => {
     "Join the Cloutgency team! We are always looking for talented creatives, marketers, and developers. See our open positions."
   );
   const careers = cmsStore.getCollection('careers')
-    .filter(c => c.isActive !== false)
+    .filter(c => isItemLive(c))
     .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
   pageData.careers = careers;
   res.render('careers', pageData);
@@ -304,6 +313,16 @@ router.get('/careers/:slug', (req, res, next) => {
   }
 
   if (career) {
+    if (!isItemLive(career) && (!req.session || !req.session.user)) {
+      return res.status(404).render('404', {
+        title: 'Position Not Found | Cloutgency',
+        meta: {
+          description: 'This career opportunity is currently in draft.',
+          canonical: `${siteUrl}${req.path}`
+        },
+        currentPath: req.path
+      });
+    }
     const pageTitle = `${career.title} — Careers | Cloutgency`;
     const description = career.shortDesc || career.overview || `Apply for the ${career.title} position at Cloutgency. Join our growing team in Chennai.`;
     const pageData = getPageMeta(currentPath, pageTitle, description);
