@@ -132,8 +132,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (!cards.length) return;
 
-    // respects "reduce motion"; ?motion=on in the address previews the animation anyway
-    if (!/[?&]motion=on\b/.test(location.search) && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // card reveal is always on, like the rest of the Our Works motion
+    if (false) {
       cards.forEach(card => {
         card.style.setProperty("opacity", "1", "important");
         card.style.setProperty("transform", "none", "important");

@@ -13,9 +13,8 @@
   var heading = document.getElementById("owHeading");
   var countEl = document.getElementById("owCount");
   var tabsWrap = document.getElementById("owTabs");
-  // respects the "reduce motion" setting; add ?motion=on to the address to preview the animation anyway
-  var forceMotion = /[?&]motion=on\b/.test(location.search);
-  var reduced = !forceMotion && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // always on, like the spiral's auto-turn (it no longer switches off for "reduce motion")
+  var reduced = false;
 
   /* ---------- live project count ---------- */
   function visibleCards() {

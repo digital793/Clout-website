@@ -117,6 +117,5 @@
 .ow-pill{position:absolute;left:0;top:0;z-index:0;background:#FFD700;border-radius:8px;pointer-events:none;
   transition:transform .5s cubic-bezier(.65,0,.35,1),width .5s cubic-bezier(.65,0,.35,1),height .5s cubic-bezier(.65,0,.35,1);
   box-shadow:0 6px 24px rgba(255,215,0,.25)}
-@media (prefers-reduced-motion:reduce){.ow-pill{transition:none}}
 /* this page only: page background matches the hero fade + section (#060505) so there is no step */
 body.body-11{background-color:#060505}
