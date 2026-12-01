@@ -508,6 +508,16 @@
     const spiralRadius = Math.min(CFG.radius / factor, vpW * 0.245);
     const gap = Math.min(CFG.verticalGap / factor, vpH * 0.1);
 
+    // ---- automatic hover: with nothing under the mouse, the card facing you gets the hover
+    // look (pops forward, sharp focus, name pill) and it travels as the spiral turns
+    let frontIdx = -1, best = 1e9;
+    for (let i = 0; i < COUNT; i++) {
+      const a = Math.abs(wrappedPosition(i - S.progress, COUNT));
+      if (a < best) { best = a; frontIdx = i; }
+    }
+    const focusIdx = S.hoverIdx >= 0 ? S.hoverIdx : (S.dragging ? -1 : frontIdx);
+    S.focusIdx = focusIdx;
+
     for (let i = 0; i < COUNT; i++) {
       const mesh = meshes[i];
       if (!mesh) continue;
@@ -515,7 +525,7 @@
       const angle = pos * 0.78;
       const depth = (Math.cos(angle) + 1) / 2;
       const distance = Math.min(Math.abs(pos) / (COUNT * 0.43), 1);
-      hover[i] += ((i === S.hoverIdx ? 1 : 0) - hover[i]) * (1 - Math.exp(-dt * 10));
+      hover[i] += ((i === focusIdx ? 1 : 0) - hover[i]) * (1 - Math.exp(-dt * 6));
       const h = hover[i];
       const sc = (0.74 + depth * 0.26) * (1 + (CFG.hoverScale - 1) * h);
 
@@ -538,17 +548,9 @@
     } else S.hoverIdx = -1;
 
     // ---- which card gets the name label
+    // the hovered card, or (automatically) the card facing you
     let idx = -1;
-    if (!S.dragging) {
-      if (S.hoverIdx >= 0) idx = S.hoverIdx;
-      else if (!finePointerHover.matches) {         // touch: label the card facing you
-        let best = 1e9;
-        for (let i = 0; i < COUNT; i++) {
-          const a = Math.abs(wrappedPosition(i - S.progress, COUNT));
-          if (a < best) { best = a; idx = i; }
-        }
-      }
-    }
+    if (!S.dragging) idx = S.hoverIdx >= 0 ? S.hoverIdx : frontIdx;
     if (idx >= 0 && meshes[idx]) {
       const m = meshes[idx];
       if (idx !== S.labelIdx) label.textContent = sceneItems[idx].label || sceneItems[idx].alt;
@@ -588,10 +590,21 @@
       S.target += clamp(e.deltaX, -160, 160) * CFG.scrollSensitivity;
       return;
     }
-    // vertical wheel / page scroll no longer spins the spiral: scrolling now hands over to
-    // the Our Work section (see works-transition.js). The spiral keeps its auto-rotate,
-    // drag and horizontal-swipe controls.
+    S.lastWheel = performance.now(); S.lastInteraction = S.lastWheel;
+    S.target += Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 160) * CFG.scrollSensitivity;
   }, { passive: false });
+
+  // Page scroll spins the spiral too, so scrolling down feels like one sliding transition
+  // into Our Work (touch scrolling, scrollbar, keyboard…)
+  let prevScroll = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY, d = y - prevScroll;
+    prevScroll = y;
+    if (visible && performance.now() - S.lastWheel > 80) {
+      bump();
+      S.target += Math.sign(d) * Math.min(Math.abs(d), 160) * CFG.scrollSensitivity;
+    }
+  }, { passive: true });
 
   // Drag / swipe. Touch only claims HORIZONTAL gestures (touch-action: pan-y), so a
   // vertical swipe scrolls the page on to the next section like normal.
