@@ -476,9 +476,12 @@
 
   /* ------------------------------------------------------------------ update */
   function update(dt, now) {
-    // ---- auto-rotate (eases in/out, pauses on hover/drag/interaction)
+    // ---- auto-rotate: always turns on its own (eases in/out, pauses while a card is hovered or
+    // dragged). With "reduce motion" switched on it still turns, just a little slower.
     let want = 0;
-    if (CFG.autoRotate && !reducedMotion && !S.dragging && S.hoverIdx < 0 && now - S.lastInteraction > 450) want = CFG.autoSpeed;
+    if (CFG.autoRotate && !S.dragging && S.hoverIdx < 0 && now - S.lastInteraction > 450) {
+      want = reducedMotion ? CFG.autoSpeed * 0.6 : CFG.autoSpeed;
+    }
     S.auto += (want - S.auto) * (1 - Math.exp(-dt * 2.5));
 
     if (!S.dragging) {
