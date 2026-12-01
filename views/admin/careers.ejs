@@ -437,9 +437,9 @@
       document.getElementById('fSortOrder').value = it.sortOrder || '';
       document.getElementById('fShortDesc').value = it.shortDesc || '';
       document.getElementById('fOverview').value = it.overview || '';
-      document.getElementById('fRequirements').value = (it.requirements || []).join('\n');
-      document.getElementById('fResponsibilities').value = (it.responsibilities || []).join('\n');
-      document.getElementById('fBenefits').value = (it.benefits || []).join('\n');
+      document.getElementById('fRequirements').value = (it.requirements || []).join('\\n');
+      document.getElementById('fResponsibilities').value = (it.responsibilities || []).join('\\n');
+      document.getElementById('fBenefits').value = (it.benefits || []).join('\\n');
       document.getElementById('fApplyUrl').value = it.applyUrl || '';
       var isDraft = it.status === 'draft' || it.isActive === false;
       document.getElementById('radStatusDraft').checked = isDraft;
