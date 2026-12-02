@@ -24,7 +24,7 @@ router.post('/pages/:slug/:section', requireAuth, requirePrivilege('pages'), asy
 });
 
 // ─── Page Studio: publish text/image edits ──────────────────────────────────
-const { studioSlug, SHARED_SLUG, isSharedKey, readFields, safeHref, saveDraft, clearDraft } = require('../middleware/pageContent');
+const { studioSlug, SHARED_SLUG, isSharedKey, readFields, safeHref, saveDraft, clearDraft, getHistory, pushHistory, restoreHistory } = require('../middleware/pageContent');
 const STUDIO_PAGES = ['home', 'about'];
 
 // shared check for publish and draft saves: "section.field" keys, string or null values
@@ -46,6 +46,7 @@ router.post('/studio/:page', requireAuth, requirePrivilege('pages'), async (req,
     const { fields, error } = readStudioFields(req.body);
     if (error) return res.status(400).json({ success: false, error });
     if (!Object.keys(fields).length) return res.status(400).json({ success: false, error: 'Nothing to publish' });
+    await pushHistory(page, req.session.user && (req.session.user.username || req.session.user.email), 'Before publish');
     // shared sections (Ready to Win) are saved once for every page
     const pageFields = {}, sharedFields = {};
     for (const [key, value] of Object.entries(fields)) (isSharedKey(key) ? sharedFields : pageFields)[key] = value;
@@ -72,6 +73,27 @@ router.post('/studio/:page/draft', requireAuth, requirePrivilege('pages'), async
     res.json({ success: true, message: 'Draft saved', draft });
   } catch (err) {
     console.error('Studio draft error:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ─── Page Studio: version history ────────────────────────────────────────────
+router.get('/studio/:page/history', requireAuth, requirePrivilege('pages'), (req, res) => {
+  const { page } = req.params;
+  if (!STUDIO_PAGES.includes(page)) return res.status(404).json({ success: false, error: 'Unknown page' });
+  res.json({ success: true, versions: getHistory(page).map(v => ({ id: v.id, at: v.at, by: v.by, note: v.note, changes: Object.keys(v.fields || {}).length })) });
+});
+
+router.post('/studio/:page/history/:id/restore', requireAuth, requirePrivilege('pages'), async (req, res) => {
+  try {
+    const { page, id } = req.params;
+    if (!STUDIO_PAGES.includes(page)) return res.status(404).json({ success: false, error: 'Unknown page' });
+    const user = req.session.user && (req.session.user.username || req.session.user.email);
+    const v = await restoreHistory(page, String(id), user);
+    if (!v) return res.status(404).json({ success: false, error: 'Version not found' });
+    res.json({ success: true, message: 'Version restored' });
+  } catch (err) {
+    console.error('Studio restore error:', err);
     res.status(500).json({ success: false, error: err.message });
   }
 });

@@ -68,6 +68,47 @@ async function clearDraft(page) {
   await cmsStore.replacePageSection(SHARED_DRAFT_SLUG, 'draft', null);
 }
 
+// ─── Version history ─────────────────────────────────────────────────────────
+// Before each publish the page's live edits (incl. shared Ready to Win) are saved as a version.
+// Restoring a version publishes it again; the version replaced is saved first, so nothing is lost.
+const historySlug = (page) => `studio-history-${page}`;
+const HISTORY_MAX = 25;
+
+function liveSnapshot(page) {
+  const fields = {};
+  for (const [k, v] of Object.entries(readFields(studioSlug(page)))) if (!isSharedKey(k) && v !== null && v !== undefined) fields[k] = v;
+  for (const [k, v] of Object.entries(readFields(SHARED_SLUG))) if (isSharedKey(k) && v !== null && v !== undefined) fields[k] = v;
+  return fields;
+}
+
+function getHistory(page) {
+  const list = (cmsStore.getPageContent(historySlug(page)) || {}).versions;
+  return Array.isArray(list) ? list : [];
+}
+
+async function pushHistory(page, user, note) {
+  const list = getHistory(page);
+  list.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString(), by: user || 'admin', note: note || '', fields: liveSnapshot(page) });
+  await cmsStore.replacePageSection(historySlug(page), 'versions', list.slice(0, HISTORY_MAX));
+}
+
+async function restoreHistory(page, id, user) {
+  const v = getHistory(page).find(x => x.id === id);
+  if (!v) return null;
+  await pushHistory(page, user, 'Before restoring a version from ' + v.at);
+  // every key that is live now but not in the version goes back to the template original
+  const now = liveSnapshot(page);
+  const own = {}, shared = {};
+  for (const k of new Set([...Object.keys(now), ...Object.keys(v.fields)])) {
+    const val = Object.prototype.hasOwnProperty.call(v.fields, k) ? v.fields[k] : null;
+    (isSharedKey(k) ? shared : own)[k] = val;
+  }
+  if (Object.keys(own).length) await cmsStore.updatePageSection(studioSlug(page), 'fields', own);
+  if (Object.keys(shared).length) await cmsStore.updatePageSection(SHARED_SLUG, 'fields', shared);
+  await clearDraft(page);
+  return v;
+}
+
 // published edits with a draft on top (null in the draft = original template value)
 function getDraftEdits(page) {
   const edits = getEdits(page);
@@ -159,6 +200,61 @@ function applyEdits(html, edits) {
       from = openEnd + 1;
     }
   }
+  return applyStyleEdits(html, edits);
+}
+
+// ─── Styles, backgrounds, alt text ───────────────────────────────────────────
+// "<key>__style" = JSON {color, font, weight, scale, bg, fx, fy}; "<key>__alt" = image alt text.
+// "<section>.section__style" styles the section tagged data-cms-sec="<section>".
+// These only ADD to a tag's style/alt attributes — the page structure never changes.
+const HEX = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
+const FONTS = { lufga: "Lufga, Arial, sans-serif", outfit: "Outfit, Arial, sans-serif" };
+function styleToCss(raw) {
+  let s; try { s = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return ''; }
+  if (!s || typeof s !== 'object') return '';
+  const css = [];
+  if (HEX.test(s.color || '')) css.push(`color:${s.color} !important`);
+  if (FONTS[s.font]) css.push(`font-family:${FONTS[s.font]} !important`);
+  if ([300, 400, 500, 600, 700, 800].includes(Number(s.weight))) css.push(`font-weight:${Number(s.weight)} !important`);
+  const scale = Number(s.scale);
+  if (scale && scale !== 1 && scale >= 0.7 && scale <= 1.6) css.push(`zoom:${scale}`);
+  if (HEX.test(s.bg || '')) css.push(`background-color:${s.bg} !important`, 'background-image:none !important');
+  const fx = Number(s.fx), fy = Number(s.fy);
+  if (s.fx !== undefined && fx >= 0 && fx <= 100 && fy >= 0 && fy <= 100) css.push(`object-position:${fx}% ${fy}% !important`);
+  return css.join(';');
+}
+function editOpenTags(html, marker, change) {
+  let from = 0, idx;
+  while ((idx = html.indexOf(marker, from)) !== -1) {
+    const tagStart = html.lastIndexOf('<', idx);
+    const openEnd = html.indexOf('>', idx);
+    if (tagStart === -1 || openEnd === -1) break;
+    const openTag = html.slice(tagStart, openEnd + 1);
+    const newTag = change(openTag);
+    html = html.slice(0, tagStart) + newTag + html.slice(openEnd + 1);
+    from = tagStart + newTag.length;
+  }
+  return html;
+}
+function applyStyleEdits(html, edits) {
+  for (const [key, value] of Object.entries(edits)) {
+    if (key.endsWith('__style')) {
+      const base = key.slice(0, -'__style'.length);
+      const css = styleToCss(value);
+      if (!css) continue;
+      const marker = base.endsWith('.section') ? `data-cms-sec="${base.slice(0, -'.section'.length)}"` : `data-cms="${base}"`;
+      html = editOpenTags(html, marker, tag => {
+        const m = tag.match(/\sstyle="([^"]*)"/);
+        if (m) return tag.replace(m[0], ` style="${m[1].replace(/;?\s*$/, ';')}${escapeHtml(css)}"`);
+        return tag.replace(/(\/?>)$/, ` style="${escapeHtml(css)}"$1`);
+      });
+    } else if (key.endsWith('__alt')) {
+      const base = key.slice(0, -'__alt'.length);
+      const alt = escapeHtml(String(value).slice(0, 300));
+      html = editOpenTags(html, `data-cms="${base}"`, tag =>
+        /\salt="[^"]*"/.test(tag) ? tag.replace(/\salt="[^"]*"/, ` alt="${alt}"`) : tag.replace(/(\/?>)$/, ` alt="${alt}"$1`));
+    }
+  }
   return html;
 }
 
@@ -185,5 +281,5 @@ function renderWithEdits(res, view, data, page) {
 
 module.exports = {
   studioSlug, SHARED_SLUG, isSharedKey, readFields, safeHref, getEdits, applyEdits, renderWithEdits,
-  getDraft, saveDraft, clearDraft
+  getDraft, saveDraft, clearDraft, getHistory, pushHistory, restoreHistory, styleToCss
 };
