@@ -133,11 +133,22 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
-// Plain text -> HTML; new lines become <br>
-const textToHtml = (text) => escapeHtml(text).replace(/\r?\n/g, '<br>');
+// Light formatting inside text: **bold**, *italic*, [words](/link). Runs on already-escaped text.
+const unescapeHtml = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const inlineMarks = (escaped) => escaped
+  .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
+    const href = safeHref(unescapeHtml(url));
+    if (!href) return m;
+    const ext = /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : '';
+    return `<a href="${escapeHtml(href)}"${ext}>${label}</a>`;
+  })
+  .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+// Text -> HTML; new lines become <br>
+const textToHtml = (text) => inlineMarks(escapeHtml(text)).replace(/\r?\n/g, '<br>');
 // One item per line -> <li> items
 const listToHtml = (text) => String(text).split(/\r?\n/).map(s => s.trim()).filter(Boolean)
-  .map(item => `<li>${escapeHtml(item)}</li>`).join('');
+  .map(item => `<li>${inlineMarks(escapeHtml(item))}</li>`).join('');
 
 // Only allow site-relative image paths or http(s) URLs
 const safeImageUrl = (url) => (/^(\/(?!\/)|https?:\/\/)[^"<>\s]*$/i.test(String(url).trim()) ? String(url).trim() : null);
@@ -218,6 +229,7 @@ function styleToCss(raw) {
   if ([300, 400, 500, 600, 700, 800].includes(Number(s.weight))) css.push(`font-weight:${Number(s.weight)} !important`);
   const scale = Number(s.scale);
   if (scale && scale !== 1 && scale >= 0.7 && scale <= 1.6) css.push(`zoom:${scale}`);
+  if (s.hidden === true) css.push('display:none !important'); // "Hide this section"
   if (HEX.test(s.bg || '')) css.push(`background-color:${s.bg} !important`, 'background-image:none !important');
   const fx = Number(s.fx), fy = Number(s.fy);
   if (s.fx !== undefined && fx >= 0 && fx <= 100 && fy >= 0 && fy <= 100) css.push(`object-position:${fx}% ${fy}% !important`);

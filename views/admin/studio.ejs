@@ -157,6 +157,8 @@
     .focal { position: relative; display: inline-block; max-width: 100%; cursor: crosshair; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #0a0a0d; vertical-align: top; }
     .focal img { display: block; max-width: 100%; max-height: 200px; }
     .focal-dot { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid #fff; background: rgba(255,215,0,.85); box-shadow: 0 0 0 2px rgba(0,0,0,.5); pointer-events: none; }
+    .switch-row { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
+    .switch-row input { width: 16px; height: 16px; accent-color: var(--gold); }
     /* floating toolbar over the preview */
     .float-bar { position: absolute; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px; background: #121217; border: 1px solid rgba(255,215,0,.35); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
     .float-bar[hidden] { display: none; }
@@ -290,16 +292,38 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   // read an element's text the way an editor expects it (line breaks kept, source spacing collapsed)
+  // bold / italic / links inside the text are kept as **bold**, *italic*, [words](/link)
   function readText(el) {
-    var out = '';
-    (function walk(node) {
+    function walk(node) {
+      var out = '';
       node.childNodes.forEach(function (n) {
         if (n.nodeType === 3) out += n.nodeValue.replace(/[ \t\r\n]+/g, ' ');
         else if (n.nodeName === 'BR') out += '\n';
-        else if (n.nodeType === 1) walk(n);
+        else if (n.nodeType === 1) {
+          var inner = walk(n), tag = n.nodeName;
+          if (!inner.trim()) out += inner;
+          else if (tag === 'A' && n.getAttribute('href') && !n.hasAttribute('data-cms')) out += '[' + inner + '](' + n.getAttribute('href') + ')';
+          else if (tag === 'STRONG' || tag === 'B') out += '**' + inner + '**';
+          else if (tag === 'EM' || tag === 'I') out += '*' + inner + '*';
+          else out += inner;
+        }
       });
-    })(el);
-    return out.replace(/ *\n */g, '\n').replace(/^ +| +$/g, '');
+      return out;
+    }
+    return walk(el).replace(/ *\n */g, '\n').replace(/^ +| +$/g, '');
+  }
+  var SAFE_HREF = /^(\/(?!\/)[^"<>\s]*|https?:\/\/[^"<>\s]+|mailto:[^"<>\s]+|tel:[+0-9() -]+|#[\w-]*)$/i;
+  // same as the server: escape, then turn the marks into tags
+  function fmtInline(text) {
+    return esc(text)
+      .replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, function (m, label, url) {
+        var u = url.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+        if (!SAFE_HREF.test(u)) return m;
+        return '<a href="' + esc(u) + '"' + (/^https?:/i.test(u) ? ' target="_blank" rel="noopener"' : '') + '>' + label + '</a>';
+      })
+      .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*\n]+?)\*/g, '<em>$1</em>')
+      .replace(/\n/g, '<br>');
   }
   function readValue(f) {
     var el = f.els[0];
@@ -330,9 +354,9 @@
         el.removeAttribute('srcset'); el.removeAttribute('sizes'); el.setAttribute('src', value);
       } else if (f.type === 'list') {
         el.innerHTML = String(value).split('\n').map(function (s) { return s.trim(); }).filter(Boolean)
-          .map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+          .map(function (s) { return '<li>' + fmtInline(s) + '</li>'; }).join('');
       } else {
-        el.innerHTML = esc(value).replace(/\n/g, '<br>');
+        el.innerHTML = fmtInline(value);
       }
     });
   }
@@ -473,7 +497,7 @@
     } else {
       html += '<div class="group"><div class="group-title">' + (f.type === 'list' ? 'Points (one per line)' : 'Text') + '</div>' +
         '<textarea id="valueInput" spellcheck="true">' + esc(value) + '</textarea>' +
-        '<div class="hint">' + (f.type === 'list' ? 'Each line becomes one point.' : 'Press Enter for a line break. Tip: double-click the text on the page to type straight into it.') + '</div></div>';
+        '<div class="hint">' + (f.type === 'list' ? 'Each line becomes one point.' : 'Press Enter for a line break. **bold**, *italic*, [words](/contact-us) for a link. Tip: double-click the text on the page to type into it, select words and use B, I or Link.') + '</div></div>';
     }
     if (f.type === 'text' || f.type === 'list' || f.type === 'href') html += styleGroupHtml(f.key);
     if (f.type === 'image') html += imageExtrasHtml(f.key);
@@ -618,7 +642,7 @@
   var FONT_CSS = { lufga: 'Lufga, Arial, sans-serif', outfit: 'Outfit, Arial, sans-serif' };
   var HEXRE = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
   var TEXT_PROPS = ['color', 'font-family', 'font-weight', 'zoom', 'object-position'];
-  var SEC_PROPS = ['background-color', 'background-image'];
+  var SEC_PROPS = ['background-color', 'background-image', 'display'];
   var CTA_HINT = '<div class="hint" style="margin-top:8px">Ready to Win is shared: changes here also apply to Home, About Us and Our Works.</div>';
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function hasPending(k) { return has(pending, k); }
@@ -654,7 +678,7 @@
     var st = getStyle(key);
     if (/\.section$/.test(key)) {
       var sec = key.slice(0, -8);
-      secEls(sec).forEach(function (el) { applyCss(el, ORIG_SEC_STYLE[sec], st, SEC_PROPS); });
+      secEls(sec).forEach(function (el) { applyCss(el, ORIG_SEC_STYLE[sec], st, SEC_PROPS); el.classList.toggle('cms-hidden-sec', st.hidden === true); });
       return;
     }
     var f = fields[key]; if (!f) return;
@@ -775,11 +799,14 @@
       '<span class="field-key">' + esc(key) + '</span>' + (sec === 'cta' ? CTA_HINT : '') +
       '<div class="group" id="styleGroup"><div class="group-title">Background colour</div>' + swatchesHtml(st.bg, 'data-bg') +
       '<div class="hint">Fills the whole section with one colour (it covers a background picture; videos stay). Pick the striped box to go back to the original.</div></div>' +
+      '<div class="group"><div class="group-title">Visibility</div><label class="switch-row"><input type="checkbox" id="secHidden"' + (st.hidden === true ? ' checked' : '') + '> Hide this section on the website</label>' +
+      '<div class="hint">Hidden sections show faded here so you can still edit them and switch them back on.</div></div>' +
       (vis ? '' : '<div class="note">This section isn\'t visible on the preview at this size.</div>') +
       '<div class="row" style="margin-top:18px"><button type="button" class="btn" id="undoBtn"' + (hasPending(key + '__style') ? '' : ' disabled') + '>Undo changes</button>' +
       '<button type="button" class="btn danger" id="revertBtn"' + (has(SAVED, key + '__style') ? '' : ' disabled') + '>Restore original</button></div>';
     inspector.querySelectorAll('[data-bg]').forEach(function (b) { b.addEventListener('click', function () { setStyle(key, { bg: b.getAttribute('data-bg') }); }); });
     var custom = inspector.querySelector('[data-bg-custom]');
+    document.getElementById('secHidden').addEventListener('change', function (e) { setStyle(key, { hidden: e.target.checked ? true : '' }); });
     custom.addEventListener('input', function () { setStyle(key, { bg: custom.value }); });
     document.getElementById('undoBtn').addEventListener('click', function () {
       recordUndo(); delete pending[key + '__style']; paintExtras(key); updateStatus(); selectSection(key, false);
@@ -850,6 +877,8 @@
         '<span class="fb-sep"></span>' +
         '<select data-fb-font title="Font" aria-label="Font"><option value="">Font</option><option value="lufga">Lufga</option><option value="outfit">Outfit</option></select>' +
         '<button type="button" class="fb-btn' + (Number(st.weight) >= 700 ? ' on' : '') + '" data-fb="bold" title="Bold" aria-label="Bold"><b>B</b></button>' +
+        (f.type === 'text' ? '<button type="button" class="fb-btn" data-fb="italic" title="Italic: select words while typing on the page" aria-label="Italic"><i>I</i></button>' +
+          '<button type="button" class="fb-btn" data-fb="link" title="Link: select words while typing on the page" aria-label="Link">Link</button>' : '') +
         '<button type="button" class="fb-btn" data-fb="smaller" title="Smaller" aria-label="Smaller">A&minus;</button>' +
         '<button type="button" class="fb-btn" data-fb="bigger" title="Bigger" aria-label="Bigger">A+</button>' +
         (f.type === 'text' ? '<span class="fb-sep"></span><button type="button" class="fb-btn' + (editingEl ? ' on' : '') + '" data-fb="type" title="Type on the page (or double-click the text)">' + (editingEl ? 'Done' : '&#9998; Edit text') + '</button>' : '');
@@ -864,7 +893,26 @@
       b.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep the text cursor on the page
       b.addEventListener('click', function () {
         var act = b.getAttribute('data-fb'), cur = getStyle(key);
-        if (act === 'bold') setStyle(key, { weight: Number(cur.weight) >= 700 ? '' : 700 });
+        if (act === 'bold') {
+          if (editingEl && !doc.defaultView.getSelection().isCollapsed) {
+            if (Number(doc.defaultView.getComputedStyle(editingEl).fontWeight) >= 600) { toast('This text is already bold. Use Weight in the Style panel to change it.'); return; }
+            editingEl.focus(); doc.execCommand('bold');
+          }
+          else setStyle(key, { weight: Number(cur.weight) >= 700 ? '' : 700 });
+        }
+        if (act === 'italic' || act === 'link') {
+          if (!editingEl) { startInlineEdit(fields[key].els.filter(isVisible)[0]); toast('Select the words on the page, then press ' + (act === 'link' ? 'Link' : 'I') + ' again'); return; }
+          var sel = doc.defaultView.getSelection();
+          if (!sel.rangeCount || sel.isCollapsed) { toast('Select some words on the page first', true); return; }
+          var range = sel.getRangeAt(0).cloneRange();
+          if (act === 'italic') { editingEl.focus(); doc.execCommand('italic'); return; }
+          var url = prompt('Link to (a page like /contact-us, or a full https:// link)');
+          if (url === null) return;
+          url = url.trim();
+          if (!SAFE_HREF.test(url)) { toast('Use a page like /contact-us, an https:// link, mailto: or tel:', true); return; }
+          editingEl.focus(); sel.removeAllRanges(); sel.addRange(range);
+          doc.execCommand('createLink', false, url);
+        }
         if (act === 'smaller' || act === 'bigger') {
           var sc = Math.round(((Number(cur.scale) || 1) + (act === 'bigger' ? 0.05 : -0.05)) * 100) / 100;
           setStyle(key, { scale: Math.max(0.7, Math.min(1.6, sc)) });
@@ -919,7 +967,7 @@
     var key = editingEl.getAttribute('data-cms');
     var v = readText(editingEl).replace(/\n+$/, '');
     setPending(key, v, true);
-    fields[key].els.forEach(function (o) { if (o !== editingEl) o.innerHTML = esc(v).replace(/\n/g, '<br>'); });
+    fields[key].els.forEach(function (o) { if (o !== editingEl) o.innerHTML = fmtInline(v); });
     var ta = document.getElementById('valueInput'); if (ta && selected === key) ta.value = v;
     positionFloatBar();
   }
@@ -1132,6 +1180,7 @@
       '[data-cms]:hover{outline:2px dashed rgba(255,215,0,.75) !important; outline-offset:3px}' +
       '.cms-selected{outline:2px solid #FFD700 !important; outline-offset:3px}' +
       '.custom-cursor{display:none !important}' +
+      '.cms-hidden-sec{opacity:.35 !important; outline:2px dashed #ff8a95 !important; outline-offset:-3px}' +
       '[contenteditable=true]{outline:2px solid #7ec8ff !important; outline-offset:3px; cursor:text !important; -webkit-user-select:text !important; user-select:text !important}';
     doc.head.appendChild(style);
 
@@ -1157,6 +1206,7 @@
     // keep unpublished edits visible after a reload
     Object.keys(pending).forEach(function (k) { if (fields[k]) paint(k, pending[k] === null ? fields[k].original : pending[k]); });
     Object.keys(pending).forEach(function (k) { var b = extraBase(k); if (b) paintExtras(b); });
+    doc.querySelectorAll('[data-cms-sec]').forEach(function (el) { paintExtras(el.getAttribute('data-cms-sec') + '.section'); });
 
     // clicking in the preview selects instead of following links
     doc.addEventListener('click', function (e) {

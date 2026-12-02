@@ -187,6 +187,30 @@ const keyToPrivilege = {
   careers: 'careers'
 };
 
+// Reorder Our Works cards: ids in the new order (sortOrder = position)
+router.post('/collections/:key/order', requireAuth, async (req, res) => {
+  const key = req.params.key;
+  if (key !== 'works') return res.status(400).json({ success: false, error: 'This collection cannot be reordered here' });
+  return requirePrivilege(keyToPrivilege[key])(req, res, async () => {
+    try {
+      const ids = Array.isArray(req.body.ids) ? req.body.ids.map(String) : [];
+      const existing = cmsStore.getCollection(key);
+      const known = new Set(existing.map(item => String(item.id)));
+      if (!ids.length || new Set(ids).size !== ids.length || ids.length !== known.size || !ids.every(id => known.has(id))) {
+        return res.status(400).json({ success: false, error: 'The list is out of date. Reload the page and try again.' });
+      }
+      for (let i = 0; i < ids.length; i++) {
+        const item = existing.find(it => String(it.id) === ids[i]);
+        if (Number(item.sortOrder) !== i + 1) await cmsStore.saveItem(key, { id: item.id, sortOrder: i + 1 });
+      }
+      res.json({ success: true, message: 'Order saved' });
+    } catch (err) {
+      console.error('Reorder error:', err);
+      res.status(500).json({ success: false, error: err.message });
+    }
+  });
+});
+
 // Video: a file in /videos/ or a full https link. Cover image: /images/ or /videos/ path, or https link.
 const isVideoRef = v => /^\/videos\/[^"<>\s]+$/.test(v) || /^https:\/\/[^"<>\s]+$/.test(v);
 const isPosterRef = v => /^\/(images|videos)\/[^"<>\s]+$/.test(v) || /^https:\/\/[^"<>\s]+$/.test(v);

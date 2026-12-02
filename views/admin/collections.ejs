@@ -545,12 +545,14 @@
         border-top: 1px solid var(--border-subtle);
       }
     }
+    .btn-move-item { padding: 8px 10px; background: rgba(255,255,255,0.05); color: #ddd; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; cursor: pointer; font-weight: 700; line-height: 1; }
+    .btn-move-item:hover { border-color: #FFD700; color: #FFD700; }
   </style>
 
   <div class="collections-header">
     <div>
       <h2 style="font-size:22px;font-weight:800;color:#fff;">${config.title}</h2>
-      <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Manage ${collectionType} entries — changes reflect immediately on the live site</p>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:2px;">Manage ${collectionType} entries — changes reflect immediately on the live site${collectionType === 'works' ? ' · cards are listed in page order, use ← → to move one' : ''}</p>
     </div>
     <button type="button" class="btn-action-gold" id="btnOpenNewItem">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -588,6 +590,7 @@
           <h3 class="item-title">${item.name || item.title || 'Untitled'}</h3>
           <p class="item-desc">${collectionType === 'team' ? `Flip: ${item.altName || item.name} · ${item.bio || item.role || '—'}` : (collectionType === 'works' ? `${item.client || ''}${item.highlightText ? ` · Highlight: ${item.highlightText}` : ''}${item.videoUrl ? ' · Hover video' : ''}${isDraft ? ' · Draft' : ''}` : (item.shortDesc || item.summary || item.excerpt || item.bio || '—'))}</p>
           <div class="item-actions">
+            ${collectionType === 'works' ? `<button type="button" class="btn-move-item" title="Move earlier on the page" aria-label="Move earlier" onclick="moveWork(${item.id},-1)">&larr;</button><button type="button" class="btn-move-item" title="Move later on the page" aria-label="Move later" onclick="moveWork(${item.id},1)">&rarr;</button>` : ''}
             <button type="button" class="btn-edit-item" style="flex:1;" data-item="${JSON.stringify(item).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}" onclick="openEditModal(this.dataset.item)">Edit ✎</button>
             <button type="button" class="btn-item-status ${isDraft ? 'is-draft' : 'is-live'}" onclick="toggleItemStatus('${collectionKey}', ${item.id})" title="${isDraft ? 'Publish Live to website' : 'Save as Draft (Hide from site)'}">
               ${isDraft ? '✦ Make Live' : '⏻ Draft'}
@@ -1687,6 +1690,25 @@
           card.style.display = 'none';
         }
       });
+    }
+
+    // Our Works: move a card one place and save the new order
+    async function moveWork(id, dir) {
+      const grid = document.getElementById('colItemsGrid');
+      const cards = Array.from(grid.querySelectorAll('.item-card'));
+      const i = cards.findIndex(c => c.id === 'card_' + id);
+      const j = i + dir;
+      if (i < 0 || j < 0 || j >= cards.length) return;
+      if (dir < 0) grid.insertBefore(cards[i], cards[j]); else grid.insertBefore(cards[j], cards[i]);
+      const ids = Array.from(grid.querySelectorAll('.item-card')).map(c => c.id.replace('card_', ''));
+      try {
+        const res = await fetch('/api/admin/collections/works/order', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids })
+        });
+        const r = await res.json();
+        if (r.success) showToast('Order saved — Our Works is updated');
+        else { showToast(r.error || 'Could not save the order', true); setTimeout(() => location.reload(), 1200); }
+      } catch (err) { showToast('Error: ' + err.message, true); }
     }
 
     async function deleteItem(colKey, id) {
