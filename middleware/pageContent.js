@@ -6,6 +6,7 @@
 // Pages with no saved edits are sent exactly as rendered.
 
 const cmsStore = require('../db/cmsStore');
+const CmsCss = require('../public/js/cms-css');
 
 const studioSlug = (page) => `studio-${page}`;
 
@@ -214,26 +215,22 @@ function applyEdits(html, edits) {
   return applyStyleEdits(html, edits);
 }
 
-// ─── Styles, backgrounds, alt text ───────────────────────────────────────────
-// "<key>__style" = JSON {color, font, weight, scale, bg, fx, fy}; "<key>__alt" = image alt text.
-// "<section>.section__style" styles the section tagged data-cms-sec="<section>".
-// These only ADD to a tag's style/alt attributes — the page structure never changes.
-const HEX = /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/;
-const FONTS = { lufga: "Lufga, Arial, sans-serif", outfit: "Outfit, Arial, sans-serif" };
-function styleToCss(raw) {
-  let s; try { s = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return ''; }
-  if (!s || typeof s !== 'object') return '';
-  const css = [];
-  if (HEX.test(s.color || '')) css.push(`color:${s.color} !important`);
-  if (FONTS[s.font]) css.push(`font-family:${FONTS[s.font]} !important`);
-  if ([300, 400, 500, 600, 700, 800].includes(Number(s.weight))) css.push(`font-weight:${Number(s.weight)} !important`);
-  const scale = Number(s.scale);
-  if (scale && scale !== 1 && scale >= 0.7 && scale <= 1.6) css.push(`zoom:${scale}`);
-  if (s.hidden === true) css.push('display:none !important'); // "Hide this section"
-  if (HEX.test(s.bg || '')) css.push(`background-color:${s.bg} !important`, 'background-image:none !important');
-  const fx = Number(s.fx), fy = Number(s.fy);
-  if (s.fx !== undefined && fx >= 0 && fx <= 100 && fy >= 0 && fy <= 100) css.push(`object-position:${fx}% ${fy}% !important`);
-  return css.join(';');
+// ─── Styles, animations, custom CSS, alt text ────────────────────────────────
+// "<key>__style" = JSON of style settings (see public/js/cms-css.js), "<key>__css" = custom CSS from the
+// Code tab, "<key>__alt" = image alt text. "<section>.section__…" applies to the tag with data-cms-sec.
+// Styles go into one <style> block in the <head>; the page's HTML structure never changes.
+function styleToCss(raw) { return CmsCss.decls(CmsCss.parse(raw)).join(';'); }
+function injectStudioCss(html, edits) {
+  const { css, anim } = CmsCss.build(edits);
+  if (!css) return html;
+  const tag = '<style id="cms-studio-css">\n' + css + '</style>';
+  html = html.includes('</head>') ? html.replace('</head>', () => tag + '\n</head>') : tag + html;
+  if (anim) {
+    const script = '<script id="cms-studio-anim">' + CmsCss.RUNTIME + '</script>';
+    const end = html.lastIndexOf('</body>');
+    html = end === -1 ? html + script : html.slice(0, end) + script + '\n' + html.slice(end);
+  }
+  return html;
 }
 function editOpenTags(html, marker, change) {
   let from = 0, idx;
@@ -250,24 +247,14 @@ function editOpenTags(html, marker, change) {
 }
 function applyStyleEdits(html, edits) {
   for (const [key, value] of Object.entries(edits)) {
-    if (key.endsWith('__style')) {
-      const base = key.slice(0, -'__style'.length);
-      const css = styleToCss(value);
-      if (!css) continue;
-      const marker = base.endsWith('.section') ? `data-cms-sec="${base.slice(0, -'.section'.length)}"` : `data-cms="${base}"`;
-      html = editOpenTags(html, marker, tag => {
-        const m = tag.match(/\sstyle="([^"]*)"/);
-        if (m) return tag.replace(m[0], ` style="${m[1].replace(/;?\s*$/, ';')}${escapeHtml(css)}"`);
-        return tag.replace(/(\/?>)$/, ` style="${escapeHtml(css)}"$1`);
-      });
-    } else if (key.endsWith('__alt')) {
+    if (key.endsWith('__alt')) {
       const base = key.slice(0, -'__alt'.length);
       const alt = escapeHtml(String(value).slice(0, 300));
       html = editOpenTags(html, `data-cms="${base}"`, tag =>
         /\salt="[^"]*"/.test(tag) ? tag.replace(/\salt="[^"]*"/, ` alt="${alt}"`) : tag.replace(/(\/?>)$/, ` alt="${alt}"$1`));
     }
   }
-  return html;
+  return injectStudioCss(html, edits);
 }
 
 // res.render replacement for pages the studio can edit
