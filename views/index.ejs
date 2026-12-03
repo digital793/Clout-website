@@ -96,7 +96,7 @@
       <div class="svc__pin">
         <h2 class="svc__title" id="svc-heading" data-cms="services.title" data-cms-label="Title">Our Services</h2>
         <div class="svc__body">
-          <div class="svc__stage" aria-hidden="true" data-cms="services.cube" data-cms-type="link" data-cms-link="/admin/collections/services" data-cms-label="Service cards (cube)"><!-- cubes are built here by JS --></div>
+          <div class="svc__stage" aria-hidden="true" data-cms="services.cube" data-cms-type="link" data-cms-link="/admin/collections/services" data-cms-link-name="Services" data-cms-label="Service cards (cube)"><!-- cubes are built here by JS --></div>
         </div>
       </div>
 
@@ -1010,7 +1010,7 @@
               </nav>
             </div>
           </div>
-          <div data-w-id="6f6fdf02-632e-11a8-d597-69de6371cf74" class="w-layout-grid card_wraper_ourwork">
+          <div data-w-id="6f6fdf02-632e-11a8-d597-69de6371cf74" class="w-layout-grid card_wraper_ourwork" data-cms="work.cards" data-cms-type="link" data-cms-link="/admin/collections/works" data-cms-link-name="Works" data-cms-label="Work cards">
 <% if (Array.isArray(works)) { %>
 <% works.forEach((item, index) => { %>
   <%- include('partials/work-card', { item, index }) %>

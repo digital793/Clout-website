@@ -99,7 +99,7 @@
   };
   const ico = (n, style) => '<svg class="i" viewBox="0 0 24 24"' + (style ? ' style="' + style + '"' : '') + '>' + (ICONS[n] || '') + '</svg>';
   const typeIcon = (t) => ({ image: 'image', bg: 'image', gallery: 'gallery', list: 'list', link: 'cube', href: 'link' }[t] || 'text');
-  const typeName = (t) => ({ image: 'Image', bg: 'Background image', gallery: 'Image slider', list: 'List', link: 'Services cube', href: 'Link' }[t] || 'Text');
+  const typeName = (t) => ({ image: 'Image', bg: 'Background image', gallery: 'Image slider', list: 'List', link: 'From Content Collections', href: 'Link' }[t] || 'Text');
 
   // ───────────────────────── toasts + confetti ─────────────────────────
   function toast(msg, kind) {
@@ -550,8 +550,9 @@
     let html = '';
     if (key.indexOf('cta.') === 0) html += '<div class="note">' + ico('info', 'width:14px;height:14px;vertical-align:-2px') + ' Ready to Win is shared: changes here also show on Home, About Us and Our Works, and in <a href="/admin/ready-to-win">Content Collections → Ready to Win</a>.</div>';
     if (f.type === 'link') {
-      inspBody.innerHTML = html + '<div class="pad16"><div class="note" style="margin:0">These cards are managed in <b>Content Collections → Services</b>. Changes you save there show on the page here.</div>' +
-        '<div class="row"><a class="btn gold" href="' + esc(f.link) + '">Edit services ' + ico('chev') + '</a></div></div>';
+      const name = f.linkName || 'Services';
+      inspBody.innerHTML = html + '<div class="pad16"><div class="note" style="margin:0">These cards are managed in <b>Content Collections → ' + esc(name) + '</b>. Changes you save there show on the page here.</div>' +
+        '<div class="row"><a class="btn gold" href="' + esc(f.link) + '">Edit ' + esc(name.toLowerCase()) + ' ' + ico('chev') + '</a></div></div>';
       return;
     }
     html += '<div class="pad16">';
@@ -1814,7 +1815,7 @@
     all.filter((el) => !isCopy(el)).concat(all.filter(isCopy)).forEach((el) => {
       const key = el.getAttribute('data-cms');
       if (!fields[key]) {
-        fields[key] = { key, label: el.getAttribute('data-cms-label') || key, type: el.getAttribute('data-cms-type') || 'text', link: el.getAttribute('data-cms-link') || '', els: [] };
+        fields[key] = { key, label: el.getAttribute('data-cms-label') || key, type: el.getAttribute('data-cms-type') || 'text', link: el.getAttribute('data-cms-link') || '', linkName: el.getAttribute('data-cms-link-name') || '', els: [] };
         order.push(key);
       }
       fields[key].els.push(el);
