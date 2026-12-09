@@ -25,6 +25,7 @@
 
     <!-- OVERLAY (full-screen yellow menu) -->
     <div class="nav-overlay" id="navOverlay">
+      <div class="np-ghost" id="npGhost" aria-hidden="true"></div>
       <div class="nav-overlay-inner">
         <ul class="nav-links" id="navLinks">
           <li data-preview="about">
@@ -69,80 +70,8 @@
           </li>
         </ul>
 
-        <!-- Preview Area -->
-        <div class="nav-preview-area">
-          <!-- About Us -->
-          <div class="preview-item" id="preview-about">
-            <div class="preview-logo-img">
-              <img src="/images/group-c-logo.svg" alt="About Us">
-            </div>
-            <span class="preview-label">Learn about our team</span>
-          </div>
-          <!-- Our Services -->
-          <div class="preview-item" id="preview-services">
-            <div class="preview-img-wrap" id="slideshow-services">
-              <img src="/images/1_2.png" alt="Services 1" class="active">
-              <img src="/images/2_2.png" alt="Services 2">
-              <img src="/images/3_2.png" alt="Services 3">
-              <img src="/images/4_2.png" alt="Services 4">
-              <img src="/images/5_1.png" alt="Services 5">
-              <img src="/images/6_3.png" alt="Services 6">
-              <img src="/images/7.png" alt="Services 7">
-              <img src="/images/8_1.png" alt="Services 8">
-              <img src="/images/9_1.png" alt="Services 9">
-              <img src="/images/10_1.png" alt="Services 10">
-              <img src="/images/11_1.png" alt="Services 11">
-              <img src="/images/12_1.png" alt="Services 12">
-              <img src="/images/13_1.png" alt="Services 13">
-            </div>
-            <span class="preview-label"></span>
-          </div>
-          <!-- Our Work -->
-          <div class="preview-item" id="preview-work">
-            <div class="preview-img-wrap" id="slideshow-work">
-              <img src="/images/1.webp" alt="Work 1" class="active">
-              <img src="/images/2.webp" alt="Work 2">
-              <img src="/images/3.webp" alt="Work 3">
-              <img src="/images/4.webp" alt="Work 4">
-              <img src="/images/5.webp" alt="Work 5">
-              <img src="/images/6.png" alt="Work 6">
-              <img src="/images/7.webp" alt="Work 7">
-              <img src="/images/8.webp" alt="Work 8">
-              <img src="/images/9.webp" alt="Work 9">
-              <img src="/images/10.webp" alt="Work 10">
-              <img src="/images/11.webp" alt="Work 11">
-              <img src="/images/12.webp" alt="Work 12">
-              <img src="/images/13.webp" alt="Work 13">
-              <img src="/images/14.webp" alt="Work 14">
-              <img src="/images/15.webp" alt="Work 15">
-              <img src="/images/16.webp" alt="Work 16">
-              <img src="/images/17.webp" alt="Work 17">
-              <img src="/images/18.webp" alt="Work 18">
-            </div>
-            <span class="preview-label"></span>
-          </div>
-          <!-- Blog -->
-          <div class="preview-item" id="preview-blog">
-            <div class="preview-logo-img">
-              <img src="/images/group-c-logo.svg" alt="Blogs">
-            </div>
-            <span class="preview-label">Insights, tips &amp; stories from us</span>
-          </div>
-          <!-- Contact -->
-          <div class="preview-item" id="preview-contact">
-            <div class="preview-logo-img">
-              <img src="/images/group-c-logo.svg" alt="Contact">
-            </div>
-            <span class="preview-label">Ready to transform your brand? Get in touch</span>
-          </div>
-          <!-- Careers -->
-          <div class="preview-item" id="preview-careers">
-            <div class="preview-logo-img">
-              <img src="/images/group-c-logo.svg" alt="Careers">
-            </div>
-            <span class="preview-label">Join our team and grow with us</span>
-          </div>
-        </div>
+        <!-- Phone preview: a 3D phone that shows the hovered section (public/js/nav-phone.js) -->
+        <div class="np-host" id="navPhoneHost"></div>
       </div>
     </div>
 
@@ -280,6 +209,10 @@
       }
     </style>
 
+    <!-- Phone preview -->
+    <link rel="stylesheet" href="/css/nav-phone.css?v=1">
+    <script src="/js/nav-phone.js?v=1"></script>
+
     <!-- NAVBAR JAVASCRIPT -->
     <script>
       /* ── Navbar toggle ── */
@@ -343,21 +276,6 @@
       navCta.addEventListener('mouseenter', () => { if (isTouch()) return; navHoverTimeout = setTimeout(() => runNavMorph(true), 300); });
       navCta.addEventListener('mouseleave', () => { if (isTouch()) return; if (navHoverTimeout) { clearTimeout(navHoverTimeout); navHoverTimeout = null; } runNavMorph(false); });
 
-      /* ── Slideshows ── */
-      const slideshows = {
-        services: { el: document.getElementById('slideshow-services'), idx: 0, timer: null },
-        work:     { el: document.getElementById('slideshow-work'),     idx: 0, timer: null }
-      };
-      function advanceSlide(key) {
-        const s = slideshows[key]; if (!s.el) return;
-        const imgs = s.el.querySelectorAll('img');
-        imgs[s.idx].classList.remove('active');
-        s.idx = (s.idx + 1) % imgs.length;
-        imgs[s.idx].classList.add('active');
-      }
-      function startSlideshow(key) { if (slideshows[key].timer) return; slideshows[key].timer = setInterval(() => advanceSlide(key), 1800); }
-      function stopSlideshow(key)  { clearInterval(slideshows[key].timer); slideshows[key].timer = null; }
-
       /* ── Ripple ── */
       function spawnRipple(x, y) {
         const el = document.createElement('div');
@@ -376,18 +294,14 @@
         navToggle.classList.toggle('open', isOpen);
         navOverlay.classList.toggle('open', isOpen);
         document.body.style.overflow = isOpen ? 'hidden' : '';
+        if (window.NavPhone) { if (isOpen) NavPhone.open(); else NavPhone.close(); }
         if (!isOpen) { hideAll(); clearActive(); }
       });
       navCta.addEventListener('click', e => spawnRipple(e.clientX, e.clientY));
 
       /* ── Preview ── */
-      function showPreview(key) {
-        hideAll();
-        const el = document.getElementById('preview-' + key);
-        if (el) requestAnimationFrame(() => el.classList.add('visible'));
-        if (slideshows[key]) startSlideshow(key);
-      }
-      function hideAll() { document.querySelectorAll('.preview-item').forEach(el => el.classList.remove('visible')); Object.keys(slideshows).forEach(k => stopSlideshow(k)); }
+      function showPreview(key) { if (window.NavPhone) NavPhone.show(key); }
+      function hideAll() { /* the phone keeps showing the last hovered section */ }
       function clearActive() { navItems.forEach(i => i.classList.remove('touch-active')); }
 
       navItems.forEach(item => {
@@ -401,12 +315,13 @@
           navToggle.classList.remove('open');
           navOverlay.classList.remove('open');
           document.body.style.overflow = '';
+          if (window.NavPhone) NavPhone.close();
           hideAll(); clearActive();
         });
       });
       document.addEventListener('touchstart', e => {
         if (isOpen && !navOverlay.contains(e.target) && !navToggle.contains(e.target)) {
-          isOpen = false; navToggle.classList.remove('open'); navOverlay.classList.remove('open'); document.body.style.overflow = ''; hideAll(); clearActive();
+          isOpen = false; navToggle.classList.remove('open'); navOverlay.classList.remove('open'); document.body.style.overflow = ''; if (window.NavPhone) NavPhone.close(); hideAll(); clearActive();
         }
       }, { passive: true });
     </script>

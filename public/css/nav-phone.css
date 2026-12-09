@@ -1,0 +1,23 @@
+/* Nav menu phone: page-level layout for the full-screen menu in views/partials/navbar.ejs.
+   The phone itself is styled inside its shadow root (nav-phone-shadow.css); this file only places it. */
+@font-face{font-family:'LufgaNP';src:url('/fonts/LufgaExtraBold.ttf') format('truetype');font-weight:800;font-display:swap}
+@font-face{font-family:'LufgaNP';src:url('/fonts/LufgaBold.ttf') format('truetype');font-weight:700;font-display:swap}
+
+/* links and phone sit together in the middle; fit() in nav-phone.js sets the gap and the phone's scale */
+.nav-overlay{--fs:clamp(36px,4.4vw,92px);--lh:calc(var(--fs)*1.25)}
+.nav-overlay .nav-overlay-inner{position:absolute;inset:0;justify-content:center;padding:110px 5vw 60px;gap:clamp(90px,12.5vw,300px)}
+.nav-overlay .nav-links{flex:0 0 auto;align-self:center;margin-top:0;position:relative;z-index:2}
+.nav-overlay .nav-links li.np-on .nav-link-track{transform:translateY(calc(var(--lh) * -1))}
+.nav-overlay .t-solid,.nav-overlay .t-stroke{white-space:nowrap}
+
+.np-host{position:relative;flex-shrink:0;zoom:var(--ps,1)}
+
+/* big outline word drifting along the bottom: the section being previewed */
+.np-ghost{position:absolute;left:0;bottom:-30px;white-space:nowrap;font:800 30vh/1 'LufgaNP',Lufga,sans-serif;text-transform:uppercase;color:transparent;-webkit-text-stroke:2px rgba(0,0,0,.08);pointer-events:none;animation:npGhost 30s linear infinite}
+@keyframes npGhost{to{transform:translateX(-50%)}}
+
+@media (max-width:900px){
+  .nav-overlay{--fs:clamp(28px,7vw,56px)}
+  .nav-overlay .nav-overlay-inner{flex-direction:column;align-items:center;justify-content:center;padding:96px 20px 24px;gap:clamp(14px,3vh,36px)}
+  .nav-overlay .nav-links{align-self:center}
+}
