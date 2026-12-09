@@ -926,6 +926,7 @@
         </div>
 
         <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:20px;flex-wrap:wrap;">
+          <button type="button" id="btnColDelete" onclick="deleteFromModal()" style="display:none;margin-right:auto;background:rgba(255,71,87,0.12);color:#ff4757;border:1px solid rgba(255,71,87,0.4);border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;">${collectionType === 'team' ? 'Delete member' : 'Delete'}</button>
           <button type="button" class="btn-live-preview" onclick="closeModal()">Cancel</button>
           <button type="button" class="btn-action-draft" id="btnColSaveDraft" onclick="submitColForm('draft')">⏻ Save as Draft</button>
           <button type="button" class="btn-action-gold" id="btnColPublishLive" onclick="submitColForm('published')">✦ Publish Live</button>
@@ -991,6 +992,8 @@
       const slugInput = document.getElementById('itemSlug');
       if (slugInput) slugInput.dataset.edited = '';
       document.getElementById('modalHeading').textContent = 'Add New ${config.title}';
+      const delBtnNew = document.getElementById('btnColDelete');
+      if (delBtnNew) delBtnNew.style.display = 'none';
       modal.classList.add('show');
       document.body.classList.add('modal-open');
       if (IS_BLOGS) document.body.classList.add('blog-studio-active');
@@ -1078,6 +1081,8 @@
         tryPreviewUrl(img);
       }
       document.getElementById('modalHeading').textContent = 'Edit: ' + (item.title || item.name || 'Entry');
+      const delBtn = document.getElementById('btnColDelete');
+      if (delBtn) delBtn.style.display = item.id ? '' : 'none';
       modal.classList.add('show');
       document.body.classList.add('modal-open');
       if (IS_BLOGS) document.body.classList.add('blog-studio-active');
@@ -1711,14 +1716,22 @@
       } catch (err) { showToast('Error: ' + err.message, true); }
     }
 
-    async function deleteItem(colKey, id) {
-      if (!confirm('Delete this entry permanently?')) return;
+    async function deleteItem(colKey, id, label) {
+      if (!confirm(label ? 'Delete ' + label + ' permanently?' : 'Delete this entry permanently?')) return false;
       try {
         const res = await fetch('/api/admin/collections/' + colKey + '/' + id, { method:'DELETE' });
         const r = await res.json();
-        if (r.success) { showToast('Entry removed'); document.getElementById('card_' + id)?.remove(); }
+        if (r.success) { showToast('Entry removed'); document.getElementById('card_' + id)?.remove(); return true; }
         else showToast(r.error, true);
       } catch(err) { showToast('Delete error: ' + err.message, true); }
+      return false;
+    }
+
+    async function deleteFromModal() {
+      const id = document.getElementById('itemId').value;
+      if (!id) return;
+      const name = document.getElementById('itemTitle').value.trim();
+      if (await deleteItem(COLKEY, id, name)) closeModal();
     }
   </script>
 `}) %>
