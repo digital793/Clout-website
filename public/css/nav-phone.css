@@ -4,7 +4,7 @@
 @font-face{font-family:'LufgaNP';src:url('/fonts/LufgaBold.ttf') format('truetype');font-weight:700;font-display:swap}
 
 /* links and phone sit together in the middle; fit() in nav-phone.js sets the gap and the phone's scale */
-.nav-overlay{--fs:clamp(36px,4.4vw,92px);--lh:calc(var(--fs)*1.25)}
+.nav-overlay{--fs:clamp(42px,min(5.2vw,10.5vh),110px);--lh:calc(var(--fs)*1.38)}
 .nav-overlay .nav-overlay-inner{position:absolute;inset:0;justify-content:center;padding:110px 5vw 60px;gap:clamp(90px,12.5vw,300px)}
 .nav-overlay .nav-links{flex:0 0 auto;align-self:center;margin-top:0;position:relative;z-index:2}
 .nav-overlay .nav-links li.np-on .nav-link-track{transform:translateY(calc(var(--lh) * -1))}
@@ -17,7 +17,7 @@
 @keyframes npGhost{to{transform:translateX(-50%)}}
 
 @media (max-width:900px){
-  .nav-overlay{--fs:clamp(28px,7vw,56px)}
+  .nav-overlay{--fs:clamp(32px,min(8.6vw,7.5vh),64px);--lh:calc(var(--fs)*1.32)}
   .nav-overlay .nav-overlay-inner{flex-direction:column;align-items:center;justify-content:center;padding:96px 20px 24px;gap:clamp(14px,3vh,36px)}
   .nav-overlay .nav-links{align-self:center}
 }
