@@ -355,6 +355,43 @@
   font-weight: 700;
   border-radius: 999px;
 }
+/* Keep all 5 team tabs inside the pill on narrower screens:
+   150px wide on desktop as before, but allowed to shrink instead of spilling out. */
+@media screen and (min-width: 480px) {
+  .tab-bar .tab-item {
+    flex: 0 1 150px;
+    min-width: 0;
+    white-space: nowrap;
+    padding: 0 10px;
+  }
+}
+@media screen and (min-width: 480px) and (max-width: 991px) {
+  .tab-bar { gap: 6px; }
+  .tab-bar .tab-item { font-size: 14px; }
+}
+/* 480–767px: 5 pills can't fit, so use the same dropdown phones get */
+@media screen and (min-width: 480px) and (max-width: 767px) {
+  .team-section .tab-bar { display: none; }
+  .team-section .dropdown {
+    border: 1px solid var(--accent-yellow);
+    background-color: #1a1a1a;
+    border-radius: 20px;
+    width: 100%;
+    margin-top: 40px;
+    margin-bottom: 40px;
+    display: inline-block;
+  }
+  .team-section .dropdown-selected-text,
+  .team-section .icon-5,
+  .team-section .w-dropdown-link { color: var(--white); }
+  .team-section .dropdown-list-2 { border: 1px solid #000; }
+  .team-section .dropdown-list-2.w--open {
+    border-color: var(--accent-yellow);
+    background-color: #1a1a1a;
+    border-radius: 20px;
+    margin-top: 10px;
+  }
+}
   /* â”€â”€ Infinite 360 Rotation â”€â”€ */
 @keyframes spin360 {
   0%   { transform: rotate(0deg); }

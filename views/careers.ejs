@@ -74,7 +74,7 @@
   <section id="antik-content-02" class="section-large-2 careers">
     <div class="container-medium">
       <div class="title-center-small v2 no-y">
-        <h4 class="heading-style-h1 text-color-white careers">Open Positions</h4>
+        <h4 class="heading-style-h1 text-color-white careers"><%= (typeof careers !== 'undefined' && Array.isArray(careers) && careers.length > 0) ? 'Open Positions' : 'No openings currently' %></h4>
       </div>
     </div>
     <div class="background">
