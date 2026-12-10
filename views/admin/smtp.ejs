@@ -1,0 +1,546 @@
+<%- include('layout', {
+  body: `
+  <style>
+    .smtp-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
+    .smtp-head h2 { font-size:22px; font-weight:800; color:#fff; }
+    .smtp-head p { font-size:12.5px; color:var(--text-muted); margin-top:3px; max-width:680px; line-height:1.5; }
+
+    .smtp-status-bar {
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:22px;
+    }
+    .smtp-stat-card {
+      background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:14px 18px;
+    }
+    .smtp-stat-lbl { font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .smtp-stat-val { font-size:14.5px; font-weight:700; color:#fff; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .smtp-pill {
+      display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800; padding:4px 10px;
+      border-radius:999px; letter-spacing:.04em; text-transform:uppercase;
+    }
+    .smtp-pill.ok { background:rgba(46,213,115,.15); color:#2ed573; border:1px solid rgba(46,213,115,.35); }
+    .smtp-pill.warn { background:rgba(255,177,66,.15); color:#ffb142; border:1px solid rgba(255,177,66,.35); }
+    .smtp-pill.err { background:rgba(255,71,87,.15); color:#ff6b81; border:1px solid rgba(255,71,87,.35); }
+    .smtp-pill.env { background:rgba(112,161,255,.15); color:#70a1ff; border:1px solid rgba(112,161,255,.35); }
+
+    .smtp-grid { display:grid; grid-template-columns:1.35fr 1fr; gap:24px; align-items:start; }
+    @media (max-width:1080px) { .smtp-grid { grid-template-columns:1fr; } }
+
+    .smtp-section-title { font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
+    .smtp-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:640px) { .smtp-row { grid-template-columns:1fr; } }
+
+    .preset-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+    .preset-btn {
+      padding:8px 14px; border-radius:999px; border:1px solid var(--border-subtle); background:rgba(255,255,255,.03);
+      color:var(--text-muted); font-size:12px; font-weight:700; cursor:pointer; transition:var(--transition);
+    }
+    .preset-btn:hover { background:rgba(255,255,255,.07); color:#fff; }
+    .preset-btn.active { background:var(--gold); color:#000; border-color:var(--gold); }
+
+    .smtp-switch {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:12px 14px; border-radius:10px; border:1px solid var(--border-subtle);
+      background:rgba(255,255,255,.02); margin-bottom:14px; cursor:pointer;
+    }
+    .smtp-switch-txt b { display:block; font-size:13px; color:#fff; }
+    .smtp-switch-txt small { display:block; font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+    .smtp-switch input[type="checkbox"] { width:18px; height:18px; accent-color:var(--gold); cursor:pointer; flex-shrink:0; }
+
+    .pass-wrap { position:relative; display:flex; gap:8px; align-items:center; }
+    .pass-wrap .form-control { flex:1; }
+    .btn-ghost {
+      background:rgba(255,255,255,.05); border:1px solid var(--border-subtle); color:#fff;
+      border-radius:var(--radius-sm); padding:10px 14px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;
+    }
+    .btn-ghost:hover { border-color:var(--border-gold); color:var(--gold); }
+    .btn-ghost.danger { color:#ff8a95; border-color:rgba(255,71,87,.25); }
+    .btn-ghost.danger:hover { background:rgba(255,71,87,.15); color:#fff; }
+
+    .smtp-hint { font-size:11.5px; color:var(--text-muted); margin-top:5px; line-height:1.5; }
+    .guide-steps { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px; }
+    .guide-steps li {
+      display:flex; gap:12px; align-items:flex-start; font-size:12.5px; color:#ddd; line-height:1.55;
+      background:rgba(255,255,255,.02); border:1px solid var(--border-subtle); border-radius:10px; padding:11px 13px;
+    }
+    .guide-num {
+      width:22px; height:22px; border-radius:50%; background:var(--gold); color:#000; font-size:11px; font-weight:800;
+      display:grid; place-items:center; flex-shrink:0; margin-top:1px;
+    }
+    .test-result {
+      margin-top:14px; padding:12px 14px; border-radius:10px; font-size:12.5px; line-height:1.5; display:none;
+    }
+    .test-result.ok { display:block; background:rgba(46,213,115,.12); border:1px solid rgba(46,213,115,.35); color:#b9f3cf; }
+    .test-result.err { display:block; background:rgba(255,71,87,.12); border:1px solid rgba(255,71,87,.35); color:#ff9aa4; }
+
+    .divider { height:1px; background:var(--border-subtle); margin:20px 0; }
+  </style>
+
+  <div class="smtp-head">
+    <div>
+      <h2>SMTP &amp; Gmail Lead Email Configuration</h2>
+      <p>Connect your Gmail + App Password (or custom SMTP) to receive instant Contact &amp; Career leads and send automatic confirmation emails to everyone who enquires or applies.</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="/admin/forms" class="btn-ghost" style="text-decoration:none; display:inline-flex; align-items:center;">View Leads &amp; Inquiries ↗</a>
+      <button type="button" class="btn-action-gold" id="btnSaveTop">Save SMTP Settings ✦</button>
+    </div>
+  </div>
+
+  <div class="smtp-status-bar">
+    <div class="smtp-stat-card">
+      <div class="smtp-stat-lbl">Active Mailer Source</div>
+      <div class="smtp-stat-val" id="statSource">
+        ${effectiveSource === 'admin'
+          ? '<span class="smtp-pill ok">● Admin SMTP Active</span>'
+          : effectiveSource === 'env'
+            ? '<span class="smtp-pill env">● Using .env Fallback</span>'
+            : effectiveSource === 'disabled'
+              ? '<span class="smtp-pill warn">⏻ Disabled</span>'
+              : '<span class="smtp-pill err">! Not Configured</span>'}
+      </div>
+    </div>
+    <div class="smtp-stat-card">
+      <div class="smtp-stat-lbl">Connected Account</div>
+      <div class="smtp-stat-val" id="statAccount">
+        ${effectiveUser ? `${effectiveUser} (${effectiveHost})` : '<span style="color:var(--text-muted);font-weight:500;">No active email configured</span>'}
+      </div>
+    </div>
+    <div class="smtp-stat-card">
+      <div class="smtp-stat-lbl">Last Email Activity</div>
+      <div class="smtp-stat-val" id="statActivity">
+        ${smtpStatus
+          ? (smtpStatus.ok
+              ? `<span class="smtp-pill ok">✓ Sent</span> <span style="font-size:12px;color:#ccc;font-weight:500;">${smtpStatus.lastEvent || ''}</span>`
+              : `<span class="smtp-pill err">✕ Error</span> <span style="font-size:12px;color:#ff9aa4;font-weight:500;">${smtpStatus.error || ''}</span>`)
+          : '<span style="color:var(--text-muted);font-weight:500;">No emails attempted yet</span>'}
+      </div>
+    </div>
+  </div>
+
+  <div class="smtp-grid">
+    <!-- Left Column: Credentials, Leads & Auto-Reply -->
+    <form id="smtpForm" class="glass-panel" autocomplete="off">
+      <div class="smtp-section-title">1. Provider &amp; Credentials</div>
+
+      <div class="preset-row" id="presetRow">
+        <button type="button" class="preset-btn" data-preset="gmail-ssl">Gmail + App Password (SSL 465)</button>
+        <button type="button" class="preset-btn" data-preset="gmail-tls">Gmail + App Password (TLS 587)</button>
+        <button type="button" class="preset-btn" data-preset="hostinger">Hostinger Titan Mail (465)</button>
+        <button type="button" class="preset-btn" data-preset="custom">Custom SMTP</button>
+      </div>
+
+      <label class="smtp-switch">
+        <div class="smtp-switch-txt">
+          <b>Enable Admin SMTP Mailer</b>
+          <small>Turn on to send lead alerts and confirmation emails using the credentials below.</small>
+        </div>
+        <input type="checkbox" id="fEnabled">
+      </label>
+
+      <div class="smtp-row">
+        <div class="form-group">
+          <label class="form-label">SMTP Host *</label>
+          <input type="text" class="form-control" id="fHost" placeholder="smtp.gmail.com" required>
+        </div>
+        <div class="smtp-row" style="gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Port *</label>
+            <input type="number" class="form-control" id="fPort" min="1" max="65535" placeholder="465" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Security (SSL)</label>
+            <select class="form-control" id="fSecure">
+              <option value="true">SSL / TLS (Port 465)</option>
+              <option value="false">STARTTLS (Port 587)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="smtp-row">
+        <div class="form-group">
+          <label class="form-label">Gmail / SMTP Email Address *</label>
+          <input type="email" class="form-control" id="fUser" placeholder="youragency@gmail.com">
+          <div class="smtp-hint">The Gmail or SMTP mailbox used to authenticate and send emails.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;">
+            <span>App Password / SMTP Password *</span>
+            <span id="passSavedBadge" class="smtp-pill ok" style="display:none;padding:2px 8px;font-size:10px;">Saved</span>
+          </label>
+          <div class="pass-wrap">
+            <input type="password" class="form-control" id="fPass" autocomplete="new-password" placeholder="xxxx xxxx xxxx xxxx">
+            <button type="button" class="btn-ghost" id="btnTogglePass">Show</button>
+            <button type="button" class="btn-ghost danger" id="btnClearPass" style="display:none;" title="Remove saved password">Clear</button>
+          </div>
+          <div class="smtp-hint" id="passHint">Paste your 16-character Google App Password (spaces are handled automatically).</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="smtp-section-title">2. Lead Receivers &amp; Sender Identity</div>
+
+      <div class="form-group">
+        <label class="form-label">Lead Receiver Email(s) *</label>
+        <input type="text" class="form-control" id="fLeadReceiver" placeholder="hello@cloutgency.com, founder@cloutgency.com">
+        <div class="smtp-hint">Every Contact enquiry &amp; Career application lead will be delivered here immediately. Separate multiple emails with commas.</div>
+      </div>
+
+      <div class="smtp-row">
+        <div class="form-group">
+          <label class="form-label">Sender Display Name</label>
+          <input type="text" class="form-control" id="fFromName" placeholder="Cloutgency">
+        </div>
+        <div class="form-group">
+          <label class="form-label">From Email Override (Optional)</label>
+          <input type="email" class="form-control" id="fFromEmail" placeholder="Same as Gmail / SMTP Email">
+          <div class="smtp-hint">Note: Gmail automatically sends using your authenticated Gmail address.</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="smtp-section-title">3. Automatic Confirmation Emails (To Enquirers &amp; Applicants)</div>
+
+      <label class="smtp-switch">
+        <div class="smtp-switch-txt">
+          <b>Auto-Reply to Contact Form Enquirers</b>
+          <small>Immediately email everyone who submits the Contact Us form.</small>
+        </div>
+        <input type="checkbox" id="fAutoContact">
+      </label>
+
+      <div id="contactTplBox" style="margin-bottom:16px;">
+        <div class="form-group">
+          <label class="form-label">Contact Auto-Reply Subject</label>
+          <input type="text" class="form-control" id="fContactSubj" placeholder="We received your message — Cloutgency">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Custom Message (Optional)</label>
+          <textarea class="form-control" id="fContactMsg" rows="2" placeholder="Leave blank to use default Cloutgency confirmation message. Supports {{name}} and {{service}}."></textarea>
+        </div>
+      </div>
+
+      <label class="smtp-switch">
+        <div class="smtp-switch-txt">
+          <b>Auto-Reply to Career &amp; Internship Applicants</b>
+          <small>Immediately send confirmation email to anyone who applies for a role.</small>
+        </div>
+        <input type="checkbox" id="fAutoCareers">
+      </label>
+
+      <div id="careerTplBox">
+        <div class="form-group">
+          <label class="form-label">Career Auto-Reply Subject</label>
+          <input type="text" class="form-control" id="fCareerSubj" placeholder="Application received for {{role}} — Cloutgency">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Custom Message (Optional)</label>
+          <textarea class="form-control" id="fCareerMsg" rows="2" placeholder="Leave blank to use default hiring confirmation message. Supports {{name}} and {{role}}."></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+        <button type="submit" class="btn-action-gold" id="btnSaveMain">Save SMTP Settings ✦</button>
+      </div>
+    </form>
+
+    <!-- Right Column: Test Mailer + Gmail App Password Guide -->
+    <div style="display:flex; flex-direction:column; gap:20px;">
+      <div class="glass-panel">
+        <div class="smtp-section-title">Verify Connection &amp; Send Test Email</div>
+        <p style="font-size:12.5px; color:var(--text-muted); line-height:1.55; margin-bottom:14px;">
+          Tests your live form settings right away (even before saving) to verify authentication and inbox delivery.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Send Test Email To</label>
+          <input type="email" class="form-control" id="fTestTo" placeholder="you@gmail.com">
+        </div>
+        <button type="button" class="btn-action-gold" id="btnSendTest" style="width:100%;">Verify &amp; Send Test Email ✉</button>
+        <div class="test-result" id="testResultBox"></div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="smtp-section-title">How to Get a Gmail App Password</div>
+        <ol class="guide-steps">
+          <li>
+            <span class="guide-num">1</span>
+            <div>Sign in to the Google / Gmail account you want to send emails from and turn on <strong>2-Step Verification</strong> under <em>Google Account → Security</em>.</div>
+          </li>
+          <li>
+            <span class="guide-num">2</span>
+            <div>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener" style="color:var(--gold);font-weight:700;">Google App Passwords ↗</a> (or search <em>App passwords</em> in Google Account).</div>
+          </li>
+          <li>
+            <span class="guide-num">3</span>
+            <div>Enter an app name like <strong>Cloutgency CMS</strong> and click <strong>Create</strong> to generate your 16-character password.</div>
+          </li>
+          <li>
+            <span class="guide-num">4</span>
+            <div>Click <strong>Gmail + App Password (SSL 465)</strong> on the left, enter your Gmail + generated App Password + Lead Receiver email(s), click <strong>Save</strong>, and verify with <strong>Send Test Email</strong>.</div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var INITIAL = ${JSON.stringify(smtpConfig || {}).replace(/</g, '\\u003c')};
+    var ENV_CONFIGURED = ${Boolean(envConfigured)};
+
+    var fEnabled = document.getElementById('fEnabled');
+    var fHost = document.getElementById('fHost');
+    var fPort = document.getElementById('fPort');
+    var fSecure = document.getElementById('fSecure');
+    var fUser = document.getElementById('fUser');
+    var fPass = document.getElementById('fPass');
+    var fLeadReceiver = document.getElementById('fLeadReceiver');
+    var fFromName = document.getElementById('fFromName');
+    var fFromEmail = document.getElementById('fFromEmail');
+    var fAutoContact = document.getElementById('fAutoContact');
+    var fContactSubj = document.getElementById('fContactSubj');
+    var fContactMsg = document.getElementById('fContactMsg');
+    var fAutoCareers = document.getElementById('fAutoCareers');
+    var fCareerSubj = document.getElementById('fCareerSubj');
+    var fCareerMsg = document.getElementById('fCareerMsg');
+    var fTestTo = document.getElementById('fTestTo');
+
+    var passSavedBadge = document.getElementById('passSavedBadge');
+    var btnClearPass = document.getElementById('btnClearPass');
+    var passHint = document.getElementById('passHint');
+    var hasSavedPassword = Boolean(INITIAL.hasPassword);
+    var clearPasswordFlag = false;
+    var activeProvider = INITIAL.provider || 'gmail';
+
+    function syncPassUI() {
+      if (hasSavedPassword && !clearPasswordFlag) {
+        passSavedBadge.style.display = 'inline-flex';
+        btnClearPass.style.display = 'inline-block';
+        fPass.placeholder = 'Leave blank to keep existing saved password';
+        passHint.textContent = 'An App Password is already saved securely. Only type here if you want to replace it.';
+      } else {
+        passSavedBadge.style.display = 'none';
+        btnClearPass.style.display = 'none';
+        fPass.placeholder = 'xxxx xxxx xxxx xxxx';
+        passHint.textContent = 'Paste your 16-character Google App Password (spaces are handled automatically).';
+      }
+    }
+
+    function syncPresetHighlight() {
+      var host = fHost.value.trim().toLowerCase();
+      var port = String(fPort.value).trim();
+      var chosen = 'custom';
+      if (host === 'smtp.gmail.com' && port === '465') chosen = 'gmail-ssl';
+      else if (host === 'smtp.gmail.com' && port === '587') chosen = 'gmail-tls';
+      else if (host === 'smtp.hostinger.com') chosen = 'hostinger';
+
+      document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.preset === chosen);
+      });
+    }
+
+    function syncTemplateVisibility() {
+      document.getElementById('contactTplBox').style.opacity = fAutoContact.checked ? '1' : '0.45';
+      document.getElementById('careerTplBox').style.opacity = fAutoCareers.checked ? '1' : '0.45';
+    }
+
+    function hydrateForm(cfg) {
+      fEnabled.checked = cfg.enabled !== undefined ? Boolean(cfg.enabled) : true;
+      fHost.value = cfg.host || 'smtp.gmail.com';
+      fPort.value = cfg.port || 465;
+      fSecure.value = (cfg.secure !== undefined ? Boolean(cfg.secure) : Number(fPort.value) === 465) ? 'true' : 'false';
+      fUser.value = cfg.user || '';
+      fPass.value = '';
+      fLeadReceiver.value = cfg.leadReceiver || '';
+      fFromName.value = cfg.fromName || 'Cloutgency';
+      fFromEmail.value = cfg.fromEmail || '';
+      fAutoContact.checked = cfg.autoReplyContact !== false;
+      fContactSubj.value = cfg.contactReplySubject || 'We received your message — Cloutgency';
+      fContactMsg.value = cfg.contactReplyMessage || '';
+      fAutoCareers.checked = cfg.autoReplyCareers !== false;
+      fCareerSubj.value = cfg.careerReplySubject || 'Application received for {{role}} — Cloutgency';
+      fCareerMsg.value = cfg.careerReplyMessage || '';
+      if (!fTestTo.value) fTestTo.value = cfg.leadReceiver ? cfg.leadReceiver.split(',')[0].trim() : (cfg.user || '');
+      syncPassUI();
+      syncPresetHighlight();
+      syncTemplateVisibility();
+    }
+
+    hydrateForm(INITIAL);
+
+    document.getElementById('presetRow').addEventListener('click', function (e) {
+      var btn = e.target.closest('.preset-btn');
+      if (!btn) return;
+      var p = btn.dataset.preset;
+      if (p === 'gmail-ssl') {
+        activeProvider = 'gmail';
+        fHost.value = 'smtp.gmail.com';
+        fPort.value = 465;
+        fSecure.value = 'true';
+      } else if (p === 'gmail-tls') {
+        activeProvider = 'gmail';
+        fHost.value = 'smtp.gmail.com';
+        fPort.value = 587;
+        fSecure.value = 'false';
+      } else if (p === 'hostinger') {
+        activeProvider = 'hostinger';
+        fHost.value = 'smtp.hostinger.com';
+        fPort.value = 465;
+        fSecure.value = 'true';
+      } else {
+        activeProvider = 'custom';
+      }
+      syncPresetHighlight();
+    });
+
+    fHost.addEventListener('input', syncPresetHighlight);
+    fPort.addEventListener('input', function () {
+      if (fPort.value === '465') fSecure.value = 'true';
+      else if (fPort.value === '587') fSecure.value = 'false';
+      syncPresetHighlight();
+    });
+    fAutoContact.addEventListener('change', syncTemplateVisibility);
+    fAutoCareers.addEventListener('change', syncTemplateVisibility);
+
+    document.getElementById('btnTogglePass').addEventListener('click', function () {
+      var isPwd = fPass.type === 'password';
+      fPass.type = isPwd ? 'text' : 'password';
+      this.textContent = isPwd ? 'Hide' : 'Show';
+    });
+
+    btnClearPass.addEventListener('click', function () {
+      clearPasswordFlag = true;
+      fPass.value = '';
+      syncPassUI();
+      showToast('Saved password will be cleared when you click Save.');
+    });
+
+    function buildPayload() {
+      return {
+        enabled: fEnabled.checked,
+        provider: fHost.value.toLowerCase().includes('gmail') ? 'gmail' : activeProvider,
+        host: fHost.value.trim(),
+        port: Number(fPort.value) || 465,
+        secure: fSecure.value === 'true',
+        user: fUser.value.trim(),
+        pass: fPass.value,
+        clearPassword: clearPasswordFlag && !fPass.value.trim(),
+        fromName: fFromName.value.trim() || 'Cloutgency',
+        fromEmail: fFromEmail.value.trim(),
+        leadReceiver: fLeadReceiver.value.trim(),
+        autoReplyContact: fAutoContact.checked,
+        contactReplySubject: fContactSubj.value.trim(),
+        contactReplyMessage: fContactMsg.value.trim(),
+        autoReplyCareers: fAutoCareers.checked,
+        careerReplySubject: fCareerSubj.value.trim(),
+        careerReplyMessage: fCareerMsg.value.trim()
+      };
+    }
+
+    function updateStatusCards(effective) {
+      var src = document.getElementById('statSource');
+      var acc = document.getElementById('statAccount');
+      if (effective && effective.source === 'admin') {
+        src.innerHTML = '<span class="smtp-pill ok">● Admin SMTP Active</span>';
+        acc.textContent = effective.user + ' (' + effective.host + ')';
+      } else if (effective && effective.source === 'env') {
+        src.innerHTML = '<span class="smtp-pill env">● Using .env Fallback</span>';
+        acc.textContent = effective.user + ' (' + effective.host + ')';
+      } else if (effective && effective.source === 'disabled') {
+        src.innerHTML = '<span class="smtp-pill warn">⏻ Disabled</span>';
+        acc.innerHTML = '<span style="color:var(--text-muted);font-weight:500;">Mailer paused</span>';
+      } else {
+        src.innerHTML = '<span class="smtp-pill err">! Not Configured</span>';
+        acc.innerHTML = '<span style="color:var(--text-muted);font-weight:500;">No active email configured</span>';
+      }
+    }
+
+    async function saveSmtp(e) {
+      if (e) e.preventDefault();
+      var btnMain = document.getElementById('btnSaveMain');
+      var btnTop = document.getElementById('btnSaveTop');
+      btnMain.disabled = true;
+      btnTop.disabled = true;
+      try {
+        var res = await fetch('/api/admin/smtp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildPayload())
+        });
+        var data = await res.json();
+        if (data.success) {
+          hasSavedPassword = Boolean(data.data && data.data.hasPassword);
+          clearPasswordFlag = false;
+          fPass.value = '';
+          syncPassUI();
+          updateStatusCards(data.effective);
+          if (!fTestTo.value && fLeadReceiver.value) fTestTo.value = fLeadReceiver.value.split(',')[0].trim();
+          showToast(data.message || 'SMTP settings saved!');
+        } else {
+          showToast(data.error || 'Could not save SMTP settings', true);
+        }
+      } catch (err) {
+        showToast('Network error saving SMTP: ' + err.message, true);
+      } finally {
+        btnMain.disabled = false;
+        btnTop.disabled = false;
+      }
+    }
+
+    document.getElementById('smtpForm').addEventListener('submit', saveSmtp);
+    document.getElementById('btnSaveTop').addEventListener('click', function () {
+      document.getElementById('smtpForm').requestSubmit();
+    });
+
+    document.getElementById('btnSendTest').addEventListener('click', async function () {
+      var btn = this;
+      var box = document.getElementById('testResultBox');
+      var payload = buildPayload();
+      var testTo = fTestTo.value.trim() || payload.leadReceiver || payload.user;
+
+      if (!testTo) {
+        showToast('Enter a recipient email address to send the test email to.', true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying & Sending...';
+      box.className = 'test-result';
+      box.style.display = 'none';
+
+      try {
+        var res = await fetch('/api/admin/smtp/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            testTo: testTo,
+            draftConfig: payload
+          })
+        });
+        var data = await res.json();
+        if (data.success) {
+          box.className = 'test-result ok';
+          box.textContent = '✓ ' + data.message + ' (' + data.data.host + ':' + data.data.port + ')';
+          box.style.display = 'block';
+          document.getElementById('statActivity').innerHTML = '<span class="smtp-pill ok">✓ Sent</span> <span style="font-size:12px;color:#ccc;font-weight:500;">Test email sent to ' + data.data.to + '</span>';
+          showToast(data.message);
+        } else {
+          box.className = 'test-result err';
+          box.textContent = '✕ ' + (data.error || 'Failed to send test email.');
+          box.style.display = 'block';
+          document.getElementById('statActivity').innerHTML = '<span class="smtp-pill err">✕ Error</span> <span style="font-size:12px;color:#ff9aa4;font-weight:500;">' + (data.error || 'SMTP error') + '</span>';
+          showToast(data.error || 'Test email failed', true);
+        }
+      } catch (err) {
+        box.className = 'test-result err';
+        box.textContent = '✕ Network error: ' + err.message;
+        box.style.display = 'block';
+        showToast('Network error testing SMTP', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Send Test Email ✉';
+      }
+    });
+  })();
+  </script>
+`}) %>

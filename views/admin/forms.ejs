@@ -374,13 +374,16 @@
     }
   </style>
 
-  <div class="sub-tabs">
+  <div class="sub-tabs" style="align-items:center; flex-wrap:wrap;">
     <button type="button" class="sub-tab-btn active" onclick="switchTab('contact')">
       <span>✉ Contact Inquiries (${submissions.contact ? submissions.contact.length : 0})</span>
     </button>
     <button type="button" class="sub-tab-btn" onclick="switchTab('career')">
       <span>💼 Career Applications (${submissions.careers ? submissions.careers.length : 0})</span>
     </button>
+    <a href="/admin/smtp" class="sub-tab-btn" style="margin-left:auto; text-decoration:none; border-color:var(--border-gold); color:var(--gold);">
+      <span>⚙ SMTP &amp; Lead Email Setup</span>
+    </a>
   </div>
 
   <!-- Contact Inquiries Table -->

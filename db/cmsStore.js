@@ -6,6 +6,7 @@ const bcrypt = require('bcryptjs');
 const { getPool } = require('./index');
 const defaultSeed = require('./seedData');
 const { migrateBlogsFromWebflow } = require('./blogExportMigration');
+const { INTEGRATIONS_BY_ID } = require('../constants/integrationsCatalog');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const STORE_FILE = path.join(DATA_DIR, 'cms_store.json');
@@ -107,6 +108,8 @@ function loadJsonStore() {
             'testimonials',
             'careers',
             'assets',
+            'smtp',
+            'integrations',
             'users'
           ],
           createdAt: new Date().toISOString()
@@ -223,6 +226,46 @@ async function initCmsDatabase() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
+
+    // 6. System Settings Table (SMTP configuration, etc.)
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS cms_settings (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        setting_key VARCHAR(100) NOT NULL UNIQUE,
+        data_json LONGTEXT NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+
+    // Sync SMTP and Integrations settings from MySQL if missing or newer locally
+    try {
+      const [settingRows] = await conn.query(
+        'SELECT setting_key, data_json FROM cms_settings WHERE setting_key IN (?, ?)',
+        ['smtp_config', 'integrations_config']
+      );
+      for (const row of settingRows) {
+        if (!row.data_json) continue;
+        const parsed = JSON.parse(row.data_json);
+        if (row.setting_key === 'smtp_config') {
+          const localTime = cache && cache.smtp && cache.smtp.updatedAt ? Date.parse(cache.smtp.updatedAt) : 0;
+          const dbTime = parsed && parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
+          if (parsed && (!cache.smtp || !cache.smtp.pass || dbTime > localTime)) {
+            cache.smtp = parsed;
+            saveJsonStore(cache);
+          }
+        } else if (row.setting_key === 'integrations_config' && parsed && typeof parsed === 'object') {
+          const localUpdated = cache && cache.integrationsUpdatedAt ? Date.parse(cache.integrationsUpdatedAt) : 0;
+          const dbUpdated = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
+          if (!cache.integrations || Object.keys(cache.integrations).length === 0 || dbUpdated > localUpdated) {
+            cache.integrations = parsed.items || {};
+            cache.integrationsUpdatedAt = parsed.updatedAt || new Date().toISOString();
+            saveJsonStore(cache);
+          }
+        }
+      }
+    } catch (syncErr) {
+      console.warn('MySQL settings sync notice:', syncErr.message);
+    }
 
     // Seed default super admin if none exists
     const [userRows] = await conn.query('SELECT COUNT(*) as cnt FROM cms_users');
@@ -717,6 +760,266 @@ const cmsStore = {
       topPages,
       hourly
     };
+  },
+
+  // ── SMTP Configuration & Delivery Telemetry ───────────────────────────────
+  getSmtpConfig() {
+    const data = loadJsonStore();
+    return data.smtp || null;
+  },
+
+  getSafeSmtpConfig() {
+    const smtp = this.getSmtpConfig() || {};
+    const { pass, ...rest } = smtp;
+    return {
+      ...rest,
+      hasPassword: Boolean(pass)
+    };
+  },
+
+  async updateSmtpConfig(payload = {}) {
+    const data = loadJsonStore();
+    const existing = data.smtp || {};
+    const host = String(payload.host !== undefined ? payload.host : (existing.host || 'smtp.gmail.com')).trim();
+    const provider = String(payload.provider !== undefined ? payload.provider : (existing.provider || (host.includes('gmail') ? 'gmail' : 'custom'))).trim();
+    const port = parseInt(payload.port !== undefined ? payload.port : (existing.port || 465), 10) || 465;
+    const secure = payload.secure !== undefined
+      ? (payload.secure === true || payload.secure === 'true')
+      : (existing.secure !== undefined ? Boolean(existing.secure) : port === 465);
+
+    let pass = existing.pass || '';
+    if (payload.clearPassword === true || payload.clearPassword === 'true') {
+      pass = '';
+    } else if (typeof payload.pass === 'string' && payload.pass.trim().length > 0) {
+      // Google displays 16-char App Passwords in 4-char space-separated groups; strip spaces for Gmail
+      pass = (provider === 'gmail' || host.toLowerCase().includes('gmail'))
+        ? payload.pass.replace(/\s+/g, '').trim()
+        : payload.pass;
+    }
+
+    const updated = {
+      enabled: payload.enabled !== undefined ? (payload.enabled === true || payload.enabled === 'true') : (existing.enabled !== false),
+      provider,
+      host,
+      port,
+      secure,
+      user: String(payload.user !== undefined ? payload.user : (existing.user || '')).trim(),
+      pass,
+      fromName: String(payload.fromName !== undefined ? payload.fromName : (existing.fromName || 'Cloutgency')).trim() || 'Cloutgency',
+      fromEmail: String(payload.fromEmail !== undefined ? payload.fromEmail : (existing.fromEmail || '')).trim(),
+      leadReceiver: String(payload.leadReceiver !== undefined ? payload.leadReceiver : (existing.leadReceiver || '')).trim(),
+      autoReplyContact: payload.autoReplyContact !== undefined
+        ? (payload.autoReplyContact === true || payload.autoReplyContact === 'true')
+        : (existing.autoReplyContact !== false),
+      autoReplyCareers: payload.autoReplyCareers !== undefined
+        ? (payload.autoReplyCareers === true || payload.autoReplyCareers === 'true')
+        : (existing.autoReplyCareers !== false),
+      contactReplySubject: String(payload.contactReplySubject !== undefined ? payload.contactReplySubject : (existing.contactReplySubject || 'We received your message — Cloutgency')).trim(),
+      contactReplyMessage: String(payload.contactReplyMessage !== undefined ? payload.contactReplyMessage : (existing.contactReplyMessage || '')).trim(),
+      careerReplySubject: String(payload.careerReplySubject !== undefined ? payload.careerReplySubject : (existing.careerReplySubject || 'Application received for {{role}} — Cloutgency')).trim(),
+      careerReplyMessage: String(payload.careerReplyMessage !== undefined ? payload.careerReplyMessage : (existing.careerReplyMessage || '')).trim(),
+      updatedAt: new Date().toISOString(),
+      updatedBy: payload.updatedBy || existing.updatedBy || 'admin'
+    };
+
+    data.smtp = updated;
+    saveJsonStore(data);
+
+    const pool = getPool();
+    if (pool) {
+      try {
+        await pool.query(
+          'INSERT INTO cms_settings (setting_key, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?',
+          ['smtp_config', JSON.stringify(updated), JSON.stringify(updated)]
+        );
+      } catch (e) {
+        console.warn('MySQL SMTP save notice:', e.message);
+      }
+    }
+
+    const { pass: _hidden, ...safe } = updated;
+    return { ...safe, hasPassword: Boolean(_hidden) };
+  },
+
+  getSmtpStatus() {
+    const data = loadJsonStore();
+    return data.smtpStatus || null;
+  },
+
+  recordSmtpStatus({ ok, error = '', lastEvent = '' }) {
+    const data = loadJsonStore();
+    data.smtpStatus = {
+      ok: Boolean(ok),
+      error: ok ? '' : String(error || '').slice(0, 500),
+      lastEvent: String(lastEvent || '').slice(0, 120),
+      at: new Date().toISOString()
+    };
+    saveJsonStore(data);
+    return data.smtpStatus;
+  },
+
+  // ── Marketplace Integrations ──────────────────────────────────────────────
+  getIntegrations() {
+    const data = loadJsonStore();
+    return data.integrations && typeof data.integrations === 'object' ? data.integrations : {};
+  },
+
+  sanitizeIntegrationForAdmin(appId, entry) {
+    if (!entry || typeof entry !== 'object') return null;
+    const def = INTEGRATIONS_BY_ID.get(appId);
+    const secretKeys = new Set((def && def.fields ? def.fields : []).filter(f => f.secret).map(f => f.key));
+    const safeFields = {};
+    const savedSecrets = {};
+    const srcFields = entry.fields && typeof entry.fields === 'object' ? entry.fields : {};
+
+    for (const [k, v] of Object.entries(srcFields)) {
+      if (secretKeys.has(k)) {
+        savedSecrets[k] = Boolean(v);
+      } else {
+        safeFields[k] = v;
+      }
+    }
+
+    return {
+      connected: Boolean(entry.connected),
+      enabled: entry.enabled !== false,
+      events: Array.isArray(entry.events) ? entry.events : ['contact', 'careers'],
+      fields: safeFields,
+      savedSecrets,
+      lastStatus: entry.lastStatus || null,
+      updatedAt: entry.updatedAt || null,
+      updatedBy: entry.updatedBy || null
+    };
+  },
+
+  getSafeIntegrations() {
+    const raw = this.getIntegrations();
+    const out = {};
+    for (const [appId, entry] of Object.entries(raw)) {
+      const safe = this.sanitizeIntegrationForAdmin(appId, entry);
+      if (safe) out[appId] = safe;
+    }
+    return out;
+  },
+
+  async syncIntegrationsToMysql(data) {
+    const pool = getPool();
+    if (!pool) return;
+    try {
+      const payload = {
+        items: data.integrations || {},
+        updatedAt: data.integrationsUpdatedAt || new Date().toISOString()
+      };
+      await pool.query(
+        'INSERT INTO cms_settings (setting_key, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?',
+        ['integrations_config', JSON.stringify(payload), JSON.stringify(payload)]
+      );
+    } catch (e) {
+      console.warn('MySQL Integrations sync notice:', e.message);
+    }
+  },
+
+  async saveIntegration(appId, payload = {}) {
+    const def = INTEGRATIONS_BY_ID.get(appId);
+    if (!def) throw new Error(`Unknown integration: ${appId}`);
+
+    const data = loadJsonStore();
+    if (!data.integrations || typeof data.integrations !== 'object') data.integrations = {};
+
+    const existing = data.integrations[appId] || { fields: {}, events: ['contact', 'careers'] };
+    const existingFields = existing.fields && typeof existing.fields === 'object' ? existing.fields : {};
+    const incomingFields = payload.fields && typeof payload.fields === 'object' ? payload.fields : {};
+    const nextFields = {};
+
+    for (const fieldDef of def.fields || []) {
+      const key = fieldDef.key;
+      const hasIncoming = Object.prototype.hasOwnProperty.call(incomingFields, key);
+      const rawVal = hasIncoming ? String(incomingFields[key] ?? '').trim() : '';
+
+      if (fieldDef.secret) {
+        if (payload.clearSecrets && Array.isArray(payload.clearSecrets) && payload.clearSecrets.includes(key)) {
+          nextFields[key] = '';
+        } else if (rawVal.length > 0) {
+          nextFields[key] = rawVal;
+        } else if (existingFields[key]) {
+          nextFields[key] = existingFields[key];
+        } else {
+          nextFields[key] = '';
+        }
+      } else {
+        nextFields[key] = hasIncoming ? rawVal : String(existingFields[key] || '');
+      }
+    }
+
+    // Validate required fields when connecting/enabling
+    const enabled = payload.enabled !== undefined ? Boolean(payload.enabled) : true;
+    if (enabled) {
+      for (const fieldDef of def.fields || []) {
+        if (fieldDef.required && !nextFields[fieldDef.key]) {
+          throw new Error(`${fieldDef.label} is required for ${def.name}.`);
+        }
+      }
+    }
+
+    const events = Array.isArray(payload.events)
+      ? payload.events.filter(e => e === 'contact' || e === 'careers')
+      : (Array.isArray(existing.events) ? existing.events : ['contact', 'careers']);
+
+    const entry = {
+      connected: true,
+      enabled,
+      events,
+      fields: nextFields,
+      lastStatus: existing.lastStatus || null,
+      updatedAt: new Date().toISOString(),
+      updatedBy: payload.updatedBy || existing.updatedBy || 'admin'
+    };
+
+    data.integrations[appId] = entry;
+    data.integrationsUpdatedAt = entry.updatedAt;
+    saveJsonStore(data);
+    await this.syncIntegrationsToMysql(data);
+
+    return this.sanitizeIntegrationForAdmin(appId, entry);
+  },
+
+  async toggleIntegration(appId, enabled, updatedBy = 'admin') {
+    const data = loadJsonStore();
+    if (!data.integrations || !data.integrations[appId]) {
+      throw new Error('Configure this integration first before toggling it.');
+    }
+    data.integrations[appId].enabled = Boolean(enabled);
+    data.integrations[appId].updatedAt = new Date().toISOString();
+    data.integrations[appId].updatedBy = updatedBy;
+    data.integrationsUpdatedAt = data.integrations[appId].updatedAt;
+    saveJsonStore(data);
+    await this.syncIntegrationsToMysql(data);
+    return this.sanitizeIntegrationForAdmin(appId, data.integrations[appId]);
+  },
+
+  async disconnectIntegration(appId) {
+    const data = loadJsonStore();
+    if (data.integrations && data.integrations[appId]) {
+      delete data.integrations[appId];
+      data.integrationsUpdatedAt = new Date().toISOString();
+      saveJsonStore(data);
+      await this.syncIntegrationsToMysql(data);
+      return true;
+    }
+    return false;
+  },
+
+  recordIntegrationStatus(appId, { ok, error = '', event = '' }) {
+    const data = loadJsonStore();
+    if (data.integrations && data.integrations[appId]) {
+      data.integrations[appId].lastStatus = {
+        ok: Boolean(ok),
+        error: ok ? '' : String(error || '').slice(0, 300),
+        event: String(event || '').slice(0, 80),
+        at: new Date().toISOString()
+      };
+      saveJsonStore(data);
+    }
   }
 };
 

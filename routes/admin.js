@@ -7,6 +7,8 @@ const { requireAuth, requirePrivilege } = require('../middleware/auth');
 const workCategories = require('../constants/workCategories');
 const { getEdits, getDraft, readFields, SHARED_SLUG } = require('../middleware/pageContent');
 const readyToWinDefaults = require('../constants/readyToWin');
+const { CATEGORIES: INTEGRATION_CATEGORIES, INTEGRATIONS: INTEGRATION_CATALOG } = require('../constants/integrationsCatalog');
+const mailer = require('../services/mailer');
 const router = express.Router();
 
 // ─── Login & Session ─────────────────────────────────────────────────────────
@@ -290,6 +292,41 @@ router.get('/media', requireAuth, requirePrivilege('assets'), (req, res) => {
     activeTab: 'assets',
     user: req.session.user,
     files: uploadedFiles
+  });
+});
+
+// ─── SMTP & Email Configuration ──────────────────────────────────────────────
+
+router.get('/smtp', requireAuth, requirePrivilege('smtp'), (req, res) => {
+  const safeConfig = cmsStore.getSafeSmtpConfig();
+  const effective = mailer.getEffectiveSmtpConfig();
+  const smtpStatus = cmsStore.getSmtpStatus();
+  res.render('admin/smtp', {
+    title: 'SMTP Email Setup — Cloutgency CMS',
+    activeTab: 'smtp',
+    user: req.session.user,
+    smtpConfig: safeConfig,
+    effectiveSource: effective.source,
+    effectiveHost: effective.host || process.env.SMTP_HOST || '',
+    effectiveUser: effective.user || '',
+    envConfigured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS && !process.env.SMTP_USER.includes('your_') && process.env.SMTP_PASS !== 'your_email_password'),
+    smtpStatus
+  });
+});
+
+// ─── Integrations Marketplace ────────────────────────────────────────────────
+
+router.get('/integrations', requireAuth, requirePrivilege('integrations'), (req, res) => {
+  const savedIntegrations = cmsStore.getSafeIntegrations();
+  const smtpEffective = mailer.getEffectiveSmtpConfig();
+  res.render('admin/integrations', {
+    title: 'Integrations Marketplace — Cloutgency CMS',
+    activeTab: 'integrations',
+    user: req.session.user,
+    categories: INTEGRATION_CATEGORIES,
+    catalog: INTEGRATION_CATALOG,
+    savedIntegrations,
+    smtpConnected: Boolean(smtpEffective && smtpEffective.configured)
   });
 });
 

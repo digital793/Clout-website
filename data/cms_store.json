@@ -3124,6 +3124,36 @@
       "ip": "::1",
       "referrer": "",
       "time": 1796039111464
+    },
+    {
+      "path": "/",
+      "ip": "127.0.0.1",
+      "referrer": "",
+      "time": 1796894519488
+    },
+    {
+      "path": "/about-us",
+      "ip": "127.0.0.1",
+      "referrer": "",
+      "time": 1796894571903
+    },
+    {
+      "path": "/our-works",
+      "ip": "127.0.0.1",
+      "referrer": "",
+      "time": 1796894697201
+    },
+    {
+      "path": "/learning-center/topic/work-orders/",
+      "ip": "127.0.0.1",
+      "referrer": "",
+      "time": 1796899238747
+    },
+    {
+      "path": "/",
+      "ip": "127.0.0.1",
+      "referrer": "",
+      "time": 1796900753990
     }
   ],
   "blogContentMigrationVersion": 1,
@@ -3529,5 +3559,25 @@
       "isActive": true,
       "featured": false
     }
-  ]
+  ],
+  "smtp": {
+    "enabled": true,
+    "provider": "gmail",
+    "host": "smtp.gmail.com",
+    "port": 465,
+    "secure": true,
+    "user": "digital@cloutgency.com",
+    "pass": "kqixucutoltvpqir",
+    "fromName": "Cloutgency",
+    "fromEmail": "",
+    "leadReceiver": "",
+    "autoReplyContact": true,
+    "autoReplyCareers": true,
+    "contactReplySubject": "We received your message — Cloutgency",
+    "contactReplyMessage": "",
+    "careerReplySubject": "Application received for {{role}} — Cloutgency",
+    "careerReplyMessage": "",
+    "updatedAt": "2026-12-10T11:20:23.250Z",
+    "updatedBy": "superadmin"
+  }
 }

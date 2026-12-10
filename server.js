@@ -17,6 +17,7 @@ const adminRoutes    = require('./routes/admin');
 const apiAdminRoutes = require('./routes/api_admin');
 const trafficTracker = require('./middleware/traffic');
 const cmsStore       = require('./db/cmsStore');
+const integrationsService = require('./services/integrations');
 const { initDb }     = require('./db');
 
 const app  = express();
@@ -117,6 +118,9 @@ const WF_PAGE_MAP = {
 
 app.use((req, res, next) => {
   res.locals.wfPage = WF_PAGE_MAP[req.path] || '';
+  if (!req.path.startsWith('/admin') && !req.path.startsWith('/api')) {
+    res.locals.integrationSnippets = integrationsService.getPublicSnippets();
+  }
   next();
 });
 
