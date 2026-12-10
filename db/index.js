@@ -42,6 +42,7 @@ async function initDb() {
         phone VARCHAR(50),
         company VARCHAR(255),
         service VARCHAR(255),
+        budget VARCHAR(100),
         message TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -63,6 +64,7 @@ async function initDb() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
+    try { await conn.query('ALTER TABLE contact_submissions ADD COLUMN budget VARCHAR(100)'); } catch (e) {}
     try { await conn.query('ALTER TABLE career_applications ADD COLUMN resume VARCHAR(500)'); } catch (e) {}
     try { await conn.query('ALTER TABLE career_applications ADD COLUMN onsite VARCHAR(50)'); } catch (e) {}
     conn.release();

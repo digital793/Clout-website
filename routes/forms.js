@@ -41,10 +41,17 @@ router.post('/contact', async (req, res) => {
 
       const pool = getPool();
       if (pool) {
-        await pool.query(
-          `INSERT INTO contact_submissions (name, email, phone, company, service, message) VALUES (?, ?, ?, ?, ?, ?)`,
-          [clean.name, clean.email, clean.phone, clean.company, clean.service, clean.message]
-        );
+        try {
+          await pool.query(
+            `INSERT INTO contact_submissions (name, email, phone, company, service, budget, message) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [clean.name, clean.email, clean.phone, clean.company, clean.service, clean.budget, clean.message]
+          );
+        } catch (colErr) {
+          await pool.query(
+            `INSERT INTO contact_submissions (name, email, phone, company, service, message) VALUES (?, ?, ?, ?, ?, ?)`,
+            [clean.name, clean.email, clean.phone, clean.company, clean.service, clean.message]
+          );
+        }
       }
     } catch (dbErr) {
       console.warn('[DB Contact Log Notice]', dbErr.message);
@@ -56,7 +63,14 @@ router.post('/contact', async (req, res) => {
       integrationsService.dispatchLeadEvent('contact', clean)
     ]);
 
-    return res.json({ success: true, message: 'Your message has been sent! We\'ll get back to you within 24 hours.' });
+    const leadSettings = cmsStore.getLeadSettings();
+    return res.json({
+      success: true,
+      message: leadSettings.contactSuccessMessage,
+      thankYouContact: leadSettings.thankYouContactNumber
+        ? { caption: leadSettings.thankYouContactCaption, phone: leadSettings.thankYouContactNumber }
+        : null
+    });
 
   } catch (err) {
     console.error('[Contact Form Error]', err.message);
@@ -117,7 +131,14 @@ router.post('/apply', async (req, res) => {
       integrationsService.dispatchLeadEvent('careers', clean)
     ]);
 
-    return res.json({ success: true, message: "Application received! We'll review your profile and get in touch soon." });
+    const leadSettings = cmsStore.getLeadSettings();
+    return res.json({
+      success: true,
+      message: leadSettings.careerSuccessMessage,
+      thankYouContact: leadSettings.thankYouContactNumber
+        ? { caption: leadSettings.thankYouContactCaption, phone: leadSettings.thankYouContactNumber }
+        : null
+    });
 
   } catch (err) {
     console.error('[Apply Form Error]', err.message);

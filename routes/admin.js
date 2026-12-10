@@ -262,11 +262,13 @@ router.get('/collections/:type', requireAuth, (req, res, next) => {
 
 router.get('/forms', requireAuth, requirePrivilege('forms'), async (req, res) => {
   const submissions = await cmsStore.getSubmissions();
+  const leadSettings = cmsStore.getLeadSettings();
   res.render('admin/forms', {
     title: 'Form Submissions & Inquiries — Cloutgency CMS',
     activeTab: 'forms',
     user: req.session.user,
-    submissions
+    submissions,
+    leadSettings
   });
 });
 

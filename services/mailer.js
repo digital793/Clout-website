@@ -153,15 +153,58 @@ function buildFromHeader(cfg, suffix = '') {
   return `"${name.replace(/"/g, '')}" <${address}>`;
 }
 
+function resolveLeadReceivers(eventType, cfg) {
+  const leadSettings = cmsStore.getLeadSettings();
+  const seen = new Set();
+  const list = [];
+
+  const pushEmail = (raw) => {
+    String(raw || '').split(/[,;]+/).forEach(part => {
+      const email = part.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+      const lower = email.toLowerCase();
+      if (seen.has(lower)) return;
+      seen.add(lower);
+      list.push(email);
+    });
+  };
+
+  pushEmail(leadSettings.mainEmail);
+  pushEmail(cfg.leadReceiver);
+  (leadSettings.recipients || []).forEach(r => {
+    if (!r || r.active === false) return;
+    if (eventType === 'contact' && r.contact === false) return;
+    if (eventType === 'careers' && r.careers === false) return;
+    pushEmail(r.email);
+  });
+
+  if (!list.length && cfg.user) pushEmail(cfg.user);
+  return list.join(', ');
+}
+
+function buildThankYouContactHtml(leadSettings) {
+  const phone = (leadSettings && leadSettings.thankYouContactNumber) ? leadSettings.thankYouContactNumber.trim() : '';
+  if (!phone) return '';
+  const caption = (leadSettings && leadSettings.thankYouContactCaption) ? leadSettings.thankYouContactCaption.trim() : 'For more details, contact';
+  const telHref = 'tel:' + phone.replace(/[^+\d]/g, '');
+  return `
+    <div style="margin-top:18px;padding:12px 16px;background:#111;border:1px solid rgba(245,195,0,0.35);border-radius:8px;">
+      <strong style="color:#f5c300;">${escapeHtml(caption)}:</strong>
+      <a href="${escapeHtml(telHref)}" style="color:#ffffff;font-weight:700;text-decoration:none;margin-left:6px;">${escapeHtml(phone)}</a>
+    </div>
+  `;
+}
+
 async function sendContactEmails({ name, email, phone, company, service, message, budget }) {
   const cfg = getEffectiveSmtpConfig();
   if (!cfg.configured) {
-    console.log('✦ [Notice] Contact inquiry saved (SMTP not configured):', { name, email, service, phone });
+    console.log('✦ [Notice] Contact inquiry saved (SMTP not configured):', { name, email, service, budget, phone });
     return { sent: false, reason: 'not_configured' };
   }
 
   const transporter = createTransporter(cfg);
-  const receiver = cfg.leadReceiver || cfg.user;
+  const leadSettings = cmsStore.getLeadSettings();
+  const receiver = resolveLeadReceivers('contact', cfg) || cfg.user;
   const siteUrl = process.env.SITE_URL || 'https://cloutgency.com';
 
   try {
@@ -211,6 +254,7 @@ async function sendContactEmails({ name, email, phone, company, service, message
             </div>
             <div style="background:#1a1a1a;color:#fff;padding:24px;border-radius:0 0 8px 8px;line-height:1.7">
               ${customBodyHtml}
+              ${buildThankYouContactHtml(leadSettings)}
               <p style="margin-top:24px">— Team ${escapeHtml(cfg.fromName || 'Cloutgency')}</p>
             </div>
           </div>
@@ -235,7 +279,8 @@ async function sendCareerEmails({ name, email, phone, role, resume, portfolio, o
   }
 
   const transporter = createTransporter(cfg);
-  const receiver = cfg.leadReceiver || cfg.user;
+  const leadSettings = cmsStore.getLeadSettings();
+  const receiver = resolveLeadReceivers('careers', cfg) || cfg.user;
   const siteUrl = process.env.SITE_URL || 'https://cloutgency.com';
 
   try {
@@ -287,6 +332,7 @@ async function sendCareerEmails({ name, email, phone, role, resume, portfolio, o
             </div>
             <div style="background:#1a1a1a;color:#fff;padding:24px;border-radius:0 0 8px 8px;line-height:1.7">
               ${customBodyHtml}
+              ${buildThankYouContactHtml(leadSettings)}
               <p style="margin-top:24px">— Hiring Team, ${escapeHtml(cfg.fromName || 'Cloutgency')}</p>
             </div>
           </div>

@@ -237,11 +237,11 @@ async function initCmsDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
-    // Sync SMTP and Integrations settings from MySQL if missing or newer locally
+    // Sync SMTP, Integrations, and Lead Settings from MySQL if missing or newer locally
     try {
       const [settingRows] = await conn.query(
-        'SELECT setting_key, data_json FROM cms_settings WHERE setting_key IN (?, ?)',
-        ['smtp_config', 'integrations_config']
+        'SELECT setting_key, data_json FROM cms_settings WHERE setting_key IN (?, ?, ?)',
+        ['smtp_config', 'integrations_config', 'lead_settings']
       );
       for (const row of settingRows) {
         if (!row.data_json) continue;
@@ -259,6 +259,13 @@ async function initCmsDatabase() {
           if (!cache.integrations || Object.keys(cache.integrations).length === 0 || dbUpdated > localUpdated) {
             cache.integrations = parsed.items || {};
             cache.integrationsUpdatedAt = parsed.updatedAt || new Date().toISOString();
+            saveJsonStore(cache);
+          }
+        } else if (row.setting_key === 'lead_settings' && parsed && typeof parsed === 'object') {
+          const localLeadTime = cache && cache.leadSettings && cache.leadSettings.updatedAt ? Date.parse(cache.leadSettings.updatedAt) : 0;
+          const dbLeadTime = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
+          if (!cache.leadSettings || dbLeadTime > localLeadTime) {
+            cache.leadSettings = parsed;
             saveJsonStore(cache);
           }
         }
@@ -1020,6 +1027,86 @@ const cmsStore = {
       };
       saveJsonStore(data);
     }
+  },
+
+  // ── Lead Notification Emails & Thank-You Settings ─────────────────────────
+  getLeadSettings() {
+    const data = loadJsonStore();
+    const s = data.leadSettings && typeof data.leadSettings === 'object' ? data.leadSettings : {};
+    return {
+      mainEmail: String(s.mainEmail !== undefined ? s.mainEmail : ((data.smtp && data.smtp.leadReceiver) || process.env.CONTACT_RECEIVER || '')).trim(),
+      recipients: Array.isArray(s.recipients) ? s.recipients : [],
+      thankYouContactCaption: String(s.thankYouContactCaption !== undefined ? s.thankYouContactCaption : 'For more details, contact').trim(),
+      thankYouContactNumber: String(s.thankYouContactNumber !== undefined ? s.thankYouContactNumber : '+91 99627 08049').trim(),
+      contactSuccessMessage: String(s.contactSuccessMessage !== undefined ? s.contactSuccessMessage : "Your message has been sent! We'll get back to you within 24 hours.").trim(),
+      careerSuccessMessage: String(s.careerSuccessMessage !== undefined ? s.careerSuccessMessage : "Application received! We'll review your profile and get in touch soon.").trim(),
+      updatedAt: s.updatedAt || null,
+      updatedBy: s.updatedBy || null
+    };
+  },
+
+  async updateLeadSettings(payload = {}) {
+    const data = loadJsonStore();
+    const existing = this.getLeadSettings();
+
+    const mainEmail = String(payload.mainEmail !== undefined ? payload.mainEmail : existing.mainEmail).trim();
+    if (mainEmail) {
+      const invalidMain = mainEmail.split(/[,;]+/).map(x => x.trim()).filter(Boolean)
+        .filter(email => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+      if (invalidMain.length) {
+        throw new Error(`Invalid main email address(es): ${invalidMain.join(', ')}`);
+      }
+    }
+
+    const rawRecipients = Array.isArray(payload.recipients) ? payload.recipients : existing.recipients;
+    const seen = new Set();
+    const recipients = [];
+    for (let i = 0; i < rawRecipients.length; i++) {
+      const r = rawRecipients[i] || {};
+      const email = String(r.email || '').trim();
+      if (!email) continue;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new Error(`Invalid recipient email: ${email}`);
+      }
+      const lower = email.toLowerCase();
+      if (seen.has(lower)) continue;
+      seen.add(lower);
+      recipients.push({
+        id: r.id || (Date.now() + i),
+        email,
+        label: String(r.label || '').trim().slice(0, 80),
+        contact: r.contact !== false,
+        careers: r.careers !== false,
+        active: r.active !== false
+      });
+    }
+
+    const updated = {
+      mainEmail,
+      recipients,
+      thankYouContactCaption: String(payload.thankYouContactCaption !== undefined ? payload.thankYouContactCaption : existing.thankYouContactCaption).trim().slice(0, 120) || 'For more details, contact',
+      thankYouContactNumber: String(payload.thankYouContactNumber !== undefined ? payload.thankYouContactNumber : existing.thankYouContactNumber).trim().slice(0, 60),
+      contactSuccessMessage: String(payload.contactSuccessMessage !== undefined ? payload.contactSuccessMessage : existing.contactSuccessMessage).trim().slice(0, 500) || "Your message has been sent! We'll get back to you within 24 hours.",
+      careerSuccessMessage: String(payload.careerSuccessMessage !== undefined ? payload.careerSuccessMessage : existing.careerSuccessMessage).trim().slice(0, 500) || "Application received! We'll review your profile and get in touch soon.",
+      updatedAt: new Date().toISOString(),
+      updatedBy: payload.updatedBy || existing.updatedBy || 'admin'
+    };
+
+    data.leadSettings = updated;
+    saveJsonStore(data);
+
+    const pool = getPool();
+    if (pool) {
+      try {
+        await pool.query(
+          'INSERT INTO cms_settings (setting_key, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?',
+          ['lead_settings', JSON.stringify(updated), JSON.stringify(updated)]
+        );
+      } catch (e) {
+        console.warn('MySQL Lead Settings sync notice:', e.message);
+      }
+    }
+    return updated;
   }
 };
 

@@ -844,6 +844,23 @@ router.delete('/integrations/:id', requireAuth, requirePrivilege('integrations')
   }
 });
 
+// ─── Lead Notification Emails & Thank-You Settings ────────────────────────────
+router.post('/leads/settings', requireAuth, requirePrivilege('forms'), async (req, res) => {
+  try {
+    const updated = await cmsStore.updateLeadSettings({
+      ...(req.body || {}),
+      updatedBy: req.session.user && (req.session.user.username || req.session.user.email)
+    });
+    res.json({
+      success: true,
+      message: 'Lead email recipients & thank-you message settings saved!',
+      data: updated
+    });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
 // ─── Media Upload ────────────────────────────────────────────────────────────
 router.post('/media/upload', requireAuth, requirePrivilege('assets'), upload.single('file'), (req, res) => {
   try {
