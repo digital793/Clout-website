@@ -117,6 +117,7 @@
     fbq('track', 'PageView');
   </script>
   <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1243906680941266&ev=PageView&noscript=1"></noscript>
+  <%- (typeof integrationSnippets !== 'undefined' && integrationSnippets && integrationSnippets.head) ? integrationSnippets.head : '' %>
 </head>
 <body class="<%- typeof bodyClass !== 'undefined' ? bodyClass : 'body-10' %>">
 

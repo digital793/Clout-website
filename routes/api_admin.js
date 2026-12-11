@@ -7,6 +7,8 @@ const cmsStore = require('../db/cmsStore');
 const { requireAuth, requirePrivilege } = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const workCategories = require('../constants/workCategories');
+const mailer = require('../services/mailer');
+const integrationsService = require('../services/integrations');
 const router = express.Router();
 
 // ─── Save Page Section Content ───────────────────────────────────────────────
@@ -711,6 +713,187 @@ router.delete('/users/:id', requireAuth, requirePrivilege('users'), async (req, 
 
     const success = await cmsStore.deleteUser(id);
     res.json({ success, message: success ? 'User removed' : 'User not found or cannot delete superadmin' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ─── SMTP Email Configuration ──────────────────────────────────────────────
+router.post('/smtp', requireAuth, requirePrivilege('smtp'), async (req, res) => {
+  try {
+    const body = req.body || {};
+    const enabled = body.enabled === true || body.enabled === 'true';
+    const host = String(body.host || '').trim();
+    const port = parseInt(body.port, 10) || 465;
+    const user = String(body.user || '').trim();
+    const fromEmail = String(body.fromEmail || '').trim();
+    const leadReceiver = String(body.leadReceiver || '').trim();
+
+    if (enabled && !host) {
+      return res.status(400).json({ success: false, error: 'SMTP host is required (e.g., smtp.gmail.com).' });
+    }
+    if (enabled && !user) {
+      return res.status(400).json({ success: false, error: 'SMTP / Gmail address is required when SMTP is enabled.' });
+    }
+    if (user && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user)) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid email address for SMTP Username / Gmail.' });
+    }
+    if (fromEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fromEmail)) {
+      return res.status(400).json({ success: false, error: 'Please enter a valid Sender From Email address.' });
+    }
+    if (port < 1 || port > 65535) {
+      return res.status(400).json({ success: false, error: 'Port must be between 1 and 65535 (usually 465 or 587).' });
+    }
+
+    const existing = cmsStore.getSmtpConfig();
+    const hasIncomingPass = typeof body.pass === 'string' && body.pass.trim().length > 0;
+    const isClearingPass = body.clearPassword === true || body.clearPassword === 'true';
+    if (enabled && !hasIncomingPass && (!existing || !existing.pass || isClearingPass)) {
+      return res.status(400).json({ success: false, error: 'Please enter your Gmail App Password / SMTP password.' });
+    }
+
+    if (leadReceiver) {
+      const invalidReceivers = leadReceiver.split(/[,;]+/).map(s => s.trim()).filter(Boolean)
+        .filter(email => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+      if (invalidReceivers.length) {
+        return res.status(400).json({ success: false, error: `Invalid lead receiver email(s): ${invalidReceivers.join(', ')}` });
+      }
+    }
+
+    const updatedBy = req.session.user && (req.session.user.username || req.session.user.email);
+    const saved = await cmsStore.updateSmtpConfig({
+      ...body,
+      updatedBy
+    });
+
+    let updatedLeadSettings = cmsStore.getLeadSettings();
+    if (body.formReceivers !== undefined || body.senderReceivesAll !== undefined) {
+      updatedLeadSettings = await cmsStore.updateLeadSettings({
+        senderReceivesAll: body.senderReceivesAll,
+        formReceivers: body.formReceivers,
+        clearLegacyLeadReceiver: true,
+        updatedBy
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'SMTP & per-form lead routing saved successfully!',
+      data: saved,
+      leadSettings: updatedLeadSettings,
+      effective: mailer.getEffectiveSmtpConfig()
+    });
+  } catch (err) {
+    console.error('SMTP save error:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/smtp/test', requireAuth, requirePrivilege('smtp'), async (req, res) => {
+  try {
+    const body = req.body || {};
+    const to = String(body.testTo || body.leadReceiver || body.user || '').trim();
+    const result = await mailer.sendTestEmail({
+      to,
+      draftConfig: body.draftConfig || null
+    });
+    res.json({
+      success: true,
+      message: `Test email sent successfully to ${result.to}!`,
+      data: result
+    });
+  } catch (err) {
+    console.error('SMTP test error:', err.message);
+    res.status(400).json({
+      success: false,
+      error: err.message || 'SMTP connection failed. Verify your Gmail address, App Password, host, and port.'
+    });
+  }
+});
+
+// ─── Integrations Marketplace ────────────────────────────────────────────────
+router.post('/integrations/:id', requireAuth, requirePrivilege('integrations'), async (req, res) => {
+  try {
+    const updated = await cmsStore.saveIntegration(req.params.id, {
+      ...(req.body || {}),
+      updatedBy: req.session.user && (req.session.user.username || req.session.user.email)
+    });
+    res.json({ success: true, message: 'Integration saved & connected!', data: updated });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/integrations/:id/toggle', requireAuth, requirePrivilege('integrations'), async (req, res) => {
+  try {
+    const enabled = req.body && (req.body.enabled === true || req.body.enabled === 'true');
+    const updated = await cmsStore.toggleIntegration(
+      req.params.id,
+      enabled,
+      req.session.user && (req.session.user.username || req.session.user.email)
+    );
+    res.json({ success: true, message: enabled ? 'Integration enabled' : 'Integration paused', data: updated });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+router.post('/integrations/:id/test', requireAuth, requirePrivilege('integrations'), async (req, res) => {
+  try {
+    const result = await integrationsService.testIntegration(req.params.id, req.body && req.body.fields ? req.body.fields : null);
+    res.json({ success: true, message: result.message });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message || 'Integration test failed.' });
+  }
+});
+
+router.delete('/integrations/:id', requireAuth, requirePrivilege('integrations'), async (req, res) => {
+  try {
+    const removed = await cmsStore.disconnectIntegration(req.params.id);
+    res.json({ success: true, message: removed ? 'Integration disconnected' : 'Integration was not connected' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ─── Lead Notification Emails & Thank-You Settings ────────────────────────────
+router.post('/leads/settings', requireAuth, requirePrivilege('forms'), async (req, res) => {
+  try {
+    const updated = await cmsStore.updateLeadSettings({
+      ...(req.body || {}),
+      updatedBy: req.session.user && (req.session.user.username || req.session.user.email)
+    });
+    res.json({
+      success: true,
+      message: 'Lead email recipients & thank-you message settings saved!',
+      data: updated
+    });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+// ─── Secret Santa Form Admin Management ──────────────────────────────────────
+router.post('/secret-santa/settings', requireAuth, requirePrivilege('forms'), async (req, res) => {
+  try {
+    const updated = await cmsStore.updateSecretSantaSettings({
+      ...(req.body || {}),
+      updatedBy: req.session.user && (req.session.user.username || req.session.user.email)
+    });
+    res.json({
+      success: true,
+      message: updated.enabled ? 'Secret Santa form is now LIVE! 🎄' : 'Secret Santa form is now DISABLED.',
+      data: updated
+    });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+router.delete('/secret-santa/entries/:id', requireAuth, requirePrivilege('forms'), async (req, res) => {
+  try {
+    const ok = await cmsStore.deleteSecretSantaEntry(req.params.id);
+    res.json({ success: ok, message: ok ? 'Wishlist entry removed' : 'Entry not found' });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

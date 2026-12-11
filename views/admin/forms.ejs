@@ -372,15 +372,115 @@
       opacity: 1;
       transform: translateY(0);
     }
+
+    /* Lead Settings Manager */
+    .lead-settings-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .lead-settings-grid { grid-template-columns: 1fr; }
+    }
+    .ls-section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .ls-add-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 700px) {
+      .ls-add-row { grid-template-columns: 1fr; }
+    }
+    .ls-type-checks {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #ccc;
+    }
+    .ls-type-checks label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .ls-type-checks input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .ls-rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .ls-rec-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .ls-rec-item.paused { opacity: 0.55; }
+    .ls-rec-meta { display: flex; flex-direction: column; gap: 3px; min-width: 180px; }
+    .ls-rec-email { font-size: 13.5px; font-weight: 700; color: #fff; }
+    .ls-rec-label { font-size: 11.5px; color: var(--text-muted); }
+    .ls-rec-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ls-mini-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: #ddd;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .ls-mini-check input { accent-color: var(--gold); cursor: pointer; }
+    .ls-preview-box {
+      background: #0d0d0f;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 10px;
+      padding: 16px;
+      color: #fff;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin-top: 12px;
+    }
   </style>
 
-  <div class="sub-tabs">
-    <button type="button" class="sub-tab-btn active" onclick="switchTab('contact')">
+  <div class="sub-tabs" style="align-items:center; flex-wrap:wrap;">
+    <button type="button" class="sub-tab-btn active" onclick="switchTab('contact', this)">
       <span>✉ Contact Inquiries (${submissions.contact ? submissions.contact.length : 0})</span>
     </button>
-    <button type="button" class="sub-tab-btn" onclick="switchTab('career')">
+    <button type="button" class="sub-tab-btn" onclick="switchTab('career', this)">
       <span>💼 Career Applications (${submissions.careers ? submissions.careers.length : 0})</span>
     </button>
+    <button type="button" class="sub-tab-btn" onclick="switchTab('settings', this)">
+      <span>📧 Lead Emails &amp; Thank-You (${((typeof leadSettings !== 'undefined' && leadSettings.recipients) ? leadSettings.recipients.length : 0) + ((typeof leadSettings === 'undefined' || leadSettings.senderReceivesAll !== false) ? 1 : 0)})</span>
+    </button>
+    <a href="/admin/smtp" class="sub-tab-btn" style="margin-left:auto; text-decoration:none; border-color:var(--border-gold); color:var(--gold);">
+      <span>⚙ SMTP Server Setup</span>
+    </a>
   </div>
 
   <!-- Contact Inquiries Table -->
@@ -393,6 +493,7 @@
           <th>Phone</th>
           <th>Company</th>
           <th>Service</th>
+          <th>Budget</th>
           <th>Message Preview</th>
           <th>Date</th>
           <th style="text-align:right;">Action</th>
@@ -414,7 +515,8 @@
                 <td>${c.phone || '—'}</td>
                 <td>${c.company || '—'}</td>
                 <td><span class="badge-pill gold">${c.service || 'General'}</span></td>
-                <td style="max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#bbb;">
+                <td><span class="badge-pill green">${c.budget || '—'}</span></td>
+                <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#bbb;">
                   ${c.message || '—'}
                 </td>
                 <td style="font-size:12px; color:var(--text-dim); white-space:nowrap;">
@@ -427,7 +529,7 @@
                 </td>
               </tr>
             `).join('')
-          : '<tr><td colspan="8" style="text-align:center; padding:48px; color:var(--text-dim);">No contact inquiries logged yet.</td></tr>'
+          : '<tr><td colspan="9" style="text-align:center; padding:48px; color:var(--text-dim);">No contact inquiries logged yet.</td></tr>'
         }
       </tbody>
     </table>
@@ -492,6 +594,91 @@
     </table>
   </div>
 
+  <!-- Lead Emails & Thank-You Settings Panel -->
+  <div id="leadSettingsWrap" style="display:none;">
+    <div class="lead-settings-grid">
+      <div class="glass-panel">
+        <div class="ls-section-title">1. Per-Form Responsible Lead Emails</div>
+        <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:14px;">
+          Assign separate responsible people or team emails for each form. By default, your verified sending email receives all form leads.
+        </p>
+
+        <label class="ls-mini-check" style="display:flex; justify-content:space-between; padding:12px 14px; border-radius:10px; margin-bottom:16px; width:100%;">
+          <span style="display:flex; flex-direction:column; gap:3px;">
+            <strong style="color:#fff; font-size:13px;">Sending Verified Email Receives ALL Forms (Default)</strong>
+            <span style="color:var(--text-muted); font-size:11.5px;">Verified Sender: <strong style="color:var(--gold);">${(typeof verifiedSenderEmail !== 'undefined' && verifiedSenderEmail) ? verifiedSenderEmail : 'Configured in SMTP Setup'}</strong></span>
+          </span>
+          <input type="checkbox" id="lsSenderReceivesAll" style="width:18px; height:18px;">
+        </label>
+
+        <div class="form-group">
+          <label class="form-label">Contact Us Form (<code>/contact-us</code>) — Responsible Email(s)</label>
+          <input type="text" class="form-control" id="lsFrContact" placeholder="e.g. laya@cloutgency.com, sales@cloutgency.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Job Application Form (<code>/careers/apply-job</code>) — Responsible Email(s)</label>
+          <input type="text" class="form-control" id="lsFrJob" placeholder="e.g. pavin@cloutgency.com, hr@cloutgency.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Internship Forms (<code>/careers/internship</code>) — Responsible Email(s)</label>
+          <input type="text" class="form-control" id="lsFrIntern" placeholder="e.g. hr@cloutgency.com, mentor@cloutgency.com">
+        </div>
+
+        <div style="height:1px; background:var(--border-subtle); margin:16px 0;"></div>
+
+        <div class="ls-section-title">Team Members — Custom Form-by-Form Routing</div>
+        <div class="ls-add-row">
+          <input type="email" class="form-control" id="lsNewEmail" placeholder="team.member@cloutgency.com">
+          <input type="text" class="form-control" id="lsNewLabel" placeholder="Name / Role (e.g. Laya - Sales)">
+          <button type="button" class="btn-action-gold" id="lsBtnAdd">+ Add Member</button>
+        </div>
+        <div class="ls-type-checks">
+          <label><input type="checkbox" id="lsNewContact" checked> Contact Us Form</label>
+          <label><input type="checkbox" id="lsNewJobs"> Full-Time Jobs Form</label>
+          <label><input type="checkbox" id="lsNewIntern"> Internship Forms</label>
+        </div>
+
+        <div class="ls-rec-list" id="lsRecipientsList"></div>
+      </div>
+
+      <div class="glass-panel">
+        <div class="ls-section-title">2. Lead Submit Thanking Message &amp; Contact Number</div>
+        <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:14px;">
+          Displayed to visitors right after submitting any lead form AND included inside their confirmation auto-reply email.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Contact Caption</label>
+          <input type="text" class="form-control" id="lsCaption" placeholder="For more details, contact">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Contact Number</label>
+          <input type="text" class="form-control" id="lsPhone" placeholder="+91 99627 08049">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Contact Form Thank-You Message</label>
+          <textarea class="form-control" id="lsContactMsg" rows="2"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Career Application Thank-You Message</label>
+          <textarea class="form-control" id="lsCareerMsg" rows="2"></textarea>
+        </div>
+
+        <div class="ls-section-title" style="margin-top:14px;">Live Thank-You Preview</div>
+        <div class="ls-preview-box" id="lsPreviewBox"></div>
+
+        <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+          <button type="button" class="btn-action-gold" id="lsSaveBtn">Save Lead Email &amp; Thank-You Settings ✦</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Inquiry Details Modal -->
   <div id="inquiryModal" class="inquiry-modal-backdrop" onclick="handleBackdropClick(event)">
     <div class="inquiry-modal-box" onclick="event.stopPropagation()">
@@ -547,22 +734,153 @@
   <script id="formsSubmissionsData" type="application/json">
 ${JSON.stringify(submissions || { contact: [], careers: [] }).replace(/</g, '\\u003c')}
   </script>
+  <script id="leadSettingsData" type="application/json">
+${JSON.stringify(typeof leadSettings !== 'undefined' ? leadSettings : {}).replace(/</g, '\\u003c')}
+  </script>
 
   <script>
     var submissionsData = JSON.parse(document.getElementById('formsSubmissionsData').textContent || '{"contact":[],"careers":[]}');
+    var leadSettingsState = JSON.parse(document.getElementById('leadSettingsData').textContent || '{}');
+    if (!Array.isArray(leadSettingsState.recipients)) leadSettingsState.recipients = [];
     var currentActiveRecord = null;
 
-    function switchTab(type) {
+    function switchTab(type, btnEl) {
       document.querySelectorAll('.sub-tab-btn').forEach(function(b) { b.classList.remove('active'); });
-      event.currentTarget.classList.add('active');
-      if (type === 'contact') {
-        document.getElementById('contactTableWrap').style.display = 'block';
-        document.getElementById('careerTableWrap').style.display = 'none';
-      } else {
-        document.getElementById('contactTableWrap').style.display = 'none';
-        document.getElementById('careerTableWrap').style.display = 'block';
-      }
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById('contactTableWrap').style.display = type === 'contact' ? 'block' : 'none';
+      document.getElementById('careerTableWrap').style.display = type === 'career' ? 'block' : 'none';
+      document.getElementById('leadSettingsWrap').style.display = type === 'settings' ? 'block' : 'none';
     }
+
+    function renderLeadSettingsUI() {
+      var fr = leadSettingsState.formReceivers || {};
+      document.getElementById('lsSenderReceivesAll').checked = leadSettingsState.senderReceivesAll !== false;
+      document.getElementById('lsFrContact').value = fr.contact || '';
+      document.getElementById('lsFrJob').value = fr.careers_job || '';
+      document.getElementById('lsFrIntern').value = fr.careers_internship || '';
+      document.getElementById('lsCaption').value = leadSettingsState.thankYouContactCaption || 'For more details, contact';
+      document.getElementById('lsPhone').value = leadSettingsState.thankYouContactNumber || '';
+      document.getElementById('lsContactMsg').value = leadSettingsState.contactSuccessMessage || '';
+      document.getElementById('lsCareerMsg').value = leadSettingsState.careerSuccessMessage || '';
+      renderRecipientsList();
+      updateThankYouPreview();
+    }
+
+    function renderRecipientsList() {
+      var wrap = document.getElementById('lsRecipientsList');
+      var list = leadSettingsState.recipients || [];
+      if (!list.length) {
+        wrap.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-dim);border:1px dashed var(--border-subtle);border-radius:8px;font-size:12px;">No custom team members added yet. Use the form boxes above or add individual people here with specific form checkboxes.</div>';
+        return;
+      }
+      wrap.innerHTML = list.map(function (r, idx) {
+        return '<div class="ls-rec-item ' + (r.active === false ? 'paused' : '') + '">' +
+          '<div class="ls-rec-meta">' +
+            '<span class="ls-rec-email">' + escapeHtml(r.email) + '</span>' +
+            '<span class="ls-rec-label">' + escapeHtml(r.label || 'Team Member') + '</span>' +
+          '</div>' +
+          '<div class="ls-rec-controls">' +
+            '<label class="ls-mini-check"><input type="checkbox" ' + (r.contact !== false ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'contact\\', this.checked)"> Contact Us</label>' +
+            '<label class="ls-mini-check"><input type="checkbox" ' + (r.careers_job ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'careers_job\\', this.checked)"> Jobs</label>' +
+            '<label class="ls-mini-check"><input type="checkbox" ' + (r.careers_internship ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'careers_internship\\', this.checked)"> Internships</label>' +
+            '<label class="ls-mini-check"><input type="checkbox" ' + (r.active !== false ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'active\\', this.checked)"> Active</label>' +
+            '<button type="button" class="btn-del-item" style="padding:5px 10px;" onclick="window._removeRec(' + idx + ')" title="Remove email">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    window._toggleRecFlag = function (idx, field, val) {
+      if (leadSettingsState.recipients[idx]) {
+        leadSettingsState.recipients[idx][field] = Boolean(val);
+        if (field === 'active') renderRecipientsList();
+      }
+    };
+
+    window._removeRec = function (idx) {
+      leadSettingsState.recipients.splice(idx, 1);
+      renderRecipientsList();
+    };
+
+    function updateThankYouPreview() {
+      var msg = document.getElementById('lsContactMsg').value.trim() || "Your message has been sent! We'll get back to you within 24 hours.";
+      var cap = document.getElementById('lsCaption').value.trim() || 'For more details, contact';
+      var ph = document.getElementById('lsPhone').value.trim();
+      var box = document.getElementById('lsPreviewBox');
+      box.innerHTML = '<div>' + escapeHtml(msg) + '</div>' +
+        (ph ? '<div style="margin-top:8px;font-weight:700;">' + escapeHtml(cap) + ': <span style="color:var(--gold);text-decoration:underline;">' + escapeHtml(ph) + '</span></div>' : '');
+    }
+
+    document.getElementById('lsBtnAdd').addEventListener('click', function () {
+      var emailInp = document.getElementById('lsNewEmail');
+      var labelInp = document.getElementById('lsNewLabel');
+      var email = emailInp.value.trim();
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        showToast('Please enter a valid email address.');
+        return;
+      }
+      var dup = leadSettingsState.recipients.some(function (r) { return r.email.toLowerCase() === email.toLowerCase(); });
+      if (dup) {
+        showToast('This email is already in your receiver list.');
+        return;
+      }
+      leadSettingsState.recipients.push({
+        id: Date.now(),
+        email: email,
+        label: labelInp.value.trim(),
+        contact: document.getElementById('lsNewContact').checked,
+        careers_job: document.getElementById('lsNewJobs').checked,
+        careers_internship: document.getElementById('lsNewIntern').checked,
+        active: true
+      });
+      emailInp.value = '';
+      labelInp.value = '';
+      renderRecipientsList();
+    });
+
+    ['lsCaption', 'lsPhone', 'lsContactMsg'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', updateThankYouPreview);
+    });
+
+    document.getElementById('lsSaveBtn').addEventListener('click', async function () {
+      var btn = this;
+      btn.disabled = true;
+      var payload = {
+        senderReceivesAll: document.getElementById('lsSenderReceivesAll').checked,
+        formReceivers: {
+          contact: document.getElementById('lsFrContact').value.trim(),
+          careers_job: document.getElementById('lsFrJob').value.trim(),
+          careers_internship: document.getElementById('lsFrIntern').value.trim()
+        },
+        recipients: leadSettingsState.recipients,
+        thankYouContactCaption: document.getElementById('lsCaption').value.trim(),
+        thankYouContactNumber: document.getElementById('lsPhone').value.trim(),
+        contactSuccessMessage: document.getElementById('lsContactMsg').value.trim(),
+        careerSuccessMessage: document.getElementById('lsCareerMsg').value.trim(),
+        clearLegacyLeadReceiver: true
+      };
+      try {
+        var res = await fetch('/api/admin/leads/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var data = await res.json();
+        if (data.success) {
+          leadSettingsState = data.data;
+          renderLeadSettingsUI();
+          showToast(data.message || 'Lead settings saved!');
+        } else {
+          showToast(data.error || 'Failed to save lead settings');
+        }
+      } catch (err) {
+        showToast('Network error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    renderLeadSettingsUI();
 
     function showToast(msg) {
       var toast = document.getElementById('copyToast');

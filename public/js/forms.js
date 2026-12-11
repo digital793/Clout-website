@@ -2,6 +2,37 @@
  * Cloutgency — Client-Side Form Submissions & Custom Luxury Dropdowns
  * Connects Webflow exported form elements to our Node.js Express API
  */
+function renderThankYouBox(successBox, data) {
+  if (!successBox) return;
+  successBox.style.display = 'block';
+  const msgEl = successBox.querySelector('div') || successBox;
+  msgEl.textContent = '';
+
+  const mainLine = document.createElement('div');
+  mainLine.textContent = (data && data.message) ? data.message : 'Thank you! Your submission has been received!';
+  msgEl.appendChild(mainLine);
+
+  const contact = data && data.thankYouContact;
+  if (contact && contact.phone) {
+    const contactLine = document.createElement('div');
+    contactLine.style.marginTop = '10px';
+    contactLine.style.fontWeight = '700';
+
+    const caption = document.createElement('span');
+    caption.textContent = (contact.caption || 'For more details, contact') + ': ';
+    contactLine.appendChild(caption);
+
+    const telLink = document.createElement('a');
+    telLink.href = 'tel:' + String(contact.phone).replace(/[^+\d]/g, '');
+    telLink.textContent = contact.phone;
+    telLink.style.color = '#ffd700';
+    telLink.style.textDecoration = 'underline';
+    contactLine.appendChild(telLink);
+
+    msgEl.appendChild(contactLine);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
 
   // ─── Contact Forms ─────────────────────────────────────────────────────────
@@ -32,6 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         phone:   (form.querySelector('#Phone, input[name="Phone"], input[name="phone"]') || {}).value,
         company: (form.querySelector('#Company, input[name="Company"], input[name="company"]') || {}).value,
         service: (form.querySelector('#Service, #field-2, select[name="Service"], select[name="field-2"]') || {}).value,
+        budget:  (form.querySelector('#Budget, select[name="Budget"], select[name="budget"], input[name="Budget"], input[name="budget"]') || {}).value,
         message: (form.querySelector('#Message, #field-3, textarea[name="Message"], textarea[name="field-3"]') || {}).value,
       };
 
@@ -46,13 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (res.ok && data.success) {
           form.style.display = 'none';
-          if (successBox) {
-            successBox.style.display = 'block';
-            if (data.message) {
-              const msgEl = successBox.querySelector('div');
-              if (msgEl) msgEl.textContent = data.message;
-            }
-          }
+          renderThankYouBox(successBox, data);
         } else {
           throw new Error(data.error || 'Submission failed');
         }
@@ -95,11 +121,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (failBox) failBox.style.display = 'none';
 
+      const roleVal = (form.querySelector('#Job-Selector, select[name="Job-Selector"], select[name*="role" i], #Role, input[name*="role" i]') || {}).value || document.title.split('—')[0].trim();
+      const pathAndForm = (window.location.pathname + ' ' + (form.id || '') + ' ' + (form.dataset.name || '')).toLowerCase();
+      const isInternshipForm = pathAndForm.includes('internship') || pathAndForm.includes('-intern') || /\bintern\b/i.test(roleVal);
+
       const payload = {
+        formType:  isInternshipForm ? 'careers_internship' : 'careers_job',
         name:      (form.querySelector('#Name, input[name="Name"], input[name*="name" i]') || {}).value,
         email:     (form.querySelector('#Email, input[name="Email"], input[name*="email" i]') || {}).value,
         phone:     (form.querySelector('#Phone, input[name="Phone"], input[name*="phone" i]') || {}).value,
-        role:      (form.querySelector('#Job-Selector, select[name="Job-Selector"], select[name*="role" i], #Role, input[name*="role" i]') || {}).value || document.title.split('—')[0].trim(),
+        role:      roleVal,
         resume:    (form.querySelector('#Resume-Link, input[name="Resume-Link"], input[name*="resume" i]') || {}).value,
         portfolio: (form.querySelector('#Portfolio-Link, input[name="Portfolio-Link"], input[name*="portfolio" i], input[name*="link" i], #Portfolio') || {}).value,
         onsite:    (form.querySelector('#Onsite, select[name="Onsite"], select[name*="onsite" i]') || {}).value,
@@ -118,13 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (res.ok && data.success) {
           form.style.display = 'none';
-          if (successBox) {
-            successBox.style.display = 'block';
-            if (data.message) {
-              const msgEl = successBox.querySelector('div');
-              if (msgEl) msgEl.textContent = data.message;
-            }
-          }
+          renderThankYouBox(successBox, data);
         } else {
           throw new Error(data.error || 'Application submission failed');
         }
