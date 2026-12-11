@@ -159,7 +159,7 @@ function resolveLeadReceivers(eventType, cfg) {
   const list = [];
 
   const pushEmail = (raw) => {
-    String(raw || '').split(/[,;]+/).forEach(part => {
+    String(raw || '').split(/[,;\n]+/).forEach(part => {
       const email = part.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
       const lower = email.toLowerCase();
@@ -169,16 +169,32 @@ function resolveLeadReceivers(eventType, cfg) {
     });
   };
 
-  pushEmail(leadSettings.mainEmail);
-  pushEmail(cfg.leadReceiver);
+  // 1. Sending Verified Email is the default receiver for ALL forms unless turned off
+  if (leadSettings.senderReceivesAll !== false && cfg && cfg.user) {
+    pushEmail(cfg.user);
+  }
+
+  // 2. Per-form responsible person / team emails
+  const fr = leadSettings.formReceivers || {};
+  if (eventType === 'contact') {
+    pushEmail(fr.contact);
+  } else if (eventType === 'careers_job') {
+    pushEmail(fr.careers_job);
+  } else if (eventType === 'careers_internship') {
+    pushEmail(fr.careers_internship);
+  }
+
+  // 3. Individual team member routing rules
   (leadSettings.recipients || []).forEach(r => {
     if (!r || r.active === false) return;
     if (eventType === 'contact' && r.contact === false) return;
-    if (eventType === 'careers' && r.careers === false) return;
+    if (eventType === 'careers_job' && r.careers_job === false) return;
+    if (eventType === 'careers_internship' && r.careers_internship === false) return;
     pushEmail(r.email);
   });
 
-  if (!list.length && cfg.user) pushEmail(cfg.user);
+  // Safety fallback: never drop a lead if no receivers matched
+  if (!list.length && cfg && cfg.user) pushEmail(cfg.user);
   return list.join(', ');
 }
 
@@ -271,29 +287,31 @@ async function sendContactEmails({ name, email, phone, company, service, message
   }
 }
 
-async function sendCareerEmails({ name, email, phone, role, resume, portfolio, onsite, linkedin, message }) {
+async function sendCareerEmails({ name, email, phone, role, resume, portfolio, onsite, linkedin, message, formType }) {
   const cfg = getEffectiveSmtpConfig();
   if (!cfg.configured) {
-    console.log('✦ [Notice] Career application saved (SMTP not configured):', { name, email, role, resume, onsite });
+    console.log('✦ [Notice] Career application saved (SMTP not configured):', { name, email, role, formType, resume, onsite });
     return { sent: false, reason: 'not_configured' };
   }
 
   const transporter = createTransporter(cfg);
   const leadSettings = cmsStore.getLeadSettings();
-  const receiver = resolveLeadReceivers('careers', cfg) || cfg.user;
+  const resolvedType = formType === 'careers_internship' ? 'careers_internship' : 'careers_job';
+  const typeLabel = resolvedType === 'careers_internship' ? 'Internship Application' : 'Job Application';
+  const receiver = resolveLeadReceivers(resolvedType, cfg) || cfg.user;
   const siteUrl = process.env.SITE_URL || 'https://cloutgency.com';
 
   try {
-    // 1. Lead / Applicant notification to hiring team
+    // 1. Lead / Applicant notification to form-specific hiring team
     await transporter.sendMail({
       from: buildFromHeader(cfg, 'Careers'),
       to: receiver,
       replyTo: email,
-      subject: `Career Application: ${name} — ${role}`,
+      subject: `${typeLabel}: ${name} — ${role}`,
       html: `
         <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
           <div style="background:#111;color:#f5c300;padding:20px 24px;border-radius:8px 8px 0 0">
-            <h2 style="margin:0;font-size:20px">New Career Application</h2>
+            <h2 style="margin:0;font-size:20px">New ${escapeHtml(typeLabel)}</h2>
           </div>
           <div style="background:#1a1a1a;color:#fff;padding:24px;border-radius:0 0 8px 8px">
             <table style="width:100%;border-collapse:collapse">
@@ -375,7 +393,9 @@ async function sendTestEmail({ to, draftConfig = null }) {
           <div style="background:#1a1a1a;color:#fff;padding:24px;border-radius:0 0 8px 8px;line-height:1.7">
             <p>Your Cloutgency Executive CMS mailer is properly connected and ready to send:</p>
             <ul style="color:#ddd;padding-left:18px">
-              <li>Instant <strong style="color:#f5c300">lead alerts</strong> to <code>${escapeHtml(cfg.leadReceiver || cfg.user)}</code></li>
+              <li>Instant <strong style="color:#f5c300">Contact Us leads</strong> to <code>${escapeHtml(resolveLeadReceivers('contact', cfg) || cfg.user)}</code></li>
+              <li>Instant <strong style="color:#f5c300">Job Applications</strong> to <code>${escapeHtml(resolveLeadReceivers('careers_job', cfg) || cfg.user)}</code></li>
+              <li>Instant <strong style="color:#f5c300">Internship Applications</strong> to <code>${escapeHtml(resolveLeadReceivers('careers_internship', cfg) || cfg.user)}</code></li>
               <li>Automated <strong style="color:#f5c300">confirmation emails</strong> to everyone who enquires or applies</li>
             </ul>
             <p style="font-size:12px;color:#888;margin-top:18px">
@@ -395,6 +415,7 @@ async function sendTestEmail({ to, draftConfig = null }) {
 
 module.exports = {
   getEffectiveSmtpConfig,
+  resolveLeadReceivers,
   sendContactEmails,
   sendCareerEmails,
   sendTestEmail

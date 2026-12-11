@@ -237,11 +237,11 @@ async function initCmsDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
-    // Sync SMTP, Integrations, and Lead Settings from MySQL if missing or newer locally
+    // Sync SMTP, Integrations, Lead Settings, and Secret Santa config from MySQL if missing or newer locally
     try {
       const [settingRows] = await conn.query(
-        'SELECT setting_key, data_json FROM cms_settings WHERE setting_key IN (?, ?, ?)',
-        ['smtp_config', 'integrations_config', 'lead_settings']
+        'SELECT setting_key, data_json FROM cms_settings WHERE setting_key IN (?, ?, ?, ?)',
+        ['smtp_config', 'integrations_config', 'lead_settings', 'secret_santa_config']
       );
       for (const row of settingRows) {
         if (!row.data_json) continue;
@@ -266,6 +266,13 @@ async function initCmsDatabase() {
           const dbLeadTime = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
           if (!cache.leadSettings || dbLeadTime > localLeadTime) {
             cache.leadSettings = parsed;
+            saveJsonStore(cache);
+          }
+        } else if (row.setting_key === 'secret_santa_config' && parsed && typeof parsed === 'object') {
+          const localSantaTime = cache && cache.secretSantaSettings && cache.secretSantaSettings.updatedAt ? Date.parse(cache.secretSantaSettings.updatedAt) : 0;
+          const dbSantaTime = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
+          if (!cache.secretSantaSettings || dbSantaTime > localSantaTime) {
+            cache.secretSantaSettings = parsed;
             saveJsonStore(cache);
           }
         }
@@ -1033,9 +1040,24 @@ const cmsStore = {
   getLeadSettings() {
     const data = loadJsonStore();
     const s = data.leadSettings && typeof data.leadSettings === 'object' ? data.leadSettings : {};
+    const fr = s.formReceivers && typeof s.formReceivers === 'object' ? s.formReceivers : {};
+    const recipients = (Array.isArray(s.recipients) ? s.recipients : []).map(r => ({
+      ...r,
+      contact: r.contact !== false,
+      careers_job: r.careers_job !== undefined ? Boolean(r.careers_job) : (r.careers !== false),
+      careers_internship: r.careers_internship !== undefined ? Boolean(r.careers_internship) : (r.careers !== false),
+      active: r.active !== false
+    }));
+
     return {
-      mainEmail: String(s.mainEmail !== undefined ? s.mainEmail : ((data.smtp && data.smtp.leadReceiver) || process.env.CONTACT_RECEIVER || '')).trim(),
-      recipients: Array.isArray(s.recipients) ? s.recipients : [],
+      senderReceivesAll: s.senderReceivesAll !== false,
+      formReceivers: {
+        contact: String(fr.contact || '').trim(),
+        careers_job: String(fr.careers_job || '').trim(),
+        careers_internship: String(fr.careers_internship || '').trim()
+      },
+      legacyLeadReceiver: String((data.smtp && data.smtp.leadReceiver) || '').trim(),
+      recipients,
       thankYouContactCaption: String(s.thankYouContactCaption !== undefined ? s.thankYouContactCaption : 'For more details, contact').trim(),
       thankYouContactNumber: String(s.thankYouContactNumber !== undefined ? s.thankYouContactNumber : '+91 99627 08049').trim(),
       contactSuccessMessage: String(s.contactSuccessMessage !== undefined ? s.contactSuccessMessage : "Your message has been sent! We'll get back to you within 24 hours.").trim(),
@@ -1049,17 +1071,39 @@ const cmsStore = {
     const data = loadJsonStore();
     const existing = this.getLeadSettings();
 
-    const mainEmail = String(payload.mainEmail !== undefined ? payload.mainEmail : existing.mainEmail).trim();
-    if (mainEmail) {
-      const invalidMain = mainEmail.split(/[,;]+/).map(x => x.trim()).filter(Boolean)
-        .filter(email => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
-      if (invalidMain.length) {
-        throw new Error(`Invalid main email address(es): ${invalidMain.join(', ')}`);
+    const cleanEmailList = (raw, label) => {
+      const items = String(raw || '')
+        .split(/[,;\n]+/)
+        .map(x => x.trim())
+        .filter(Boolean);
+      const invalid = items.filter(email => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+      if (invalid.length) {
+        throw new Error(`Invalid email address(es) in ${label}: ${invalid.join(', ')}`);
       }
-    }
+      const seen = new Set();
+      return items.filter(e => {
+        const lower = e.toLowerCase();
+        if (seen.has(lower)) return false;
+        seen.add(lower);
+        return true;
+      }).join(', ');
+    };
+
+    const incomingFr = payload.formReceivers && typeof payload.formReceivers === 'object' ? payload.formReceivers : null;
+    const formReceivers = {
+      contact: incomingFr && incomingFr.contact !== undefined
+        ? cleanEmailList(incomingFr.contact, 'Contact Us Form')
+        : existing.formReceivers.contact,
+      careers_job: incomingFr && incomingFr.careers_job !== undefined
+        ? cleanEmailList(incomingFr.careers_job, 'Job Application Form')
+        : existing.formReceivers.careers_job,
+      careers_internship: incomingFr && incomingFr.careers_internship !== undefined
+        ? cleanEmailList(incomingFr.careers_internship, 'Internship Forms')
+        : existing.formReceivers.careers_internship
+    };
 
     const rawRecipients = Array.isArray(payload.recipients) ? payload.recipients : existing.recipients;
-    const seen = new Set();
+    const seenRec = new Set();
     const recipients = [];
     for (let i = 0; i < rawRecipients.length; i++) {
       const r = rawRecipients[i] || {};
@@ -1069,20 +1113,26 @@ const cmsStore = {
         throw new Error(`Invalid recipient email: ${email}`);
       }
       const lower = email.toLowerCase();
-      if (seen.has(lower)) continue;
-      seen.add(lower);
+      if (seenRec.has(lower)) continue;
+      seenRec.add(lower);
       recipients.push({
         id: r.id || (Date.now() + i),
         email,
         label: String(r.label || '').trim().slice(0, 80),
         contact: r.contact !== false,
-        careers: r.careers !== false,
+        careers_job: r.careers_job !== undefined ? Boolean(r.careers_job) : (r.careers !== false),
+        careers_internship: r.careers_internship !== undefined ? Boolean(r.careers_internship) : (r.careers !== false),
         active: r.active !== false
       });
     }
 
+    const senderReceivesAll = payload.senderReceivesAll !== undefined
+      ? (payload.senderReceivesAll === true || payload.senderReceivesAll === 'true')
+      : existing.senderReceivesAll;
+
     const updated = {
-      mainEmail,
+      senderReceivesAll,
+      formReceivers,
       recipients,
       thankYouContactCaption: String(payload.thankYouContactCaption !== undefined ? payload.thankYouContactCaption : existing.thankYouContactCaption).trim().slice(0, 120) || 'For more details, contact',
       thankYouContactNumber: String(payload.thankYouContactNumber !== undefined ? payload.thankYouContactNumber : existing.thankYouContactNumber).trim().slice(0, 60),
@@ -1093,6 +1143,9 @@ const cmsStore = {
     };
 
     data.leadSettings = updated;
+    if (payload.clearLegacyLeadReceiver && data.smtp && data.smtp.leadReceiver) {
+      data.smtp.leadReceiver = '';
+    }
     saveJsonStore(data);
 
     const pool = getPool();
@@ -1106,7 +1159,115 @@ const cmsStore = {
         console.warn('MySQL Lead Settings sync notice:', e.message);
       }
     }
+    return this.getLeadSettings();
+  },
+
+  // ── Temporary Secret Santa Wishlist Form ───────────────────────────────────
+  getSecretSantaSettings() {
+    const data = loadJsonStore();
+    const s = data.secretSantaSettings && typeof data.secretSantaSettings === 'object' ? data.secretSantaSettings : {};
+    return {
+      enabled: s.enabled !== false,
+      title: String(s.title !== undefined ? s.title : 'Secret Santa Wishlist').trim(),
+      subtitle: String(s.subtitle !== undefined ? s.subtitle : 'Drop your name, email, and gift wishlist for our Cloutgency Secret Santa exchange!').trim(),
+      closedMessage: String(s.closedMessage !== undefined ? s.closedMessage : 'Secret Santa wishlist submissions are currently closed. Stay tuned for the gift reveal!').trim(),
+      updatedAt: s.updatedAt || null,
+      updatedBy: s.updatedBy || null
+    };
+  },
+
+  async updateSecretSantaSettings(payload = {}) {
+    const data = loadJsonStore();
+    const existing = this.getSecretSantaSettings();
+    const updated = {
+      enabled: payload.enabled !== undefined ? (payload.enabled === true || payload.enabled === 'true') : existing.enabled,
+      title: String(payload.title !== undefined ? payload.title : existing.title).trim().slice(0, 120) || 'Secret Santa Wishlist',
+      subtitle: String(payload.subtitle !== undefined ? payload.subtitle : existing.subtitle).trim().slice(0, 300) || 'Drop your name, email, and gift wishlist for our Cloutgency Secret Santa exchange!',
+      closedMessage: String(payload.closedMessage !== undefined ? payload.closedMessage : existing.closedMessage).trim().slice(0, 300) || 'Secret Santa wishlist submissions are currently closed.',
+      updatedAt: new Date().toISOString(),
+      updatedBy: payload.updatedBy || existing.updatedBy || 'admin'
+    };
+
+    data.secretSantaSettings = updated;
+    saveJsonStore(data);
+
+    const pool = getPool();
+    if (pool) {
+      try {
+        await pool.query(
+          'INSERT INTO cms_settings (setting_key, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?',
+          ['secret_santa_config', JSON.stringify(updated), JSON.stringify(updated)]
+        );
+      } catch (e) {
+        console.warn('MySQL Secret Santa settings notice:', e.message);
+      }
+    }
     return updated;
+  },
+
+  async addSecretSantaEntry({ name, email, wishlist }) {
+    const data = loadJsonStore();
+    if (!data.submissions) data.submissions = { contact: [], careers: [] };
+    if (!Array.isArray(data.submissions.secretSanta)) data.submissions.secretSanta = [];
+
+    const entry = {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      name,
+      email,
+      wishlist,
+      createdAt: new Date().toISOString()
+    };
+    data.submissions.secretSanta.unshift(entry);
+    saveJsonStore(data);
+
+    const pool = getPool();
+    if (pool) {
+      try {
+        const [res] = await pool.query(
+          'INSERT INTO secret_santa_entries (name, email, wishlist) VALUES (?, ?, ?)',
+          [name, email, wishlist]
+        );
+        if (res && res.insertId) entry.mysqlId = res.insertId;
+      } catch (e) {
+        console.warn('MySQL Secret Santa insert notice:', e.message);
+      }
+    }
+    return entry;
+  },
+
+  async getSecretSantaEntries() {
+    const pool = getPool();
+    if (pool) {
+      try {
+        const [rows] = await pool.query('SELECT id, name, email, wishlist, created_at as createdAt FROM secret_santa_entries ORDER BY created_at DESC LIMIT 500');
+        if (rows.length > 0) return rows;
+      } catch (e) {
+        console.warn('MySQL Secret Santa fetch fallback:', e.message);
+      }
+    }
+    const data = loadJsonStore();
+    return Array.isArray(data.submissions?.secretSanta) ? data.submissions.secretSanta : [];
+  },
+
+  async deleteSecretSantaEntry(id) {
+    const data = loadJsonStore();
+    let deleted = false;
+    if (data.submissions && Array.isArray(data.submissions.secretSanta)) {
+      const before = data.submissions.secretSanta.length;
+      data.submissions.secretSanta = data.submissions.secretSanta.filter(x => String(x.id) !== String(id) && String(x.mysqlId) !== String(id));
+      deleted = data.submissions.secretSanta.length < before;
+      saveJsonStore(data);
+    }
+    const pool = getPool();
+    if (pool) {
+      try {
+        const [res] = await pool.query('DELETE FROM secret_santa_entries WHERE id = ?', [id]);
+        if (res && res.affectedRows > 0) deleted = true;
+      } catch (e) {
+        console.warn('MySQL Secret Santa delete notice:', e.message);
+      }
+    }
+    return deleted;
   }
 };
 

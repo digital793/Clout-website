@@ -81,7 +81,7 @@ router.post('/contact', async (req, res) => {
 // ─── Career Application ───────────────────────────────────────────────────────
 router.post('/apply', async (req, res) => {
   try {
-    const { name, email, phone, role, resume, portfolio, onsite, linkedin, message } = req.body;
+    const { name, email, phone, role, resume, portfolio, onsite, linkedin, message, formType } = req.body;
 
     if (!name || !email || !role) {
       return res.status(400).json({ success: false, error: 'Name, email and role are required.' });
@@ -90,11 +90,20 @@ router.post('/apply', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
     }
 
+    const cleanRole = sanitize(role);
+    const referer = String(req.headers.referer || '');
+    const resolvedFormType = (
+      formType === 'careers_internship' ||
+      /\bintern(ship)?\b/i.test(cleanRole) ||
+      /internship|-intern/i.test(referer)
+    ) ? 'careers_internship' : 'careers_job';
+
     const clean = {
+      formType: resolvedFormType,
       name: sanitize(name),
       email: sanitize(email),
       phone: sanitize(phone),
-      role: sanitize(role),
+      role: cleanRole,
       resume: sanitize(resume),
       portfolio: sanitize(portfolio),
       onsite: sanitize(onsite),
@@ -143,6 +152,47 @@ router.post('/apply', async (req, res) => {
   } catch (err) {
     console.error('[Apply Form Error]', err.message);
     return res.status(500).json({ success: false, error: 'Failed to submit application. Please try again.' });
+  }
+});
+
+// ─── Secret Santa Wishlist Form ──────────────────────────────────────────────
+router.post('/secret-santa', async (req, res) => {
+  try {
+    const santaSettings = cmsStore.getSecretSantaSettings();
+    if (!santaSettings.enabled) {
+      return res.status(403).json({
+        success: false,
+        error: santaSettings.closedMessage || 'Secret Santa wishlist submissions are currently closed.'
+      });
+    }
+
+    const { name, email, wishlist } = req.body || {};
+    if (!name || !email || !wishlist) {
+      return res.status(400).json({ success: false, error: 'Name, email, and wishlist are required.' });
+    }
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (!/^[^\s@]+@cloutgency\.com$/i.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Only official @cloutgency.com email addresses are allowed to participate.'
+      });
+    }
+
+    const clean = {
+      name: sanitize(name),
+      email: sanitize(normalizedEmail),
+      wishlist: sanitize(wishlist)
+    };
+
+    const entry = await cmsStore.addSecretSantaEntry(clean);
+    return res.json({
+      success: true,
+      message: 'Your Secret Santa wishlist has been saved! Happy gifting!',
+      data: { id: entry.id, name: entry.name }
+    });
+  } catch (err) {
+    console.error('[Secret Santa Form Error]', err.message);
+    return res.status(500).json({ success: false, error: 'Failed to submit your wishlist. Please try again.' });
   }
 });
 

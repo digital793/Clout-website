@@ -263,12 +263,28 @@ router.get('/collections/:type', requireAuth, (req, res, next) => {
 router.get('/forms', requireAuth, requirePrivilege('forms'), async (req, res) => {
   const submissions = await cmsStore.getSubmissions();
   const leadSettings = cmsStore.getLeadSettings();
+  const smtpEffective = mailer.getEffectiveSmtpConfig();
   res.render('admin/forms', {
     title: 'Form Submissions & Inquiries — Cloutgency CMS',
     activeTab: 'forms',
     user: req.session.user,
     submissions,
-    leadSettings
+    leadSettings,
+    verifiedSenderEmail: smtpEffective.user || ''
+  });
+});
+
+// ─── Temporary Secret Santa Manager ──────────────────────────────────────────
+
+router.get('/secret-santa', requireAuth, requirePrivilege('forms'), async (req, res) => {
+  const entries = await cmsStore.getSecretSantaEntries();
+  const santaSettings = cmsStore.getSecretSantaSettings();
+  res.render('admin/secret-santa', {
+    title: 'Secret Santa Wishlist — Cloutgency CMS',
+    activeTab: 'secret_santa',
+    user: req.session.user,
+    entries,
+    santaSettings
   });
 });
 
@@ -303,11 +319,13 @@ router.get('/smtp', requireAuth, requirePrivilege('smtp'), (req, res) => {
   const safeConfig = cmsStore.getSafeSmtpConfig();
   const effective = mailer.getEffectiveSmtpConfig();
   const smtpStatus = cmsStore.getSmtpStatus();
+  const leadSettings = cmsStore.getLeadSettings();
   res.render('admin/smtp', {
     title: 'SMTP Email Setup — Cloutgency CMS',
     activeTab: 'smtp',
     user: req.session.user,
     smtpConfig: safeConfig,
+    leadSettings,
     effectiveSource: effective.source,
     effectiveHost: effective.host || process.env.SMTP_HOST || '',
     effectiveUser: effective.user || '',

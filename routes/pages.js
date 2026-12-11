@@ -271,6 +271,18 @@ router.get('/contact-us', (req, res) => {
   res.render('contact-us', pageData);
 });
 
+// ─── Temporary Secret Santa Wishlist Page ────────────────────────────────────
+router.get('/secret-santa', (req, res) => {
+  const santaSettings = cmsStore.getSecretSantaSettings();
+  const pageData = getPageMeta(
+    '/secret-santa',
+    `${santaSettings.title || 'Secret Santa Wishlist'} | Cloutgency`,
+    santaSettings.subtitle || 'Submit your name, email, and gift wishlist for Secret Santa at Cloutgency.'
+  );
+  pageData.santaSettings = santaSettings;
+  res.render('secret-santa', pageData);
+});
+
 // ─── Careers ─────────────────────────────────────────────────────────────────
 router.get('/careers', (req, res) => {
   const pageData = getPageMeta(

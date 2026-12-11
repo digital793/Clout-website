@@ -67,6 +67,16 @@ async function initDb() {
     try { await conn.query('ALTER TABLE contact_submissions ADD COLUMN budget VARCHAR(100)'); } catch (e) {}
     try { await conn.query('ALTER TABLE career_applications ADD COLUMN resume VARCHAR(500)'); } catch (e) {}
     try { await conn.query('ALTER TABLE career_applications ADD COLUMN onsite VARCHAR(50)'); } catch (e) {}
+
+    await conn.query(`
+      CREATE TABLE IF NOT EXISTS secret_santa_entries (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        wishlist TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
     conn.release();
     console.log('✦ Database tables verified');
   } catch (err) {

@@ -476,7 +476,7 @@
       <span>💼 Career Applications (${submissions.careers ? submissions.careers.length : 0})</span>
     </button>
     <button type="button" class="sub-tab-btn" onclick="switchTab('settings', this)">
-      <span>📧 Lead Emails &amp; Thank-You (${((typeof leadSettings !== 'undefined' && leadSettings.recipients) ? leadSettings.recipients.length : 0) + ((typeof leadSettings !== 'undefined' && leadSettings.mainEmail) ? 1 : 0)})</span>
+      <span>📧 Lead Emails &amp; Thank-You (${((typeof leadSettings !== 'undefined' && leadSettings.recipients) ? leadSettings.recipients.length : 0) + ((typeof leadSettings === 'undefined' || leadSettings.senderReceivesAll !== false) ? 1 : 0)})</span>
     </button>
     <a href="/admin/smtp" class="sub-tab-btn" style="margin-left:auto; text-decoration:none; border-color:var(--border-gold); color:var(--gold);">
       <span>⚙ SMTP Server Setup</span>
@@ -598,27 +598,46 @@
   <div id="leadSettingsWrap" style="display:none;">
     <div class="lead-settings-grid">
       <div class="glass-panel">
-        <div class="ls-section-title">1. Main &amp; Additional Lead Receiver Emails</div>
+        <div class="ls-section-title">1. Per-Form Responsible Lead Emails</div>
         <p style="font-size:12.5px; color:var(--text-muted); line-height:1.5; margin-bottom:14px;">
-          Every active email listed here receives the full lead submission alert (Contact &amp; Career inquiries) just like the main email.
+          Assign separate responsible people or team emails for each form. By default, your verified sending email receives all form leads.
         </p>
 
+        <label class="ls-mini-check" style="display:flex; justify-content:space-between; padding:12px 14px; border-radius:10px; margin-bottom:16px; width:100%;">
+          <span style="display:flex; flex-direction:column; gap:3px;">
+            <strong style="color:#fff; font-size:13px;">Sending Verified Email Receives ALL Forms (Default)</strong>
+            <span style="color:var(--text-muted); font-size:11.5px;">Verified Sender: <strong style="color:var(--gold);">${(typeof verifiedSenderEmail !== 'undefined' && verifiedSenderEmail) ? verifiedSenderEmail : 'Configured in SMTP Setup'}</strong></span>
+          </span>
+          <input type="checkbox" id="lsSenderReceivesAll" style="width:18px; height:18px;">
+        </label>
+
         <div class="form-group">
-          <label class="form-label">Main Lead Receiver Email *</label>
-          <input type="email" class="form-control" id="lsMainEmail" placeholder="digital@cloutgency.com">
+          <label class="form-label">Contact Us Form (<code>/contact-us</code>) — Responsible Email(s)</label>
+          <input type="text" class="form-control" id="lsFrContact" placeholder="e.g. laya@cloutgency.com, sales@cloutgency.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Job Application Form (<code>/careers/apply-job</code>) — Responsible Email(s)</label>
+          <input type="text" class="form-control" id="lsFrJob" placeholder="e.g. pavin@cloutgency.com, hr@cloutgency.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Internship Forms (<code>/careers/internship</code>) — Responsible Email(s)</label>
+          <input type="text" class="form-control" id="lsFrIntern" placeholder="e.g. hr@cloutgency.com, mentor@cloutgency.com">
         </div>
 
         <div style="height:1px; background:var(--border-subtle); margin:16px 0;"></div>
 
-        <div class="ls-section-title">Add Additional Receiver Email</div>
+        <div class="ls-section-title">Team Members — Custom Form-by-Form Routing</div>
         <div class="ls-add-row">
-          <input type="email" class="form-control" id="lsNewEmail" placeholder="team.member@gmail.com">
-          <input type="text" class="form-control" id="lsNewLabel" placeholder="Label (e.g. Sales / HR)">
-          <button type="button" class="btn-action-gold" id="lsBtnAdd">+ Add Email</button>
+          <input type="email" class="form-control" id="lsNewEmail" placeholder="team.member@cloutgency.com">
+          <input type="text" class="form-control" id="lsNewLabel" placeholder="Name / Role (e.g. Laya - Sales)">
+          <button type="button" class="btn-action-gold" id="lsBtnAdd">+ Add Member</button>
         </div>
         <div class="ls-type-checks">
-          <label><input type="checkbox" id="lsNewContact" checked> Receive Contact Leads</label>
-          <label><input type="checkbox" id="lsNewCareers" checked> Receive Career Applications</label>
+          <label><input type="checkbox" id="lsNewContact" checked> Contact Us Form</label>
+          <label><input type="checkbox" id="lsNewJobs"> Full-Time Jobs Form</label>
+          <label><input type="checkbox" id="lsNewIntern"> Internship Forms</label>
         </div>
 
         <div class="ls-rec-list" id="lsRecipientsList"></div>
@@ -734,7 +753,11 @@ ${JSON.stringify(typeof leadSettings !== 'undefined' ? leadSettings : {}).replac
     }
 
     function renderLeadSettingsUI() {
-      document.getElementById('lsMainEmail').value = leadSettingsState.mainEmail || '';
+      var fr = leadSettingsState.formReceivers || {};
+      document.getElementById('lsSenderReceivesAll').checked = leadSettingsState.senderReceivesAll !== false;
+      document.getElementById('lsFrContact').value = fr.contact || '';
+      document.getElementById('lsFrJob').value = fr.careers_job || '';
+      document.getElementById('lsFrIntern').value = fr.careers_internship || '';
       document.getElementById('lsCaption').value = leadSettingsState.thankYouContactCaption || 'For more details, contact';
       document.getElementById('lsPhone').value = leadSettingsState.thankYouContactNumber || '';
       document.getElementById('lsContactMsg').value = leadSettingsState.contactSuccessMessage || '';
@@ -747,18 +770,19 @@ ${JSON.stringify(typeof leadSettings !== 'undefined' ? leadSettings : {}).replac
       var wrap = document.getElementById('lsRecipientsList');
       var list = leadSettingsState.recipients || [];
       if (!list.length) {
-        wrap.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-dim);border:1px dashed var(--border-subtle);border-radius:8px;font-size:12px;">No additional receiver emails added yet. Add team emails above so they also receive every lead alert.</div>';
+        wrap.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-dim);border:1px dashed var(--border-subtle);border-radius:8px;font-size:12px;">No custom team members added yet. Use the form boxes above or add individual people here with specific form checkboxes.</div>';
         return;
       }
       wrap.innerHTML = list.map(function (r, idx) {
         return '<div class="ls-rec-item ' + (r.active === false ? 'paused' : '') + '">' +
           '<div class="ls-rec-meta">' +
             '<span class="ls-rec-email">' + escapeHtml(r.email) + '</span>' +
-            '<span class="ls-rec-label">' + escapeHtml(r.label || 'Additional Lead Recipient') + '</span>' +
+            '<span class="ls-rec-label">' + escapeHtml(r.label || 'Team Member') + '</span>' +
           '</div>' +
           '<div class="ls-rec-controls">' +
-            '<label class="ls-mini-check"><input type="checkbox" ' + (r.contact !== false ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'contact\\', this.checked)"> Contact</label>' +
-            '<label class="ls-mini-check"><input type="checkbox" ' + (r.careers !== false ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'careers\\', this.checked)"> Careers</label>' +
+            '<label class="ls-mini-check"><input type="checkbox" ' + (r.contact !== false ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'contact\\', this.checked)"> Contact Us</label>' +
+            '<label class="ls-mini-check"><input type="checkbox" ' + (r.careers_job ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'careers_job\\', this.checked)"> Jobs</label>' +
+            '<label class="ls-mini-check"><input type="checkbox" ' + (r.careers_internship ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'careers_internship\\', this.checked)"> Internships</label>' +
             '<label class="ls-mini-check"><input type="checkbox" ' + (r.active !== false ? 'checked' : '') + ' onchange="window._toggleRecFlag(' + idx + ', \\'active\\', this.checked)"> Active</label>' +
             '<button type="button" class="btn-del-item" style="padding:5px 10px;" onclick="window._removeRec(' + idx + ')" title="Remove email">✕</button>' +
           '</div>' +
@@ -805,7 +829,8 @@ ${JSON.stringify(typeof leadSettings !== 'undefined' ? leadSettings : {}).replac
         email: email,
         label: labelInp.value.trim(),
         contact: document.getElementById('lsNewContact').checked,
-        careers: document.getElementById('lsNewCareers').checked,
+        careers_job: document.getElementById('lsNewJobs').checked,
+        careers_internship: document.getElementById('lsNewIntern').checked,
         active: true
       });
       emailInp.value = '';
@@ -821,12 +846,18 @@ ${JSON.stringify(typeof leadSettings !== 'undefined' ? leadSettings : {}).replac
       var btn = this;
       btn.disabled = true;
       var payload = {
-        mainEmail: document.getElementById('lsMainEmail').value.trim(),
+        senderReceivesAll: document.getElementById('lsSenderReceivesAll').checked,
+        formReceivers: {
+          contact: document.getElementById('lsFrContact').value.trim(),
+          careers_job: document.getElementById('lsFrJob').value.trim(),
+          careers_internship: document.getElementById('lsFrIntern').value.trim()
+        },
         recipients: leadSettingsState.recipients,
         thankYouContactCaption: document.getElementById('lsCaption').value.trim(),
         thankYouContactNumber: document.getElementById('lsPhone').value.trim(),
         contactSuccessMessage: document.getElementById('lsContactMsg').value.trim(),
-        careerSuccessMessage: document.getElementById('lsCareerMsg').value.trim()
+        careerSuccessMessage: document.getElementById('lsCareerMsg').value.trim(),
+        clearLegacyLeadReceiver: true
       };
       try {
         var res = await fetch('/api/admin/leads/settings', {

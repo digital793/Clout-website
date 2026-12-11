@@ -121,11 +121,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (failBox) failBox.style.display = 'none';
 
+      const roleVal = (form.querySelector('#Job-Selector, select[name="Job-Selector"], select[name*="role" i], #Role, input[name*="role" i]') || {}).value || document.title.split('—')[0].trim();
+      const pathAndForm = (window.location.pathname + ' ' + (form.id || '') + ' ' + (form.dataset.name || '')).toLowerCase();
+      const isInternshipForm = pathAndForm.includes('internship') || pathAndForm.includes('-intern') || /\bintern\b/i.test(roleVal);
+
       const payload = {
+        formType:  isInternshipForm ? 'careers_internship' : 'careers_job',
         name:      (form.querySelector('#Name, input[name="Name"], input[name*="name" i]') || {}).value,
         email:     (form.querySelector('#Email, input[name="Email"], input[name*="email" i]') || {}).value,
         phone:     (form.querySelector('#Phone, input[name="Phone"], input[name*="phone" i]') || {}).value,
-        role:      (form.querySelector('#Job-Selector, select[name="Job-Selector"], select[name*="role" i], #Role, input[name*="role" i]') || {}).value || document.title.split('—')[0].trim(),
+        role:      roleVal,
         resume:    (form.querySelector('#Resume-Link, input[name="Resume-Link"], input[name*="resume" i]') || {}).value,
         portfolio: (form.querySelector('#Portfolio-Link, input[name="Portfolio-Link"], input[name*="portfolio" i], input[name*="link" i], #Portfolio') || {}).value,
         onsite:    (form.querySelector('#Onsite, select[name="Onsite"], select[name*="onsite" i]') || {}).value,

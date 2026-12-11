@@ -760,15 +760,27 @@ router.post('/smtp', requireAuth, requirePrivilege('smtp'), async (req, res) => 
       }
     }
 
+    const updatedBy = req.session.user && (req.session.user.username || req.session.user.email);
     const saved = await cmsStore.updateSmtpConfig({
       ...body,
-      updatedBy: req.session.user && (req.session.user.username || req.session.user.email)
+      updatedBy
     });
+
+    let updatedLeadSettings = cmsStore.getLeadSettings();
+    if (body.formReceivers !== undefined || body.senderReceivesAll !== undefined) {
+      updatedLeadSettings = await cmsStore.updateLeadSettings({
+        senderReceivesAll: body.senderReceivesAll,
+        formReceivers: body.formReceivers,
+        clearLegacyLeadReceiver: true,
+        updatedBy
+      });
+    }
 
     res.json({
       success: true,
-      message: 'SMTP configuration saved successfully!',
+      message: 'SMTP & per-form lead routing saved successfully!',
       data: saved,
+      leadSettings: updatedLeadSettings,
       effective: mailer.getEffectiveSmtpConfig()
     });
   } catch (err) {
@@ -858,6 +870,32 @@ router.post('/leads/settings', requireAuth, requirePrivilege('forms'), async (re
     });
   } catch (err) {
     res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+// ─── Secret Santa Form Admin Management ──────────────────────────────────────
+router.post('/secret-santa/settings', requireAuth, requirePrivilege('forms'), async (req, res) => {
+  try {
+    const updated = await cmsStore.updateSecretSantaSettings({
+      ...(req.body || {}),
+      updatedBy: req.session.user && (req.session.user.username || req.session.user.email)
+    });
+    res.json({
+      success: true,
+      message: updated.enabled ? 'Secret Santa form is now LIVE! 🎄' : 'Secret Santa form is now DISABLED.',
+      data: updated
+    });
+  } catch (err) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+router.delete('/secret-santa/entries/:id', requireAuth, requirePrivilege('forms'), async (req, res) => {
+  try {
+    const ok = await cmsStore.deleteSecretSantaEntry(req.params.id);
+    res.json({ success: ok, message: ok ? 'Wishlist entry removed' : 'Entry not found' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 

@@ -178,12 +178,38 @@
       </div>
 
       <div class="divider"></div>
-      <div class="smtp-section-title">2. Lead Receivers &amp; Sender Identity</div>
+      <div class="smtp-section-title">2. Per-Form Responsible Lead Emails &amp; Sender Identity</div>
+
+      <label class="smtp-switch">
+        <div class="smtp-switch-txt">
+          <b>Sending Verified Email Receives ALL Forms (Default)</b>
+          <small>Always copy your verified sending email (<span id="verifiedSenderPreview" style="color:var(--gold);font-weight:700;">${effectiveUser || 'configured Gmail/SMTP'}</span>) on Contact, Job, and Internship submissions.</small>
+        </div>
+        <input type="checkbox" id="fSenderReceivesAll" checked>
+      </label>
+
+      <div id="legacyHintBox" style="display:none; margin-bottom:14px; padding:10px 13px; border-radius:8px; background:rgba(255,215,0,.08); border:1px solid rgba(255,215,0,.28); font-size:12px; color:#ffe680; line-height:1.5;">
+        <strong>Previous shared receiver list found:</strong> <span id="legacyHintEmails"></span><br>
+        <span style="color:#ccc;">Assign each responsible person or team email below per form so they only receive their form's leads.</span>
+      </div>
 
       <div class="form-group">
-        <label class="form-label">Lead Receiver Email(s) *</label>
-        <input type="text" class="form-control" id="fLeadReceiver" placeholder="hello@cloutgency.com, founder@cloutgency.com">
-        <div class="smtp-hint">Every Contact enquiry &amp; Career application lead will be delivered here immediately. Separate multiple emails with commas.</div>
+        <label class="form-label">Contact Us Form (<code>/contact-us</code>) — Responsible Email(s)</label>
+        <input type="text" class="form-control" id="fContactReceivers" placeholder="e.g. laya@cloutgency.com, sales@cloutgency.com">
+        <div class="smtp-hint">Only receives project &amp; service inquiries from Contact Us (plus the Verified Sender above if enabled).</div>
+      </div>
+
+      <div class="smtp-row">
+        <div class="form-group">
+          <label class="form-label">Job Application Form (<code>/careers/apply-job</code>) — Responsible Email(s)</label>
+          <input type="text" class="form-control" id="fJobReceivers" placeholder="e.g. pavin@cloutgency.com, hr@cloutgency.com">
+          <div class="smtp-hint">Only receives Full-Time Job applications.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Internship Forms (<code>/careers/internship</code>) — Responsible Email(s)</label>
+          <input type="text" class="form-control" id="fInternReceivers" placeholder="e.g. hr@cloutgency.com, mentor@cloutgency.com">
+          <div class="smtp-hint">Only receives Internship &amp; Web Internship applications.</div>
+        </div>
       </div>
 
       <div class="smtp-row">
@@ -286,6 +312,7 @@
   <script>
   (function () {
     var INITIAL = ${JSON.stringify(smtpConfig || {}).replace(/</g, '\\u003c')};
+    var LEAD_INITIAL = ${JSON.stringify(typeof leadSettings !== 'undefined' ? leadSettings : {}).replace(/</g, '\\u003c')};
     var ENV_CONFIGURED = ${Boolean(envConfigured)};
 
     var fEnabled = document.getElementById('fEnabled');
@@ -294,7 +321,10 @@
     var fSecure = document.getElementById('fSecure');
     var fUser = document.getElementById('fUser');
     var fPass = document.getElementById('fPass');
-    var fLeadReceiver = document.getElementById('fLeadReceiver');
+    var fSenderReceivesAll = document.getElementById('fSenderReceivesAll');
+    var fContactReceivers = document.getElementById('fContactReceivers');
+    var fJobReceivers = document.getElementById('fJobReceivers');
+    var fInternReceivers = document.getElementById('fInternReceivers');
     var fFromName = document.getElementById('fFromName');
     var fFromEmail = document.getElementById('fFromEmail');
     var fAutoContact = document.getElementById('fAutoContact');
@@ -344,14 +374,29 @@
       document.getElementById('careerTplBox').style.opacity = fAutoCareers.checked ? '1' : '0.45';
     }
 
-    function hydrateForm(cfg) {
+    function hydrateForm(cfg, leadCfg) {
       fEnabled.checked = cfg.enabled !== undefined ? Boolean(cfg.enabled) : true;
       fHost.value = cfg.host || 'smtp.gmail.com';
       fPort.value = cfg.port || 465;
       fSecure.value = (cfg.secure !== undefined ? Boolean(cfg.secure) : Number(fPort.value) === 465) ? 'true' : 'false';
       fUser.value = cfg.user || '';
       fPass.value = '';
-      fLeadReceiver.value = cfg.leadReceiver || '';
+      var fr = (leadCfg && leadCfg.formReceivers) || {};
+      fSenderReceivesAll.checked = leadCfg && leadCfg.senderReceivesAll !== undefined ? Boolean(leadCfg.senderReceivesAll) : true;
+      fContactReceivers.value = fr.contact || '';
+      fJobReceivers.value = fr.careers_job || '';
+      fInternReceivers.value = fr.careers_internship || '';
+
+      var legacyStr = (cfg.leadReceiver || (leadCfg && leadCfg.legacyLeadReceiver) || '').trim();
+      var hasAnyFormReceiver = Boolean(fContactReceivers.value || fJobReceivers.value || fInternReceivers.value);
+      if (legacyStr && !hasAnyFormReceiver) {
+        document.getElementById('legacyHintEmails').textContent = legacyStr;
+        document.getElementById('legacyHintBox').style.display = 'block';
+      } else {
+        document.getElementById('legacyHintBox').style.display = 'none';
+      }
+
+      document.getElementById('verifiedSenderPreview').textContent = fUser.value.trim() || 'configured Gmail/SMTP';
       fFromName.value = cfg.fromName || 'Cloutgency';
       fFromEmail.value = cfg.fromEmail || '';
       fAutoContact.checked = cfg.autoReplyContact !== false;
@@ -360,13 +405,17 @@
       fAutoCareers.checked = cfg.autoReplyCareers !== false;
       fCareerSubj.value = cfg.careerReplySubject || 'Application received for {{role}} — Cloutgency';
       fCareerMsg.value = cfg.careerReplyMessage || '';
-      if (!fTestTo.value) fTestTo.value = cfg.leadReceiver ? cfg.leadReceiver.split(',')[0].trim() : (cfg.user || '');
+      if (!fTestTo.value) fTestTo.value = cfg.user || (fContactReceivers.value.split(',')[0] || '').trim();
       syncPassUI();
       syncPresetHighlight();
       syncTemplateVisibility();
     }
 
-    hydrateForm(INITIAL);
+    hydrateForm(INITIAL, LEAD_INITIAL);
+
+    fUser.addEventListener('input', function () {
+      document.getElementById('verifiedSenderPreview').textContent = fUser.value.trim() || 'configured Gmail/SMTP';
+    });
 
     document.getElementById('presetRow').addEventListener('click', function (e) {
       var btn = e.target.closest('.preset-btn');
@@ -427,7 +476,12 @@
         clearPassword: clearPasswordFlag && !fPass.value.trim(),
         fromName: fFromName.value.trim() || 'Cloutgency',
         fromEmail: fFromEmail.value.trim(),
-        leadReceiver: fLeadReceiver.value.trim(),
+        senderReceivesAll: fSenderReceivesAll.checked,
+        formReceivers: {
+          contact: fContactReceivers.value.trim(),
+          careers_job: fJobReceivers.value.trim(),
+          careers_internship: fInternReceivers.value.trim()
+        },
         autoReplyContact: fAutoContact.checked,
         contactReplySubject: fContactSubj.value.trim(),
         contactReplyMessage: fContactMsg.value.trim(),
@@ -474,7 +528,13 @@
           fPass.value = '';
           syncPassUI();
           updateStatusCards(data.effective);
-          if (!fTestTo.value && fLeadReceiver.value) fTestTo.value = fLeadReceiver.value.split(',')[0].trim();
+          if (data.leadSettings && data.leadSettings.formReceivers) {
+            fContactReceivers.value = data.leadSettings.formReceivers.contact || '';
+            fJobReceivers.value = data.leadSettings.formReceivers.careers_job || '';
+            fInternReceivers.value = data.leadSettings.formReceivers.careers_internship || '';
+            document.getElementById('legacyHintBox').style.display = 'none';
+          }
+          if (!fTestTo.value && fUser.value) fTestTo.value = fUser.value.trim();
           showToast(data.message || 'SMTP settings saved!');
         } else {
           showToast(data.error || 'Could not save SMTP settings', true);
