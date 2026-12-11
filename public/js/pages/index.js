@@ -143,7 +143,8 @@ document.addEventListener("DOMContentLoaded", function () {
      WORK CARDS ENTRANCE ANIMATION (DESKTOP + MOBILE)
      Matches Live Site: https://cloutgency.com/
      - Desktop (>767px): signature tilted fly-in (-496px, 480px, -26deg) & (+496px, 480px, 26deg)
-     - Mobile (<=767px): slide-in (-70px / +70px)
+     - Mobile (<=767px): slide-in (-50px / +50px)
+     - Plays once, when the card's top passes ~58% of the viewport
   ========================================================================== */
   function initWorkCardsAnimation() {
     const cards = document.querySelectorAll(
@@ -177,40 +178,40 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (isMobile()) {
         card.style.setProperty("transform", isLeft ? "translateX(-50px)" : "translateX(50px)", "important");
-        card.style.setProperty("transition", "opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1)", "important");
+        card.style.setProperty("transition", "opacity .5s ease, transform .6s cubic-bezier(.16,1,.3,1)", "important");
       } else {
+        /* Same start pose as the live site: thrown in from below-left / below-right */
         const desktopTransform = isLeft
-          ? "translate3d(-180px, 140px, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(-14deg) skew(0deg, 0deg)"
-          : "translate3d(180px, 140px, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(14deg) skew(0deg, 0deg)";
+          ? "translate3d(-496px, 480px, 0) rotateZ(-26deg)"
+          : "translate3d(496px, 480px, 0) rotateZ(26deg)";
         card.style.setProperty("transform", desktopTransform, "important");
-        card.style.setProperty("transition", "opacity 0.45s ease-out, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)", "important");
+        card.style.setProperty("transition", "opacity .35s ease-out, transform .85s cubic-bezier(.45,0,.2,1)", "important");
       }
     };
 
     const animateIn = (card) => {
       card.dataset.cardAnimated = "true";
       card.style.setProperty("opacity", "1", "important");
-      if (isMobile()) {
-        card.style.setProperty("transform", "translateX(0)", "important");
-      } else {
-        card.style.setProperty("transform", "translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg)", "important");
-      }
+      card.style.setProperty("transform", "none", "important");
     };
 
     cards.forEach(card => setInitialState(card));
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        animateIn(entry.target);
-        observer.unobserve(entry.target);
+    /* Trigger from the card's layout position (offsetTop ignores the transform),
+       once its top passes ~58% of the viewport on desktop / 85% on mobile. */
+    const layoutTop = (el) => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+    let ticking = false;
+    const check = () => {
+      ticking = false;
+      const line = window.scrollY + window.innerHeight * (isMobile() ? 0.85 : 0.58);
+      cards.forEach(card => {
+        if (card.dataset.cardAnimated === "true" || !card.offsetParent) return;
+        if (layoutTop(card) < line) animateIn(card);
       });
-    }, {
-      threshold: 0.01,
-      rootMargin: "150px 0px 80px 0px"
-    });
-
-    cards.forEach(card => observer.observe(card));
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    check();
 
     window.__animateWorkCardIn = animateIn;
 
@@ -220,15 +221,12 @@ document.addEventListener("DOMContentLoaded", function () {
       resizeTimer = setTimeout(() => {
         cards.forEach(card => {
           if (card.dataset.cardAnimated === "true") {
-            if (isMobile()) {
-              card.style.setProperty("transform", "translateX(0)", "important");
-            } else {
-              card.style.setProperty("transform", "translate3d(0, 0, 0) scale3d(1, 1, 1) rotateX(0deg) rotateY(0deg) rotateZ(0deg) skew(0deg, 0deg)", "important");
-            }
+            card.style.setProperty("transform", "none", "important");
           } else {
             setInitialState(card);
           }
         });
+        check();
       }, 150);
     });
   }

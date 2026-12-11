@@ -494,3 +494,12 @@
   display: block;
 }
 
+
+/* Hero: clear the fixed navbar and keep the stack centred */
+.about_hero_wraper{padding-top:clamp(104px,14vh,140px);height:auto;min-height:max(110vh,720px)}
+.about_hero_wraper .heading_wraper_text{width:100%;text-align:center}
+.about_hero_wraper .video-mask-section svg > rect{fill:#000}
+@media screen and (max-width:479px){
+  .about_hero_wraper{padding-top:96px;min-height:75vh}
+}
+.about_hero_wraper .video-mask-section svg{inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px)}
