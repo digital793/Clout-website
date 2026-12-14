@@ -155,45 +155,4 @@ router.post('/apply', async (req, res) => {
   }
 });
 
-// ─── Secret Santa Wishlist Form ──────────────────────────────────────────────
-router.post('/secret-santa', async (req, res) => {
-  try {
-    const santaSettings = cmsStore.getSecretSantaSettings();
-    if (!santaSettings.enabled) {
-      return res.status(403).json({
-        success: false,
-        error: santaSettings.closedMessage || 'Secret Santa wishlist submissions are currently closed.'
-      });
-    }
-
-    const { name, email, wishlist } = req.body || {};
-    if (!name || !email || !wishlist) {
-      return res.status(400).json({ success: false, error: 'Name, email, and wishlist are required.' });
-    }
-    const normalizedEmail = String(email).trim().toLowerCase();
-    if (!/^[^\s@]+@cloutgency\.com$/i.test(normalizedEmail)) {
-      return res.status(400).json({
-        success: false,
-        error: 'Only official @cloutgency.com email addresses are allowed to participate.'
-      });
-    }
-
-    const clean = {
-      name: sanitize(name),
-      email: sanitize(normalizedEmail),
-      wishlist: sanitize(wishlist)
-    };
-
-    const entry = await cmsStore.addSecretSantaEntry(clean);
-    return res.json({
-      success: true,
-      message: 'Your Secret Santa wishlist has been saved! Happy gifting!',
-      data: { id: entry.id, name: entry.name }
-    });
-  } catch (err) {
-    console.error('[Secret Santa Form Error]', err.message);
-    return res.status(500).json({ success: false, error: 'Failed to submit your wishlist. Please try again.' });
-  }
-});
-
 module.exports = router;
