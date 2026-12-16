@@ -4,24 +4,26 @@ document.addEventListener("DOMContentLoaded", function () {
   ========================= */
   const cursor     = document.querySelector(".custom-cursor");
   const cursorText = document.querySelector(".cursor-text");
-  window.addEventListener("mousemove", (e) => {
-    cursor.style.left = (e.clientX + 22) + "px";
-    cursor.style.top  = (e.clientY + 2)  + "px";
-  });
-  document.querySelectorAll("[cursor-text]").forEach(item => {
-    item.addEventListener("mouseenter", () => {
-      cursor.classList.add("active");
-      cursorText.textContent = item.getAttribute("cursor-text");
+  if (cursor && cursorText) {
+    window.addEventListener("mousemove", (e) => {
+      cursor.style.left = (e.clientX + 22) + "px";
+      cursor.style.top  = (e.clientY + 2)  + "px";
     });
-    item.addEventListener("mouseleave", () => {
-      cursor.classList.remove("active");
-      cursorText.textContent = "";
+    document.querySelectorAll("[cursor-text]").forEach(item => {
+      item.addEventListener("mouseenter", () => {
+        cursor.classList.add("active");
+        cursorText.textContent = item.getAttribute("cursor-text");
+      });
+      item.addEventListener("mouseleave", () => {
+        cursor.classList.remove("active");
+        cursorText.textContent = "";
+      });
     });
-  });
-  const hero = document.querySelector(".hero-section_new");
-  if (hero) {
-    hero.addEventListener("mouseenter", () => cursor.style.opacity = "0");
-    hero.addEventListener("mouseleave", () => cursor.style.opacity = "1");
+    const hero = document.querySelector(".hero-section_new");
+    if (hero) {
+      hero.addEventListener("mouseenter", () => cursor.style.opacity = "0");
+      hero.addEventListener("mouseleave", () => cursor.style.opacity = "1");
+    }
   }
   /* =========================
      FILTER SYSTEM
@@ -206,33 +208,6 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   initWorkCardsAnimation();
 });
-/* =========================
-   WHATSAPP WIDGET
-========================= */
-(function (w, d, s, u) {
-  w.gbwawc = {
-    url: u,
-    options: {
-      waId: "917418485333",
-      siteName: "Cloutgency",
-      siteTag: "Usually reply in 4 minutes",
-      siteLogo: "https://files.gallabox.com/646c6e3679c459c418ffb514/9d57a7f2-bdd3-4e10-a9ae-6b3c0566d459-download8.jpeg",
-      widgetPosition: "RIGHT",
-      welcomeMessage: "Welcome to Cloutgency!!!",
-      brandColor: "#25D366",
-      messageText: "Looking for",
-      replyOptions: ["I'd like to talk to sales", "I'd like the brochure"],
-      version: "v1",
-      widgetPositionMarginX: 12,
-      widgetPositionMarginY: 12
-    }
-  };
-  const firstScript  = d.getElementsByTagName(s)[0];
-  const widgetScript = d.createElement(s);
-  widgetScript.async = true;
-  widgetScript.src   = u + "/whatsapp-widget.min.js?_=" + Date.now();
-  firstScript.parentNode.insertBefore(widgetScript, firstScript);
-})(window, document, "script", "https://waw.gallabox.com");
 /* =========================
    GSAP TAB PROGRESS
 ========================= */

@@ -119,3 +119,41 @@
   box-shadow:0 6px 24px rgba(255,215,0,.25)}
 /* this page only: page background matches the hero fade + section (#060505) so there is no step */
 body.body-11{background-color:#060505}
+
+@media (max-width: 767px) {
+  .our_work_brand_card_wraper {
+    overflow-x: clip;
+  }
+
+  .our_work_brand_card_wraper .div-block-223 {
+    padding-left: 20px;
+    padding-right: 20px;
+    align-items: center;
+  }
+
+  .our_work_brand_card_wraper .ow-heading {
+    margin-bottom: 12px;
+    max-width: 100%;
+  }
+
+  .our_work_brand_card_wraper .ow-count {
+    position: static;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 10px;
+  }
+
+  .our_work_brand_card_wraper .container-38 {
+    margin-top: 16px;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .our_work_brand_card_wraper .card_wraper_ourwork {
+    margin-top: 20px;
+  }
+
+  .our_work_brand_card_wraper .filter-card {
+    margin-top: 16px;
+  }
+}

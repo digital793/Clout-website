@@ -467,3 +467,48 @@ option{
     color:#fff8db;
 }
 
+/* Mobile responsive fixes: prevent IX2 giant asterisk overlap & horizontal overflow */
+.main_body,
+.hero_v2,
+.our_work_brand_card_wraper,
+.testimonial-section,
+.news_letter,
+.brand-explorer.home {
+  overflow-x: clip;
+}
+
+@media screen and (max-width: 991px) {
+  .hero_v2 .v2_content_hole_wraper {
+    padding-top: 84px;
+    gap: 14px;
+  }
+
+  .hero_v2 .first_content.mobile {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero_v2 .mid-content-with-hash {
+    align-items: center;
+    justify-content: center;
+    height: auto;
+    margin: 12px 0;
+    padding-right: 0;
+  }
+
+  .hero_v2 .image-224 {
+    width: 2.25rem !important;
+    max-width: 2.25rem !important;
+    height: auto !important;
+    transform: none !important;
+    animation: spin360 10s linear infinite !important;
+  }
+
+  .hero_v2 .text-block-102 {
+    max-width: 34ch;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.55;
+  }
+}
+

@@ -27,6 +27,7 @@ const r1 = document.getElementById('r1');
 const r2 = document.getElementById('r2');
 const pf = document.getElementById('pf');
 const cursor = document.getElementById('cc');
+if (!sec || !r1 || !r2 || !pf || !cursor) return;
 let t1=0,c1=0,t2=0,c2=0;
 let half1=r1.scrollWidth/2;
 let half2=r2.scrollWidth/2;

@@ -1,37 +1,39 @@
 document.addEventListener("DOMContentLoaded", () => {
   const cursor = document.querySelector(".custom-cursor");
   const cursorText = document.querySelector(".cursor-text");
-  let mouseX = 0;
-  let mouseY = 0;
-  // FOLLOW CURSOR WITH OFFSET
-  window.addEventListener("mousemove", (e) => {
-    mouseX = e.clientX + 22;
-    mouseY = e.clientY + 2;
-    cursor.style.left = mouseX + "px";
-    cursor.style.top = mouseY + "px";
-  });
-  // HOVER ELEMENTS
-  const hoverItems = document.querySelectorAll("[cursor-text]");
-  hoverItems.forEach(item => {
-    item.addEventListener("mouseenter", () => {
-      cursor.classList.add("active");
-      const text = item.getAttribute("cursor-text");
-      cursorText.textContent = text;
+  if (cursor && cursorText) {
+    let mouseX = 0;
+    let mouseY = 0;
+    // FOLLOW CURSOR WITH OFFSET
+    window.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX + 22;
+      mouseY = e.clientY + 2;
+      cursor.style.left = mouseX + "px";
+      cursor.style.top = mouseY + "px";
     });
-    item.addEventListener("mouseleave", () => {
-      cursor.classList.remove("active");
-      cursorText.textContent = "";
+    // HOVER ELEMENTS
+    const hoverItems = document.querySelectorAll("[cursor-text]");
+    hoverItems.forEach(item => {
+      item.addEventListener("mouseenter", () => {
+        cursor.classList.add("active");
+        const text = item.getAttribute("cursor-text");
+        cursorText.textContent = text;
+      });
+      item.addEventListener("mouseleave", () => {
+        cursor.classList.remove("active");
+        cursorText.textContent = "";
+      });
     });
-  });
-  // HERO HIDE ONLY DOT
-  const hero = document.querySelector(".hero-section_new");
-  if(hero){
-    hero.addEventListener("mouseenter", () => {
-      cursor.style.opacity = "0";
-    });
-    hero.addEventListener("mouseleave", () => {
-      cursor.style.opacity = "1";
-    });
+    // HERO HIDE ONLY DOT
+    const hero = document.querySelector(".hero-section_new");
+    if(hero){
+      hero.addEventListener("mouseenter", () => {
+        cursor.style.opacity = "0";
+      });
+      hero.addEventListener("mouseleave", () => {
+        cursor.style.opacity = "1";
+      });
+    }
   }
 });
 
@@ -472,6 +474,7 @@ document.addEventListener("DOMContentLoaded", function () {
 ───────────────────────────────────────────── */
 function buildScroll(id) {
   const el = document.getElementById(id);
+  if (!el) return;
   const unit = () =>
     `<span class="tape-unit"><span class="dot"></span>WARNING<span class="dot"></span>No Boring Stuff Beyond This Point</span>`;
   // One chunk: 26 units wide (~26×340px ≈ 8840px, safely > 320vw)
@@ -488,6 +491,7 @@ buildScroll('scroll2');
 ───────────────────────────────────────────── */
 document.fonts.ready.then(() => {
   const canvas = document.getElementById('genzCanvas');
+  if (!canvas) return;
   const ctx    = canvas.getContext('2d');
   const fsPx = Math.min(110, Math.max(56, window.innerWidth * 0.075));
   const font = `900 ${fsPx}px 'Outfit', sans-serif`;

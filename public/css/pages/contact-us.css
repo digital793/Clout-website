@@ -1,3 +1,55 @@
-﻿/* Webflow IX2 initial-state rules removed - using custom JS animations */
+/* Webflow IX2 initial-state rules removed - using custom JS animations */
 .invisible { visibility: visible !important; opacity: 1 !important; }
 .home-logo-container, .image-238, .popup-tamplate { visibility: visible !important; }
+
+@media screen and (max-width: 767px) {
+  .contact-us-wraper,
+  .conatct-us-wrap {
+    overflow-x: clip;
+  }
+
+  .div-block-228,
+  .div-block-229 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .field-label-7,
+  .field-label-8 {
+    width: 100% !important;
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+
+  .text-field-9,
+  .text-field-10,
+  .select-field-3:not([data-luxury-init]),
+  .clout-custom-select-wrap {
+    width: 100% !important;
+    height: 48px;
+    font-size: 16px;
+  }
+
+  .text-field-9::placeholder,
+  .text-field-10::placeholder {
+    font-size: 15px;
+  }
+
+  .clout-select-trigger {
+    height: 48px;
+    font-size: 15px;
+    padding: 0 14px;
+  }
+
+  .textarea-4 {
+    width: 100% !important;
+    min-height: 110px;
+    font-size: 16px;
+    padding: 12px 14px;
+  }
+
+  .submit-button-4 {
+    width: 100% !important;
+  }
+}
