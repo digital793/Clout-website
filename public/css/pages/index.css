@@ -489,19 +489,23 @@ option{
   }
 
   .hero_v2 .mid-content-with-hash {
+    width: 2.25rem;
+    height: 2.25rem;
     align-items: center;
     justify-content: center;
-    height: auto;
     margin: 12px 0;
     padding-right: 0;
+    transform-origin: center center;
+    animation: spin360 5s linear infinite;
+    will-change: transform;
   }
 
   .hero_v2 .image-224 {
     width: 2.25rem !important;
     max-width: 2.25rem !important;
     height: auto !important;
+    display: block;
     transform: none !important;
-    animation: spin360 10s linear infinite !important;
   }
 
   .hero_v2 .text-block-102 {
