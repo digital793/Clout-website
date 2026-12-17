@@ -912,7 +912,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-job",
       sortOrder: 1,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: true
     },
     {
@@ -950,7 +952,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-job",
       sortOrder: 2,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: true
     },
     {
@@ -986,7 +990,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-job",
       sortOrder: 3,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: false
     },
     {
@@ -1022,7 +1028,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-web-internship",
       sortOrder: 4,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: true
     },
     {
@@ -1058,7 +1066,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-web-internship",
       sortOrder: 5,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: true
     },
     {
@@ -1094,7 +1104,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-web-internship",
       sortOrder: 6,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: false
     },
     {
@@ -1130,7 +1142,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-web-internship",
       sortOrder: 7,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: false
     },
     {
@@ -1166,7 +1180,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-web-internship",
       sortOrder: 8,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: false
     },
     {
@@ -1202,7 +1218,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-web-internship",
       sortOrder: 9,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: false
     },
     {
@@ -1238,7 +1256,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-web-internship",
       sortOrder: 10,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: false
     },
     {
@@ -1274,7 +1294,9 @@ const defaultSeed = {
       ],
       applyUrl: "/careers/apply-web-internship",
       sortOrder: 11,
-      isActive: true,
+      status: 'draft',
+      isActive: false,
+      isPublished: false,
       featured: false
     }
   ]

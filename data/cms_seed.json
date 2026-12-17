@@ -1570,8 +1570,10 @@
       ],
       "applyUrl": "/careers/apply-job",
       "sortOrder": 1,
-      "isActive": true,
-      "featured": true
+      "isActive": false,
+      "featured": true,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 2,
@@ -1608,8 +1610,10 @@
       ],
       "applyUrl": "/careers/apply-job",
       "sortOrder": 2,
-      "isActive": true,
-      "featured": true
+      "isActive": false,
+      "featured": true,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 3,
@@ -1644,8 +1648,10 @@
       ],
       "applyUrl": "/careers/apply-job",
       "sortOrder": 3,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 4,
@@ -1680,8 +1686,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 4,
-      "isActive": true,
-      "featured": true
+      "isActive": false,
+      "featured": true,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 5,
@@ -1716,8 +1724,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 5,
-      "isActive": true,
-      "featured": true
+      "isActive": false,
+      "featured": true,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 6,
@@ -1752,8 +1762,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 6,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 7,
@@ -1788,8 +1800,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 7,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 8,
@@ -1824,8 +1838,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 8,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 9,
@@ -1860,8 +1876,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 9,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 10,
@@ -1896,8 +1914,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 10,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 11,
@@ -1932,8 +1952,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 11,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     }
   ],
   "submissions": {
