@@ -1267,7 +1267,7 @@ const cmsStore = {
       legacyLeadReceiver: String((data.smtp && data.smtp.leadReceiver) || '').trim(),
       recipients,
       thankYouContactCaption: String(s.thankYouContactCaption !== undefined ? s.thankYouContactCaption : 'For more details, contact').trim(),
-      thankYouContactNumber: String(s.thankYouContactNumber !== undefined ? s.thankYouContactNumber : '+91 99627 08049').trim(),
+      thankYouContactNumber: String(s.thankYouContactNumber !== undefined ? s.thankYouContactNumber : '').trim(),
       contactSuccessMessage: String(s.contactSuccessMessage !== undefined ? s.contactSuccessMessage : "Your message has been sent! We'll get back to you within 24 hours.").trim(),
       careerSuccessMessage: String(s.careerSuccessMessage !== undefined ? s.careerSuccessMessage : "Application received! We'll review your profile and get in touch soon.").trim(),
       updatedAt: s.updatedAt || null,
