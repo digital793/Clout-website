@@ -1048,6 +1048,21 @@ const INTEGRATIONS = [
   }
 ];
 
+const fs = require('fs');
+const path = require('path');
+
+const LOGOS_DIR = path.join(__dirname, '..', 'public', 'images', 'integrations');
+const LOGO_EXTS = ['.svg', '.png', '.webp', '.jpg'];
+
+for (const item of INTEGRATIONS) {
+  for (const ext of LOGO_EXTS) {
+    if (fs.existsSync(path.join(LOGOS_DIR, item.id + ext))) {
+      item.logo = `/images/integrations/${item.id}${ext}`;
+      break;
+    }
+  }
+}
+
 const INTEGRATIONS_BY_ID = new Map(INTEGRATIONS.map(item => [item.id, item]));
 
 module.exports = {

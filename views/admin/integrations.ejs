@@ -81,6 +81,13 @@
       width:40px; height:40px; border-radius:10px; display:grid; place-items:center;
       font-weight:800; font-size:13px; color:#fff; letter-spacing:-0.02em;
       box-shadow:0 4px 12px rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.15); flex-shrink:0;
+      overflow:hidden;
+    }
+    .int-icon.has-logo {
+      background:#ffffff !important; padding:6px; border:1px solid rgba(255,255,255,.22);
+    }
+    .int-icon img {
+      width:100%; height:100%; object-fit:contain; display:block;
     }
     .int-status-pill {
       font-size:10.5px; font-weight:800; padding:4px 10px; border-radius:999px;
@@ -276,6 +283,50 @@
     var catLabelMap = {};
     CATEGORIES.forEach(function (c) { catLabelMap[c.id] = c.label; });
 
+    function iconFallbackText(app) {
+      return app.badge || app.name.slice(0, 2).toUpperCase();
+    }
+
+    function renderIconHtml(app) {
+      if (app.logo) {
+        return '<div class="int-icon has-logo" data-fallback-bg="' + esc(app.color || '#222') + '" data-fallback-badge="' + esc(iconFallbackText(app)) + '">' +
+          '<img src="' + esc(app.logo) + '" alt="' + esc(app.name) + ' logo" loading="lazy">' +
+        '</div>';
+      }
+      return '<div class="int-icon" style="background:' + esc(app.color || '#222') + ';">' + esc(iconFallbackText(app)) + '</div>';
+    }
+
+    function applyIconEl(el, app) {
+      el.className = 'int-icon';
+      el.innerHTML = '';
+      if (app.logo) {
+        el.classList.add('has-logo');
+        el.style.background = '#ffffff';
+        var img = document.createElement('img');
+        img.src = app.logo;
+        img.alt = app.name + ' logo';
+        img.addEventListener('error', function () {
+          el.classList.remove('has-logo');
+          el.style.background = app.color || '#222';
+          el.textContent = iconFallbackText(app);
+        }, { once: true });
+        el.appendChild(img);
+      } else {
+        el.style.background = app.color || '#222';
+        el.textContent = iconFallbackText(app);
+      }
+    }
+
+    grid.addEventListener('error', function (e) {
+      var img = e.target;
+      if (!img || img.tagName !== 'IMG') return;
+      var box = img.closest('.int-icon');
+      if (!box) return;
+      box.classList.remove('has-logo');
+      box.style.background = box.dataset.fallbackBg || '#222';
+      box.textContent = box.dataset.fallbackBadge || '';
+    }, true);
+
     function esc(s) {
       return String(s == null ? '' : s)
         .replace(/&/g, '&amp;')
@@ -353,7 +404,7 @@
 
         return '<div class="int-card ' + cardClass + '" data-app-id="' + esc(app.id) + '">' +
           '<div class="int-card-top">' +
-            '<div class="int-icon" style="background:' + esc(app.color || '#222') + ';">' + esc(app.badge || app.name.slice(0, 2).toUpperCase()) + '</div>' +
+            renderIconHtml(app) +
             '<span class="int-status-pill ' + pillClass + '">' + pillLabel + '</span>' +
           '</div>' +
           '<div>' +
@@ -399,9 +450,7 @@
       var fieldsVal = state.fields || {};
       var savedSecrets = state.savedSecrets || {};
 
-      var iconEl = document.getElementById('mIcon');
-      iconEl.style.background = app.color || '#222';
-      iconEl.textContent = app.badge || app.name.slice(0, 2).toUpperCase();
+      applyIconEl(document.getElementById('mIcon'), app);
       document.getElementById('mTitle').textContent = app.name;
       document.getElementById('mSub').textContent = (catLabelMap[app.category] || app.category) + ' · ' + app.kind;
       document.getElementById('mDesc').textContent = app.description;

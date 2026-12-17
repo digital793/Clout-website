@@ -23,9 +23,13 @@ const { initDb }     = require('./db');
 const app  = express();
 const PORT = process.env.PORT || 3000;
 
-// Initialize DB tables and CMS Store
-initDb();
-cmsStore.init();
+// Initialize DB tables and full CMS hydration from MySQL before serving routes
+const dbReadyPromise = Promise.all([
+  initDb(),
+  cmsStore.init()
+]).catch(err => {
+  console.warn('✦ Startup storage initialization warning:', err.message);
+});
 
 // ─── Security & Performance ──────────────────────────────────────────────────
 app.use(helmet({
@@ -116,7 +120,8 @@ const WF_PAGE_MAP = {
   '/404': '6673e4712b03e7dafbd1cd3f',
 };
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
+  await dbReadyPromise;
   res.locals.wfPage = WF_PAGE_MAP[req.path] || '';
   if (!req.path.startsWith('/admin') && !req.path.startsWith('/api')) {
     res.locals.integrationSnippets = integrationsService.getPublicSnippets();
@@ -172,13 +177,15 @@ if (require.main === module) {
 
   const networkIp = getNetworkIp();
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`\n  ✦ Cloutgency server running`);
-    console.log(`  ✦ Local:   http://localhost:${PORT}`);
-    if (networkIp) {
-      console.log(`  ✦ Network: http://${networkIp}:${PORT}`);
-    }
-    console.log(`  ✦ ENV:     ${process.env.NODE_ENV || 'development'}\n`);
+  dbReadyPromise.finally(() => {
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`\n  ✦ Cloutgency server running`);
+      console.log(`  ✦ Local:   http://localhost:${PORT}`);
+      if (networkIp) {
+        console.log(`  ✦ Network: http://${networkIp}:${PORT}`);
+      }
+      console.log(`  ✦ ENV:     ${process.env.NODE_ENV || 'development'}\n`);
+    });
   });
 }
 
