@@ -1,4 +1,4 @@
-﻿/* Webflow IX2 initial-state rules removed - using custom JS animations */
+/* Webflow IX2 initial-state rules removed - using custom JS animations */
 .invisible { visibility: visible !important; opacity: 1 !important; }
 .home-logo-container, .image-238, .popup-tamplate { visibility: visible !important; }
 
@@ -48,5 +48,22 @@
   .section-large-2.services .column-small.sticky {
     position: relative;
     top: auto;
+  }
+
+  .services_whole_wraper {
+    overflow-x: clip;
+  }
+
+  .brand_vid_wraper,
+  .background-video-26,
+  .background-video-27,
+  .services_grid {
+    max-width: 100%;
+    width: 100% !important;
+  }
+
+  .brand_vid_wraper {
+    height: auto;
+    aspect-ratio: 1;
   }
 }

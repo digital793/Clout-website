@@ -873,32 +873,6 @@ router.post('/leads/settings', requireAuth, requirePrivilege('forms'), async (re
   }
 });
 
-// ─── Secret Santa Form Admin Management ──────────────────────────────────────
-router.post('/secret-santa/settings', requireAuth, requirePrivilege('forms'), async (req, res) => {
-  try {
-    const updated = await cmsStore.updateSecretSantaSettings({
-      ...(req.body || {}),
-      updatedBy: req.session.user && (req.session.user.username || req.session.user.email)
-    });
-    res.json({
-      success: true,
-      message: updated.enabled ? 'Secret Santa form is now LIVE! 🎄' : 'Secret Santa form is now DISABLED.',
-      data: updated
-    });
-  } catch (err) {
-    res.status(400).json({ success: false, error: err.message });
-  }
-});
-
-router.delete('/secret-santa/entries/:id', requireAuth, requirePrivilege('forms'), async (req, res) => {
-  try {
-    const ok = await cmsStore.deleteSecretSantaEntry(req.params.id);
-    res.json({ success: ok, message: ok ? 'Wishlist entry removed' : 'Entry not found' });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
-  }
-});
-
 // ─── Media Upload ────────────────────────────────────────────────────────────
 router.post('/media/upload', requireAuth, requirePrivilege('assets'), upload.single('file'), (req, res) => {
   try {

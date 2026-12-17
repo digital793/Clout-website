@@ -237,11 +237,11 @@ async function initCmsDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
-    // Sync SMTP, Integrations, Lead Settings, and Secret Santa config from MySQL if missing or newer locally
+    // Sync SMTP, Integrations, and Lead Settings config from MySQL if missing or newer locally
     try {
       const [settingRows] = await conn.query(
-        'SELECT setting_key, data_json FROM cms_settings WHERE setting_key IN (?, ?, ?, ?)',
-        ['smtp_config', 'integrations_config', 'lead_settings', 'secret_santa_config']
+        'SELECT setting_key, data_json FROM cms_settings WHERE setting_key IN (?, ?, ?)',
+        ['smtp_config', 'integrations_config', 'lead_settings']
       );
       for (const row of settingRows) {
         if (!row.data_json) continue;
@@ -266,13 +266,6 @@ async function initCmsDatabase() {
           const dbLeadTime = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
           if (!cache.leadSettings || dbLeadTime > localLeadTime) {
             cache.leadSettings = parsed;
-            saveJsonStore(cache);
-          }
-        } else if (row.setting_key === 'secret_santa_config' && parsed && typeof parsed === 'object') {
-          const localSantaTime = cache && cache.secretSantaSettings && cache.secretSantaSettings.updatedAt ? Date.parse(cache.secretSantaSettings.updatedAt) : 0;
-          const dbSantaTime = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
-          if (!cache.secretSantaSettings || dbSantaTime > localSantaTime) {
-            cache.secretSantaSettings = parsed;
             saveJsonStore(cache);
           }
         }
@@ -1160,114 +1153,6 @@ const cmsStore = {
       }
     }
     return this.getLeadSettings();
-  },
-
-  // ── Temporary Secret Santa Wishlist Form ───────────────────────────────────
-  getSecretSantaSettings() {
-    const data = loadJsonStore();
-    const s = data.secretSantaSettings && typeof data.secretSantaSettings === 'object' ? data.secretSantaSettings : {};
-    return {
-      enabled: s.enabled !== false,
-      title: String(s.title !== undefined ? s.title : 'Secret Santa Wishlist').trim(),
-      subtitle: String(s.subtitle !== undefined ? s.subtitle : 'Drop your name, email, and gift wishlist for our Cloutgency Secret Santa exchange!').trim(),
-      closedMessage: String(s.closedMessage !== undefined ? s.closedMessage : 'Secret Santa wishlist submissions are currently closed. Stay tuned for the gift reveal!').trim(),
-      updatedAt: s.updatedAt || null,
-      updatedBy: s.updatedBy || null
-    };
-  },
-
-  async updateSecretSantaSettings(payload = {}) {
-    const data = loadJsonStore();
-    const existing = this.getSecretSantaSettings();
-    const updated = {
-      enabled: payload.enabled !== undefined ? (payload.enabled === true || payload.enabled === 'true') : existing.enabled,
-      title: String(payload.title !== undefined ? payload.title : existing.title).trim().slice(0, 120) || 'Secret Santa Wishlist',
-      subtitle: String(payload.subtitle !== undefined ? payload.subtitle : existing.subtitle).trim().slice(0, 300) || 'Drop your name, email, and gift wishlist for our Cloutgency Secret Santa exchange!',
-      closedMessage: String(payload.closedMessage !== undefined ? payload.closedMessage : existing.closedMessage).trim().slice(0, 300) || 'Secret Santa wishlist submissions are currently closed.',
-      updatedAt: new Date().toISOString(),
-      updatedBy: payload.updatedBy || existing.updatedBy || 'admin'
-    };
-
-    data.secretSantaSettings = updated;
-    saveJsonStore(data);
-
-    const pool = getPool();
-    if (pool) {
-      try {
-        await pool.query(
-          'INSERT INTO cms_settings (setting_key, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?',
-          ['secret_santa_config', JSON.stringify(updated), JSON.stringify(updated)]
-        );
-      } catch (e) {
-        console.warn('MySQL Secret Santa settings notice:', e.message);
-      }
-    }
-    return updated;
-  },
-
-  async addSecretSantaEntry({ name, email, wishlist }) {
-    const data = loadJsonStore();
-    if (!data.submissions) data.submissions = { contact: [], careers: [] };
-    if (!Array.isArray(data.submissions.secretSanta)) data.submissions.secretSanta = [];
-
-    const entry = {
-      id: Date.now() + Math.floor(Math.random() * 1000),
-      name,
-      email,
-      wishlist,
-      createdAt: new Date().toISOString()
-    };
-    data.submissions.secretSanta.unshift(entry);
-    saveJsonStore(data);
-
-    const pool = getPool();
-    if (pool) {
-      try {
-        const [res] = await pool.query(
-          'INSERT INTO secret_santa_entries (name, email, wishlist) VALUES (?, ?, ?)',
-          [name, email, wishlist]
-        );
-        if (res && res.insertId) entry.mysqlId = res.insertId;
-      } catch (e) {
-        console.warn('MySQL Secret Santa insert notice:', e.message);
-      }
-    }
-    return entry;
-  },
-
-  async getSecretSantaEntries() {
-    const pool = getPool();
-    if (pool) {
-      try {
-        const [rows] = await pool.query('SELECT id, name, email, wishlist, created_at as createdAt FROM secret_santa_entries ORDER BY created_at DESC LIMIT 500');
-        if (rows.length > 0) return rows;
-      } catch (e) {
-        console.warn('MySQL Secret Santa fetch fallback:', e.message);
-      }
-    }
-    const data = loadJsonStore();
-    return Array.isArray(data.submissions?.secretSanta) ? data.submissions.secretSanta : [];
-  },
-
-  async deleteSecretSantaEntry(id) {
-    const data = loadJsonStore();
-    let deleted = false;
-    if (data.submissions && Array.isArray(data.submissions.secretSanta)) {
-      const before = data.submissions.secretSanta.length;
-      data.submissions.secretSanta = data.submissions.secretSanta.filter(x => String(x.id) !== String(id) && String(x.mysqlId) !== String(id));
-      deleted = data.submissions.secretSanta.length < before;
-      saveJsonStore(data);
-    }
-    const pool = getPool();
-    if (pool) {
-      try {
-        const [res] = await pool.query('DELETE FROM secret_santa_entries WHERE id = ?', [id]);
-        if (res && res.affectedRows > 0) deleted = true;
-      } catch (e) {
-        console.warn('MySQL Secret Santa delete notice:', e.message);
-      }
-    }
-    return deleted;
   }
 };
 

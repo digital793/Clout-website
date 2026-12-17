@@ -58,24 +58,26 @@ document.addEventListener("DOMContentLoaded", function () {
   ========================= */
   const cursor = document.querySelector(".custom-cursor");
   const cursorText = document.querySelector(".cursor-text");
-  window.addEventListener("mousemove", (e) => {
-    cursor.style.left = (e.clientX + 22) + "px";
-    cursor.style.top  = (e.clientY + 2)  + "px";
-  });
-  document.querySelectorAll("[cursor-text]").forEach(item => {
-    item.addEventListener("mouseenter", () => {
-      cursor.classList.add("active");
-      cursorText.textContent = item.getAttribute("cursor-text");
+  if (cursor && cursorText) {
+    window.addEventListener("mousemove", (e) => {
+      cursor.style.left = (e.clientX + 22) + "px";
+      cursor.style.top  = (e.clientY + 2)  + "px";
     });
-    item.addEventListener("mouseleave", () => {
-      cursor.classList.remove("active");
-      cursorText.textContent = "";
+    document.querySelectorAll("[cursor-text]").forEach(item => {
+      item.addEventListener("mouseenter", () => {
+        cursor.classList.add("active");
+        cursorText.textContent = item.getAttribute("cursor-text");
+      });
+      item.addEventListener("mouseleave", () => {
+        cursor.classList.remove("active");
+        cursorText.textContent = "";
+      });
     });
-  });
-  const hero = document.querySelector(".hero_v2");
-  if (hero) {
-    hero.addEventListener("mouseenter", () => cursor.style.opacity = "0");
-    hero.addEventListener("mouseleave", () => cursor.style.opacity = "1");
+    const hero = document.querySelector(".hero_v2");
+    if (hero) {
+      hero.addEventListener("mouseenter", () => cursor.style.opacity = "0");
+      hero.addEventListener("mouseleave", () => cursor.style.opacity = "1");
+    }
   }
   /* =========================
      COUNTER ANIMATION
@@ -197,16 +199,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     cards.forEach(card => setInitialState(card));
 
-    /* Trigger from the card's layout position (offsetTop ignores the transform),
-       once its top passes ~58% of the viewport on desktop / 85% on mobile. */
-    const layoutTop = (el) => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+    /* Trigger once a card's top enters the viewport trigger line. */
     let ticking = false;
     const check = () => {
       ticking = false;
-      const line = window.scrollY + window.innerHeight * (isMobile() ? 0.85 : 0.58);
+      const triggerY = window.innerHeight * (isMobile() ? 0.92 : 0.72);
       cards.forEach(card => {
         if (card.dataset.cardAnimated === "true" || !card.offsetParent) return;
-        if (layoutTop(card) < line) animateIn(card);
+        if (card.getBoundingClientRect().top < triggerY) animateIn(card);
       });
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(check); } };

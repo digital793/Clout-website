@@ -274,20 +274,6 @@ router.get('/forms', requireAuth, requirePrivilege('forms'), async (req, res) =>
   });
 });
 
-// ─── Temporary Secret Santa Manager ──────────────────────────────────────────
-
-router.get('/secret-santa', requireAuth, requirePrivilege('forms'), async (req, res) => {
-  const entries = await cmsStore.getSecretSantaEntries();
-  const santaSettings = cmsStore.getSecretSantaSettings();
-  res.render('admin/secret-santa', {
-    title: 'Secret Santa Wishlist — Cloutgency CMS',
-    activeTab: 'secret_santa',
-    user: req.session.user,
-    entries,
-    santaSettings
-  });
-});
-
 // ─── Media Manager ───────────────────────────────────────────────────────────
 
 router.get('/media', requireAuth, requirePrivilege('assets'), (req, res) => {

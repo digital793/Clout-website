@@ -1,4 +1,4 @@
-﻿/* Webflow IX2 initial-state rules removed - using custom JS animations */
+/* Webflow IX2 initial-state rules removed - using custom JS animations */
 .invisible { visibility: visible !important; opacity: 1 !important; }
 .home-logo-container, .image-238, .popup-tamplate { visibility: visible !important; }
 
@@ -499,6 +499,22 @@
 .about_hero_wraper{padding-top:clamp(104px,14vh,140px);height:auto;min-height:max(110vh,720px)}
 .about_hero_wraper .heading_wraper_text{width:100%;text-align:center}
 .about_hero_wraper .video-mask-section svg > rect{fill:#000}
+.about_hero_wraper,
+.section-52,
+.section-53,
+.team-section,
+.testimonial-section,
+.brand-explorer {
+  overflow-x: clip;
+}
+
+@media screen and (max-width:767px){
+  .gen-z_wrpaer_text{margin-left:0 !important;width:100%;justify-content:center}
+  .genz_text{width:100%;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+  .gen_z_text{width:min(280px,80vw);margin:0 auto}
+  .flower_wraper{align-items:center}
+  .flower{position:static;margin-top:8px}
+}
 @media screen and (max-width:479px){
   .about_hero_wraper{padding-top:96px;min-height:75vh}
 }
