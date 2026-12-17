@@ -276,9 +276,12 @@ router.get('/careers', (req, res) => {
   const pageData = getPageMeta(
     '/careers',
     'Careers — Join Our Team | Cloutgency',
-    "Join the Cloutgency team! We are always looking for talented creatives, marketers, and developers. See our open positions."
+    "Join the Cloutgency team! Hiring is paused right now, but we are always glad to see work from talented creatives, marketers, and developers."
   );
-  const careers = cmsStore.getCollection('careers')
+  // Hiring is paused: list no roles, so the page shows "No openings currently"
+  // (matches the mobile menu). Roles stay saved in the CMS; set to false to list them again.
+  const HIRING_PAUSED = true;
+  const careers = HIRING_PAUSED ? [] : cmsStore.getCollection('careers')
     .filter(c => isItemLive(c))
     .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
   pageData.careers = careers;
