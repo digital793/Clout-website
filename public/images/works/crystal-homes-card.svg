@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1315">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25307F"/><stop offset="1" stop-color="#0E1338"/></linearGradient></defs>
+  <rect width="1080" height="1315" fill="url(#g)"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="2"><path d="M120 1315 V520"/><path d="M230 1315 V430"/><path d="M340 1315 V340"/><path d="M450 1315 V520"/><path d="M560 1315 V430"/><path d="M670 1315 V340"/><path d="M780 1315 V520"/><path d="M890 1315 V430"/><path d="M1000 1315 V340"/></g>
+  <rect x="120" y="470" width="96" height="10" fill="#D6352F"/>
+  <text x="120" y="610" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="128" font-weight="700" letter-spacing="4">CRYSTAL</text>
+  <text x="120" y="740" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="128" font-weight="700" letter-spacing="4">HOMES</text>
+  <text x="124" y="820" fill="#D6352F" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" letter-spacing="10">CONSTRUCTION &amp; DEVELOPERS</text>
+  <text x="124" y="1180" fill="#ffffff" fill-opacity=".75" font-family="Georgia, serif" font-size="46" font-style="italic">“Asset for generations.”</text>
+</svg>

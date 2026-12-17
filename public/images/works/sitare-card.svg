@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1315">
+  <rect width="1080" height="1315" fill="#d9e8e4"/>
+  <path d="M0 980 C 200 860, 360 900, 540 820 S 900 760, 1080 840 V 1315 H 0 Z" fill="#7fb6b2"/>
+  <path d="M0 1080 C 240 990, 420 1040, 620 980 S 940 930, 1080 990 V 1315 H 0 Z" fill="#2e4b47"/>
+  <g fill="#2e4b47" fill-opacity=".9"><circle cx="540" cy="360" r="6"/><circle cx="470" cy="400" r="3"/><circle cx="612" cy="402" r="3"/></g>
+  <text x="540" y="560" text-anchor="middle" fill="#1f3532" font-family="Georgia, 'Times New Roman', serif" font-size="170" letter-spacing="12">Sitare</text>
+  <text x="540" y="650" text-anchor="middle" fill="#2e4b47" font-family="Arial, Helvetica, sans-serif" font-size="36" letter-spacing="12">LUXURY VILLAS · OOTY</text>
+</svg>

@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>Sitare · Case Study · Cloutgency</title>
+<meta name="description" content="Website and social media work by Cloutgency for Sitare, three private luxury villas in Ooty.">
+<meta name="theme-color" content="#f6f6f0">
+<script>
+/* reveal + intro are progressive: without JS (or with reduced motion) everything is simply visible */
+(function(d){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce){d.classList.add('js-reveal','intro');}
+  setTimeout(function(){if(!window.__sgStarted){d.classList.remove('js-reveal','intro');}},6000);
+})(document.documentElement);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Lufga is not on Google Fonts. It loads from a local install, or from the
+   files below once they sit in a fonts/ folder next to this HTML. Until then
+   headings fall back to Outfit. */
+@font-face{font-family:'Lufga';font-weight:400;font-display:swap;src:local('Lufga Regular'),local('Lufga-Regular'),url('/fonts/LufgaRegular.ttf') format('truetype')}
+@font-face{font-family:'Lufga';font-weight:500;font-display:swap;src:local('Lufga Medium'),local('Lufga-Medium'),url('/fonts/LufgaMedium.ttf') format('truetype')}
+@font-face{font-family:'Lufga';font-weight:600;font-display:swap;src:local('Lufga SemiBold'),local('Lufga-SemiBold'),url('/fonts/LufgaSemiBold.ttf') format('truetype')}
+
+@property --draw-x{syntax:'<number>';inherits:true;initial-value:1}
+@property --draw-y{syntax:'<number>';inherits:true;initial-value:1}
+@property --l{syntax:'<length>';inherits:false;initial-value:9px}
+
+:root{
+  --font-head:'Lufga','Outfit',system-ui,sans-serif;
+  --font-body:'Outfit',system-ui,sans-serif;
+
+  /* Sitare brand: beige, white, sky blue (+ the deep teal of Sitare's headings) */
+  --bg:#f6f6f0;
+  --white:#ffffff;
+  --sky:#7fb6b2;
+  --sky-soft:#d9e8e4;
+  --ink:#2e4b47;
+  --ink-deep:#1f3532;
+  --ink-2:#4f6965;
+  --muted:#5f7470;
+  --line:#d8d8cc;
+  --line-strong:#b6c3bf;
+
+  --ease:cubic-bezier(.22,.7,.2,1);
+  --side:200px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+html.intro{overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+::selection{background:var(--sky);color:var(--ink-deep)}
+:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;z-index:900}
+.skip:focus{left:8px}
+
+/* ---------- intro counter ---------- */
+.sg-intro{position:fixed;inset:0;z-index:600;background:var(--bg);display:none;align-items:flex-end;padding:clamp(20px,4vw,48px)}
+.intro .sg-intro{display:flex;animation:introFailsafe .01s linear 5s forwards}
+@keyframes introFailsafe{to{visibility:hidden}}
+.sg-intro.out{transform:translateY(-100%);transition:transform .9s cubic-bezier(.7,0,.2,1)}
+.sg-intro__mask{display:block;overflow:hidden}
+.sg-intro__count{display:block;font-family:var(--font-head);font-weight:500;font-size:clamp(72px,16vw,220px);line-height:.95;letter-spacing:-.03em;transition:transform .5s cubic-bezier(.32,0,.67,0)}
+.sg-intro__count.out{transform:translateY(-110%)}
+
+/* ---------- bracket cursor ---------- */
+.custom-cursor{position:fixed;left:0;top:0;width:0;height:0;z-index:500;pointer-events:none;mix-blend-mode:difference;display:none}
+.has-cursor .custom-cursor{display:block}
+.custom-cursor .box{position:absolute;width:44px;height:44px;left:-22px;top:-22px;transform:scale(0);transition:transform .35s var(--ease)}
+.custom-cursor.big .box{transform:scale(1)}
+.custom-cursor i{position:absolute;width:10px;height:10px;border:0 solid #fff}
+.custom-cursor .tl{left:0;top:0;border-width:1.5px 0 0 1.5px}
+.custom-cursor .tr{right:0;top:0;border-width:1.5px 1.5px 0 0}
+.custom-cursor .bl{left:0;bottom:0;border-width:0 0 1.5px 1.5px}
+.custom-cursor .br{right:0;bottom:0;border-width:0 1.5px 1.5px 0}
+.has-cursor a,.has-cursor button,.has-cursor .sg-tile--link,.has-cursor .exp-slider__stage,.has-cursor .sg-wordmark{cursor:none}
+
+/* ---------- shell: content + right-hand section nav ---------- */
+.shell{display:grid;grid-template-columns:minmax(0,1fr) var(--side)}
+.content{grid-column:1;grid-row:1;min-width:0;padding:20px clamp(14px,2vw,40px) 0}
+.side{grid-column:2;grid-row:1;position:sticky;top:0;height:100vh;padding:28px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:30px}
+.side-title small{display:block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.side-title b{font-family:var(--font-head);font-weight:600;font-size:22px;letter-spacing:-.01em}
+.side nav{display:flex;flex-direction:column}
+.side nav a{display:flex;gap:12px;align-items:baseline;padding:9px 0 9px 14px;border-left:2px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);transition:color .25s,border-color .25s}
+.side nav a small{font-size:11px;font-weight:500;opacity:.7;min-width:18px}
+.side nav a:hover{color:var(--ink)}
+.side nav a.on{color:var(--ink);border-left-color:var(--sky)}
+
+/* ---------- tile grid (mirrors the reference's 12-col system) ---------- */
+.sg{container-type:inline-size}
+.sg-section{--row:clamp(44px,3.12cqw,80px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:var(--row);padding:0 1px 1px 0;margin-bottom:clamp(32px,3.9cqw,50px)}
+.sg-section--auto{grid-auto-rows:auto}
+.sg-tile{position:relative;padding:20px;display:flex;flex-direction:column;min-width:0;margin:0 -1px -1px 0;--draw-x:1;--draw-y:1;
+  transition:--draw-x .9s var(--ease) var(--d,0s),--draw-y .9s var(--ease) calc(var(--d,0s) + .15s),background-color .35s}
+.sg-tile::before{content:"";position:absolute;inset:0;border:1px solid var(--line);pointer-events:none;z-index:3;
+  clip-path:inset(0 calc((1 - var(--draw-x)) * 100%) calc((1 - var(--draw-y)) * 100%) 0)}
+.sg-tile--center{justify-content:center;padding-block:0;min-height:var(--row)}
+.sg-tile--end{justify-content:center;padding-block:0;min-height:var(--row)}
+.sg-tile--filler{padding:0}
+.sg-tile--frame{background:var(--sky-soft)}
+.sg-tile--link{cursor:pointer;width:100%;text-align:left}
+.sg-tile--link:hover{background:var(--white)}
+.sg-tile--frame.sg-tile--link:hover{background:var(--sky-soft)}
+.sg-tile__arrow{display:inline-block;font-size:18px;line-height:1;transition:transform .4s var(--ease)}
+.sg-tile--link:hover .sg-tile__arrow{transform:translateX(6px)}
+.sg-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+/* registration marks on interactive tiles */
+.sg-tile__corners{--c:var(--ink);position:absolute;inset:-1px;pointer-events:none;z-index:4;background-repeat:no-repeat;transition:--l .35s var(--ease);
+  background-image:
+    linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),
+    linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),
+    linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),
+    linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c));
+  background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;
+  background-size:var(--l) 1px,1px var(--l),var(--l) 1px,1px var(--l),var(--l) 1px,1px var(--l),var(--l) 1px,1px var(--l)}
+.sg-tile--link:hover .sg-tile__corners{--l:18px}
+
+/* type */
+.sg-label{font-family:var(--font-body);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;line-height:1}
+.sg-tile--center .sg-label{align-self:flex-start;background:var(--ink);color:#fff;padding:9px 14px;border-radius:999px}
+.sg-tile--center .sg-label--muted{background:none;color:var(--muted);padding:0;border-radius:0}
+.sg-label--muted{color:var(--muted)}
+.sg-tile--center .sg-label--plain{background:none;color:var(--ink);padding:0;border-radius:0;align-self:auto}
+.sg-display{font-family:var(--font-head);font-weight:500;text-transform:uppercase;letter-spacing:-.025em;line-height:.95;font-size:clamp(40px,8.4cqw,128px)}
+.sg-display--m{font-size:clamp(34px,6cqw,92px)}
+.sg-subtitle{text-transform:uppercase;color:var(--ink-2);font-size:clamp(13px,1.45cqw,21px);line-height:1.5;max-width:32ch;margin-top:22px}
+.sg-heading{font-family:var(--font-head);font-weight:500;font-size:clamp(21px,2.5cqw,34px);line-height:1.15;letter-spacing:-.01em}
+.sg-heading--s{font-size:clamp(19px,1.9cqw,26px)}
+.sg-body{color:var(--ink-2);font-size:clamp(15px,1.4cqw,18px);line-height:1.55;max-width:56ch}
+.mt-a{margin-top:auto}
+.mt-s{margin-top:10px}
+
+/* image wipe */
+.sg-img{position:relative;overflow:hidden;background:var(--sky-soft);min-width:0}
+.sg-img>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sg-img canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.sg-veil{position:absolute;inset:0;background:var(--bg);transform:scaleX(0);transform-origin:100% 50%;z-index:2;pointer-events:none;transition:transform 1.1s var(--ease) calc(var(--d,0s) + .2s)}
+
+/* reveal states (only active when JS adds .js-reveal) */
+.js-reveal .sg-section:not(.in) .sg-tile{--draw-x:0;--draw-y:0}
+.js-reveal .sg-section:not(.in) .sg-veil{transform:scaleX(1)}
+.js-reveal .sg-label{clip-path:inset(0 0 0 0);transition:clip-path .7s var(--ease) calc(var(--d,0s) + .25s)}
+.js-reveal .sg-section:not(.in) .sg-label{clip-path:inset(0 100% 0 0)}
+.js-reveal :is(.sg-display,.sg-subtitle,.sg-heading,.sg-body,.tags,.sg-count,.compose,.ig){transition:opacity .8s var(--ease) calc(var(--d,0s) + .3s),transform .8s var(--ease) calc(var(--d,0s) + .3s)}
+.js-reveal .sg-section:not(.in) :is(.sg-display,.sg-subtitle,.sg-heading,.sg-body,.tags,.sg-count,.compose,.ig){opacity:0;transform:translateY(18px)}
+
+/* ---------- buttons / tags ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;font-size:15px;font-weight:500;background:var(--ink);color:#fff;transition:background .25s}
+.btn:hover{background:var(--ink-deep)}
+.btn--line{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn--line:hover{background:var(--ink);color:#fff}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{font-size:14px;padding:5px 13px;border:1px solid var(--sky);border-radius:999px;background:var(--white);color:var(--ink)}
+
+/* ---------- hero ---------- */
+#top .sg-img{--d:.15s}
+#top .sg-img{cursor:default}
+
+/* ---------- overview ---------- */
+.sg-tile--meta{min-height:124px;justify-content:space-between;gap:16px}
+.span3{grid-column:span 3}.span6{grid-column:span 6}
+.sg-tile--meta .sg-heading{font-size:clamp(18px,1.8cqw,24px)}
+
+/* ---------- launch ---------- */
+.sg-launch-thumb{position:relative;flex:1;overflow:hidden;background:var(--sky-soft)}
+.sg-launch-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.55;transition:filter .6s var(--ease),opacity .6s var(--ease),transform 1.2s var(--ease)}
+.sg-tile--launch:hover .sg-launch-thumb img{filter:grayscale(0);opacity:1;transform:scale(1.03)}
+.sg-live-badge{position:absolute;top:20px;left:20px;z-index:3;display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--sky);color:var(--ink-deep);font-size:12px;font-weight:600;letter-spacing:.05em;line-height:1}
+.sg-live-badge i{width:6px;height:6px;border-radius:50%;background:var(--ink-deep)}
+.sg-launch-mark{position:absolute;left:50%;top:50%;width:clamp(64px,8cqw,104px);height:clamp(64px,8cqw,104px);margin:calc(clamp(64px,8cqw,104px) / -2) 0 0 calc(clamp(64px,8cqw,104px) / -2);z-index:3;color:var(--ink);transition:transform .5s var(--ease),color .4s}
+.sg-tile--launch:hover .sg-launch-mark{transform:scale(1.1);color:#fff}
+.sg-launch-info{justify-content:space-between}
+
+/* ---------- items (problem / approach) ---------- */
+.sg-tile--item{min-height:200px;justify-content:space-between;gap:30px}
+.sg-index{font-family:var(--font-head);font-size:14px;font-weight:500;color:var(--muted)}
+.sg-tile--item .sg-body{font-size:15px;margin-top:8px}
+
+/* ---------- work frames ---------- */
+.sg-tile--cap{justify-content:space-between;gap:30px}
+.compose{position:relative;padding-bottom:56px}
+.browser{background:var(--white);border:1px solid var(--line-strong);isolation:isolate}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:var(--white);border-bottom:1px solid var(--line)}
+.bar i{width:9px;height:9px;border-radius:50%;background:var(--line-strong)}
+.bar u{flex:1;text-decoration:none;text-align:center;margin:0 12px;font-size:12px;color:var(--muted);background:var(--bg);padding:3px 10px}
+.viewport{position:relative;background:var(--bg);color:var(--ink);overflow:hidden;aspect-ratio:16/9.4;container-type:inline-size}
+.phone{position:absolute;z-index:6;right:clamp(8px,4%,48px);bottom:0;width:clamp(104px,19%,230px);border-radius:26px;background:var(--ink-deep);padding:7px;box-shadow:0 18px 40px -18px rgba(31,53,50,.55)}
+.phone.l{right:auto;left:clamp(8px,4%,48px)}
+.phone .scr{border-radius:20px;overflow:hidden;aspect-ratio:9/19;background:var(--bg);position:relative;container-type:inline-size}
+
+.ms{position:absolute;inset:0;display:flex;flex-direction:column;font-size:clamp(5px,1.2cqw,13px);font-family:var(--font-body)}
+.ms-nav{position:absolute;inset:0 0 auto 0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:1.4em 2.4em;color:#fff}
+.ms-nav b{font-family:var(--font-head);letter-spacing:.25em;font-weight:500;font-size:1.3em}
+.ms-nav nav{display:flex;gap:2em}
+.ms-nav em{font-style:normal;border:1px solid currentColor;border-radius:99px;padding:.6em 1.3em}
+.ms-hero{position:relative;flex:1;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:3em 2.6em;overflow:hidden}
+.ms-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s}
+.ms-hero::after{content:"";position:absolute;inset:0;background:rgba(20,38,35,.4)}
+.ms-hero>*:not(img){position:relative;z-index:2}
+.ms-hero small{font-size:.95em;letter-spacing:.14em;text-transform:uppercase}
+.ms-hero h4{font-family:var(--font-head);font-weight:500;font-size:6.2em;line-height:1;margin:.1em 0 .2em}
+.ms-hero p{max-width:34em;font-size:1.25em;font-weight:300}
+.ms-cta{display:flex;gap:1em;margin-top:1.3em}
+.ms-cta span{padding:.8em 1.7em;border-radius:99px;font-weight:500}
+.ms-cta .a{background:var(--sky);color:#fff}
+.ms-cta .b{border:1px solid #fff}
+.doors{display:flex;gap:.8em;margin-top:1.5em}
+.door{position:relative;width:9em;aspect-ratio:3/4;border-radius:5em 5em .6em .6em;overflow:hidden;border:2px solid transparent;opacity:.8;transition:opacity .2s,border-color .2s}
+.door img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.door span{position:absolute;left:0;right:0;bottom:.8em;text-align:center;color:#fff;z-index:2;font-size:1.1em}
+.door.on,.door:hover{opacity:1;border-color:#fff}
+
+.ms-light{background:var(--bg);color:var(--ink);padding:5em 2.6em 2em;display:flex;flex-direction:column;gap:1.2em;height:100%}
+.ms-light .ms-nav{color:var(--ink)}
+.ms-light small{font-size:1em;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.ms-light h4{font-family:var(--font-head);font-weight:500;font-size:4em;line-height:1}
+.vcards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2em;flex:1;min-height:0}
+.vc{position:relative;border-radius:.9em;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:1.3em;background:var(--sky-soft)}
+.vc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.vc:hover img{transform:scale(1.04)}
+.vc::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(20,38,35,.62))}
+.vc>*{position:relative;z-index:2}
+.vc b{font-family:var(--font-head);font-weight:500;font-size:2.5em;line-height:1}
+.vc span{font-size:1.05em}
+
+.chips{display:flex;gap:.6em;flex-wrap:wrap}
+.chips button{padding:.5em 1.2em;border-radius:99px;border:1px solid var(--sky);color:var(--sky);font-size:1.05em;transition:.2s}
+.chips button.on{background:var(--sky);color:#fff}
+.gal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9em;flex:1;min-height:0}
+.gal-grid figure{overflow:hidden;background:var(--sky-soft);transition:opacity .3s}
+.gal-grid figure.off{opacity:.15}
+.gal-grid img{width:100%;height:100%;object-fit:cover}
+
+.m-hero{position:absolute;inset:0;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:6.5cqw;isolation:isolate}
+.m-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.m-hero::before{content:"";position:absolute;inset:0;background:rgba(20,38,35,.42);z-index:-1}
+.m-hero small{font-size:3.7cqw;letter-spacing:.14em;text-transform:uppercase}
+.m-hero b{font-family:var(--font-head);font-weight:500;font-size:14.8cqw;line-height:1.05}
+.m-hero p{font-size:4.2cqw;font-weight:300;margin-top:1.8cqw}
+.m-hero span{margin-top:4.6cqw;background:var(--sky);color:#fff;font-size:4.2cqw;text-align:center;padding:3.2cqw;border-radius:99px;font-weight:500}
+.m-top{position:absolute;top:6.5cqw;left:6.5cqw;right:6.5cqw;display:flex;justify-content:space-between;color:#fff;font-size:4.2cqw;letter-spacing:.2em}
+.m-list{padding:15.7cqw 5.5cqw 5.5cqw;display:grid;gap:3.7cqw;height:100%;background:var(--bg);color:var(--ink);grid-template-rows:auto 1fr 1fr 1fr}
+.m-list h5{font-family:var(--font-head);font-weight:500;font-size:9.3cqw}
+.m-card{position:relative;border-radius:3.7cqw;overflow:hidden;color:#fff;padding:4.2cqw;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;background:var(--sky-soft)}
+.m-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.m-card::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(20,38,35,.6));z-index:-1}
+.m-card b{font-family:var(--font-head);font-weight:500;font-size:7cqw}
+.m-card span{font-size:3.7cqw}
+
+.ig{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ig figure{aspect-ratio:1;overflow:hidden;background:var(--white)}
+.ig img{width:100%;height:100%;object-fit:cover}
+.checks{list-style:none;margin-top:16px;display:grid;gap:10px;color:var(--ink-2)}
+.checks li{padding-left:18px;position:relative}
+.checks li::before{content:"";position:absolute;left:0;top:.8em;width:8px;height:1px;background:var(--ink)}
+
+/* ---------- slider ---------- */
+.exp-slider__stage{outline-offset:-3px}
+.exp-slider__img{transition:none}
+.exp-slider__veil{position:absolute;inset:0;background:var(--bg);transform:scaleX(0);transform-origin:0 50%;transition:transform .38s var(--ease);z-index:2;pointer-events:none}
+.exp-slider__veil.is-cover{transform:scaleX(1)}
+.exp-slider__veil.is-out{transform-origin:100% 50%}
+.exp-slider__status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.exp-slider__meta{justify-content:space-between}
+.exp-slider__count{font-family:var(--font-head);font-weight:500;font-size:clamp(34px,5cqw,64px);line-height:1;letter-spacing:-.02em}
+.exp-slider__count span.t{color:var(--muted)}
+.exp-slider__nav-row{display:grid;grid-template-columns:1fr 1fr;padding:0 1px 1px 0}
+.exp-slider__nav{display:grid;place-items:center;min-height:var(--row);padding:0;cursor:pointer;transition:background-color .3s,color .3s}
+.exp-slider__nav:hover{background:var(--ink);color:#fff}
+.exp-slider__nav svg{width:24px;height:24px}
+.exp-slider__nav path{stroke-dasharray:17;stroke-dashoffset:0;transition:stroke-dashoffset .8s var(--ease) calc(var(--d,0s) + .4s)}
+.js-reveal .sg-section:not(.in) .exp-slider__nav path{stroke-dashoffset:17}
+
+/* ---------- brand wordmark (the "Discovery" band, for Sitare) ---------- */
+.sg-wordmark{background:var(--ink);padding:0;overflow:hidden;cursor:default;touch-action:pan-y}
+.sg-wordmark::before{border-color:rgba(246,246,240,.2)}
+.wm__slab{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--sky);opacity:0;z-index:0;transition:left .45s var(--ease),width .45s var(--ease),opacity .3s}
+.wm__row{position:relative;z-index:1;display:flex;width:max-content;margin:0 auto;font-family:var(--font-head);font-weight:600;font-size:200px;line-height:1;letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap;gap:.035em}
+.wm__l{position:relative;display:block;color:var(--bg);padding:.2em .015em .12em;overflow:hidden;transition:color .3s}
+.wm__l::before,.wm__l::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:rgba(246,246,240,.2);transform-origin:50% 0;transition:transform 1s var(--ease) calc(var(--i,0) * .07s + .1s),background-color .3s}
+.wm__l::before{left:0}.wm__l::after{right:0}
+.wm__l.on{color:var(--ink-deep)}
+.wm__l.on::before,.wm__l.on::after{background:rgba(31,53,50,.35)}
+.wm__g{display:block;transition:transform .9s var(--ease) calc(var(--i,0) * .07s + .25s),opacity .9s var(--ease) calc(var(--i,0) * .07s + .25s)}
+.js-reveal .sg-section:not(.in) .wm__l::before,.js-reveal .sg-section:not(.in) .wm__l::after{transform:scaleY(0)}
+.js-reveal .sg-section:not(.in) .wm__g{transform:translateY(40%);opacity:0}
+.sg-brand .sg-tile--end .sg-label{text-align:left}
+
+/* ---------- CTA + footer ---------- */
+.sg-tile--cta .sg-display{max-width:14ch}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:300;background:rgba(31,53,50,.88);display:grid;place-items:center;padding:clamp(12px,3vw,36px);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.modal.open{opacity:1;visibility:visible}
+.modal-box{width:min(1160px,100%);max-height:100%;overflow:auto}
+.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px}
+.tabs{display:flex;gap:8px}
+.tabs button{padding:9px 16px;border-radius:999px;border:1px solid rgba(246,246,240,.4);color:var(--bg);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.tabs button.on{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.x{width:42px;height:42px;border:1px solid rgba(246,246,240,.4);color:var(--bg);font-size:16px;text-align:center}
+.x:hover{background:var(--bg);color:var(--ink)}
+.phone-only{display:none;justify-content:center}
+.modal.mobile .browser{display:none}
+.modal.mobile .phone-only{display:flex}
+.phone-only .phone{position:relative;right:auto;width:min(290px,70vw)}
+.lb{position:fixed;inset:0;z-index:310;background:rgba(20,32,30,.94);display:grid;place-items:center;padding:20px;opacity:0;visibility:hidden;transition:.3s}
+.lb.open{opacity:1;visibility:visible}
+.lb img{max-height:88vh;max-width:94vw}
+.lb .x{position:absolute;top:18px;right:18px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .shell{grid-template-columns:1fr}
+  .content,.side{grid-column:auto;grid-row:auto}
+  .side{position:sticky;top:0;z-index:40;height:auto;padding:0;border-left:0;border-bottom:1px solid var(--line);background:var(--bg);flex-direction:row;gap:0;overflow-x:auto;order:-1}
+  .side-title{display:none}
+  .side nav{flex-direction:row}
+  .side nav a{white-space:nowrap;padding:14px 14px;border-left:0;border-bottom:2px solid transparent}
+  .side nav a.on{border-bottom-color:var(--sky)}
+  .side nav a small{display:none}
+}
+@media (max-width:767px){
+  .sg-section{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
+  .sg-section>*{grid-area:auto!important;grid-column:1/-1!important}
+  .sg-section>.span3{grid-column:span 1!important}
+  .sg-tile--filler{display:none}
+  .sg-img{aspect-ratio:4/3}
+  .sg-tile--launch{min-height:300px}
+  .sg-launch-info{min-height:200px;gap:30px}
+  .sg-tile--item,.sg-tile--cap{min-height:0}
+  .exp-slider__meta{gap:24px}
+  .sg-wordmark{min-height:0}
+  .ms{font-size:5px}
+  .phone{width:38%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="sg-intro" aria-hidden="true"><span class="sg-intro__mask"><span class="sg-intro__count" id="introCount">0</span></span></div>
+<div class="custom-cursor" aria-hidden="true"><div class="box"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div></div>
+
+<div class="shell">
+<div class="content">
+<main id="main" class="sg">
+
+<!-- HERO -->
+<section class="sg-section" id="top" aria-label="Sitare">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">Case study</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-area:1/4/2/13"></div>
+  <div class="sg-tile" style="grid-area:2/1/9/7">
+    <h1 class="sg-display">Sitare</h1>
+    <p class="sg-subtitle">Website and social media for three private luxury villas in Ooty.</p>
+  </div>
+  <div class="sg-img sg-img--glitch" style="grid-area:2/7/9/13" aria-hidden="true">
+    <img src="https://sitare.in/wp-content/uploads/2026/08/5.webp" alt="">
+    <canvas></canvas>
+    <span class="sg-veil"></span>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section class="sg-section sg-section--auto" id="overview" aria-label="Overview">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">Overview</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-area:1/4/2/13"></div>
+  <div class="sg-tile sg-tile--meta span3"><p class="sg-label sg-label--muted">Brand</p><p class="sg-heading">Sitare Villas</p></div>
+  <div class="sg-tile sg-tile--meta span3"><p class="sg-label sg-label--muted">Category</p><p class="sg-heading">Luxury hospitality</p></div>
+  <div class="sg-tile sg-tile--meta span3"><p class="sg-label sg-label--muted">Location</p><p class="sg-heading">Ooty, The Nilgiris</p></div>
+  <div class="sg-tile sg-tile--meta span3"><p class="sg-label sg-label--muted">Year</p><p class="sg-heading">2026</p></div>
+  <div class="sg-tile sg-tile--meta span6"><p class="sg-label sg-label--muted">Services</p>
+    <div class="tags"><span>UI / UX design</span><span>Website design &amp; development</span><span>Social media creative</span></div></div>
+  <div class="sg-tile sg-tile--meta span3"><p class="sg-label sg-label--muted">Platform</p><p class="sg-heading">WordPress</p></div>
+  <a class="sg-tile sg-tile--link sg-tile--meta span3" href="https://sitare.in/" target="_blank" rel="noopener" aria-label="Open sitare.in">
+    <div class="sg-card-head"><p class="sg-label sg-label--muted">Live site</p><span class="sg-tile__arrow" aria-hidden="true">↗</span></div>
+    <p class="sg-heading">sitare.in</p>
+    <span class="sg-tile__corners" aria-hidden="true"></span>
+  </a>
+</section>
+
+<!-- LAUNCH PREVIEW -->
+<section class="sg-section" aria-label="Preview the website">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">Preview</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-area:1/4/2/13"></div>
+  <button type="button" class="sg-tile sg-tile--link sg-tile--launch" data-open-modal aria-haspopup="dialog" aria-label="Open the website preview" style="grid-area:2/1/10/9">
+    <span class="sg-launch-thumb">
+      <img src="https://sitare.in/wp-content/uploads/2026/08/4-1.webp" alt="">
+      <span class="sg-live-badge"><i></i>LIVE</span>
+      <span class="sg-launch-mark" aria-hidden="true"><svg viewBox="0 0 64 64" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round"><circle cx="32" cy="32" r="31" vector-effect="non-scaling-stroke"/><path d="M28 23l14 9-14 9V23z" vector-effect="non-scaling-stroke"/></svg></span>
+      <span class="sg-veil" aria-hidden="true"></span>
+    </span>
+    <span class="sg-tile__corners" aria-hidden="true"></span>
+  </button>
+  <button type="button" class="sg-tile sg-tile--link sg-launch-info" data-open-modal aria-haspopup="dialog" aria-label="Open the website preview" style="grid-area:2/9/10/13">
+    <div class="sg-card-head"><span class="sg-tile__arrow" aria-hidden="true">→</span><p class="sg-label sg-label--muted">Website</p></div>
+    <div>
+      <p class="sg-heading">Open the website preview</p>
+      <p class="sg-body mt-s">Switch between desktop and mobile and try the home screen, the way a guest would.</p>
+    </div>
+    <span class="sg-tile__corners" aria-hidden="true"></span>
+  </button>
+</section>
+
+<!-- BRIEF -->
+<section class="sg-section" aria-label="The brief">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">The brief</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-area:1/4/2/13"></div>
+  <div class="sg-tile" style="grid-area:2/1/5/7"><p class="sg-body">Sitare is a small estate above Ooty town. Solace, Serene and Sierra are three fully private villas, each with its own gazebo and garden.</p></div>
+  <div class="sg-tile sg-tile--center" style="grid-area:2/7/5/13"><p class="sg-body">Guests book one villa for a close group, or all three for a larger family. The website had to feel as quiet as the stay and still lead people to enquire.</p></div>
+</section>
+
+<!-- PROBLEM -->
+<section class="sg-section sg-section--auto" id="problem" aria-label="The problem">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">The problem</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-area:1/4/2/13"></div>
+  <div class="sg-tile" style="grid-column:1/7;min-height:calc(var(--row)*4)"><h2 class="sg-display sg-display--m">Make a quiet brand easy to book</h2></div>
+  <div class="sg-tile sg-tile--center" style="grid-column:7/13"><p class="sg-body">Sitare's appeal is privacy and calm. Many hospitality websites work against that with crowded layouts and heavy booking funnels. Sitare needed a site that matched the stay itself and still moved people to enquire.</p></div>
+  <div class="sg-tile sg-tile--item span3"><span class="sg-index">01</span><div><p class="sg-heading sg-heading--s">Three properties, one brand</p><p class="sg-body">Each villa needed its own identity inside a single Sitare system.</p></div></div>
+  <div class="sg-tile sg-tile--item span3"><span class="sg-index">02</span><div><p class="sg-heading sg-heading--s">Enquiry-led booking</p><p class="sg-body">Guests book through a conversation, so the site leads to WhatsApp rather than a checkout.</p></div></div>
+  <div class="sg-tile sg-tile--item span3"><span class="sg-index">03</span><div><p class="sg-heading sg-heading--s">Photography sells</p><p class="sg-body">Rooms, gazebos and gardens had to be easy to browse by villa and by space.</p></div></div>
+  <div class="sg-tile sg-tile--item span3"><span class="sg-index">04</span><div><p class="sg-heading sg-heading--s">Phone-first audience</p><p class="sg-body">Most guests first see the site on a phone, often shared in a family group chat.</p></div></div>
+</section>
+
+<!-- APPROACH -->
+<section class="sg-section sg-section--auto" id="approach" aria-label="Our approach">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">Our approach</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-area:1/4/2/13"></div>
+  <div class="sg-tile" style="grid-column:1/13;min-height:calc(var(--row)*3)"><h2 class="sg-display sg-display--m">Fewer elements, clearer choices</h2></div>
+  <div class="sg-tile sg-tile--item" style="grid-column:span 4"><span class="sg-index">01</span><div><p class="sg-heading sg-heading--s">Choose a villa first</p><p class="sg-body">The home screen opens with one entry per villa, so visitors pick where to look in the first scroll.</p></div></div>
+  <div class="sg-tile sg-tile--item" style="grid-column:span 4"><span class="sg-index">02</span><div><p class="sg-heading sg-heading--s">Let photography lead</p><p class="sg-body">A restrained type system and a neutral palette keep attention on the spaces. Copy stays short.</p></div></div>
+  <div class="sg-tile sg-tile--item" style="grid-column:span 4"><span class="sg-index">03</span><div><p class="sg-heading sg-heading--s">Keep enquiry one tap away</p><p class="sg-body">A pre-filled WhatsApp enquiry sits on every page and every device.</p></div></div>
+</section>
+
+<!-- WORK: header -->
+<section class="sg-section sg-section--auto" id="work" aria-label="The work">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">The work</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-area:1/4/2/13"></div>
+  <div class="sg-tile" style="grid-column:1/7;min-height:calc(var(--row)*3)"><h2 class="sg-display sg-display--m">Website screens</h2></div>
+  <div class="sg-tile sg-tile--center" style="grid-column:7/13"><p class="sg-body">Desktop and mobile designs for the key pages. The door selector and the gallery filter are interactive.</p></div>
+</section>
+
+<!-- WORK: Home -->
+<section class="sg-section sg-section--auto" aria-label="Home screen">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">Home</p></div>
+  <div class="sg-tile sg-tile--center" style="grid-area:1/4/2/13"><p class="sg-label sg-label--muted">sitare.in</p></div>
+  <div class="sg-tile sg-tile--cap" style="grid-column:1/5"><p class="sg-label sg-label--muted">01</p><div><p class="sg-heading sg-heading--s">Three entries, one per villa</p><p class="sg-body mt-s">Selecting an entry changes the hero scene.</p></div></div>
+  <div class="sg-tile sg-tile--frame" style="grid-column:5/13">
+    <div class="compose">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><u>sitare.in</u></div>
+        <div class="viewport"><div class="ms">
+          <div class="ms-nav"><b>SITARE</b><nav><span>Solace</span><span>Serene</span><span>Sierra</span><span>Gallery</span></nav><em>Enquire Now</em></div>
+          <div class="ms-hero" data-hero>
+            <img src="https://sitare.in/wp-content/uploads/2026/08/5.webp" alt="" data-scene>
+            <small>Private hillside · Ooty</small>
+            <h4>Sitare</h4>
+            <p>Three villas. One compound. Morning mist in the garden, cinema nights when you want them, and nobody above or beside you.</p>
+            <div class="ms-cta"><span class="a">Enquire Now</span><span class="b">View Details</span></div>
+            <div class="doors">
+              <button class="door on" data-img="https://sitare.in/wp-content/uploads/2026/08/5.webp" aria-label="Solace"><img src="https://sitare.in/wp-content/uploads/2026/08/5.webp" alt=""><span>Solace</span></button>
+              <button class="door" data-img="https://sitare.in/wp-content/uploads/2026/08/4-1.webp" aria-label="Serene"><img src="https://sitare.in/wp-content/uploads/2026/08/4-1.webp" alt=""><span>Serene</span></button>
+              <button class="door" data-img="https://sitare.in/wp-content/uploads/2026/08/4-2.webp" aria-label="Sierra"><img src="https://sitare.in/wp-content/uploads/2026/08/4-2.webp" alt=""><span>Sierra</span></button>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <div class="phone"><div class="scr">
+        <div class="m-hero"><img src="https://sitare.in/wp-content/uploads/2026/08/4-1.webp" alt=""><small>Private hillside · Ooty</small><b>Sitare</b><p>Three villas. One compound.</p><span>Enquire Now</span></div>
+        <div class="m-top"><span>SITARE</span><span>MENU</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK: Villas -->
+<section class="sg-section sg-section--auto" aria-label="Villas screen">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">Villas</p></div>
+  <div class="sg-tile sg-tile--center" style="grid-area:1/4/2/13"><p class="sg-label sg-label--muted">sitare.in/villas</p></div>
+  <div class="sg-tile sg-tile--cap" style="grid-column:1/5"><p class="sg-label sg-label--muted">02</p><div><p class="sg-heading sg-heading--s">Three cards, side by side</p><p class="sg-body mt-s">Beds and guest capacity at a glance, then a link into each villa page.</p></div></div>
+  <div class="sg-tile sg-tile--frame" style="grid-column:5/13">
+    <div class="compose">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><u>sitare.in/villas</u></div>
+        <div class="viewport"><div class="ms"><div class="ms-light">
+          <div class="ms-nav"><b>SITARE</b><nav><span>Villas</span><span>Experiences</span><span>Gallery</span><span>About</span></nav><em>Enquire Now</em></div>
+          <small>The three</small><h4>Pick a pace</h4>
+          <div class="vcards">
+            <a class="vc" href="https://sitare.in/solace/" target="_blank" rel="noopener"><img src="https://sitare.in/wp-content/uploads/2026/08/5.webp" alt=""><b>Solace</b><span>4 beds · 10 guests</span></a>
+            <a class="vc" href="https://sitare.in/serene/" target="_blank" rel="noopener"><img src="https://sitare.in/wp-content/uploads/2026/08/4-1.webp" alt=""><b>Serene</b><span>3 beds · 7 guests</span></a>
+            <a class="vc" href="https://sitare.in/sierra/" target="_blank" rel="noopener"><img src="https://sitare.in/wp-content/uploads/2026/08/4-2.webp" alt=""><b>Sierra</b><span>3 beds · 10 guests</span></a>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="phone l"><div class="scr"><div class="m-list">
+        <h5>Pick a pace</h5>
+        <div class="m-card"><img src="https://sitare.in/wp-content/uploads/2026/08/5.webp" alt=""><b>Solace</b><span>4 beds · 10 guests</span></div>
+        <div class="m-card"><img src="https://sitare.in/wp-content/uploads/2026/08/4-1.webp" alt=""><b>Serene</b><span>3 beds · 7 guests</span></div>
+        <div class="m-card"><img src="https://sitare.in/wp-content/uploads/2026/08/4-2.webp" alt=""><b>Sierra</b><span>3 beds · 10 guests</span></div>
+      </div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK: Gallery -->
+<section class="sg-section sg-section--auto" aria-label="Gallery screen">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">Gallery</p></div>
+  <div class="sg-tile sg-tile--center" style="grid-area:1/4/2/13"><p class="sg-label sg-label--muted">sitare.in/gallery</p></div>
+  <div class="sg-tile sg-tile--cap" style="grid-column:1/5"><p class="sg-label sg-label--muted">03</p><div><p class="sg-heading sg-heading--s">Filter by type of space</p><p class="sg-body mt-s">Images outside the chosen filter fade back.</p></div></div>
+  <div class="sg-tile sg-tile--frame" style="grid-column:5/13">
+    <div class="compose">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><u>sitare.in/gallery</u></div>
+        <div class="viewport"><div class="ms"><div class="ms-light">
+          <div class="ms-nav"><b>SITARE</b><nav><span>Villas</span><span>Experiences</span><span>Gallery</span><span>About</span></nav><em>Enquire Now</em></div>
+          <small>Glimpse</small><h4>Gallery</h4>
+          <div class="chips" id="chips">
+            <button class="on" data-f="all">All rooms</button><button data-f="living">Living room</button><button data-f="kitchen">Kitchen / Dining</button><button data-f="rec">Recreational</button><button data-f="bed">Bedroom</button>
+          </div>
+          <div class="gal-grid" id="galGrid">
+            <figure data-t="living"><img src="https://sitare.in/wp-content/uploads/2026/11/Living-room.jpg.webp" alt="Solace living room"></figure>
+            <figure data-t="kitchen"><img src="https://sitare.in/wp-content/uploads/2026/11/Kitchen.jpg.webp" alt="Solace kitchen"></figure>
+            <figure data-t="rec"><img src="https://sitare.in/wp-content/uploads/2026/11/Recreation.jpg.webp" alt="Solace recreation room"></figure>
+            <figure data-t="bed"><img src="https://sitare.in/wp-content/uploads/2026/11/Bedroom.jpg.webp" alt="Solace bedroom"></figure>
+            <figure data-t="living"><img src="https://sitare.in/wp-content/uploads/2026/11/General-1.jpg.webp" alt=""></figure>
+            <figure data-t="living"><img src="https://sitare.in/wp-content/uploads/2026/11/General-2.jpg.webp" alt=""></figure>
+            <figure data-t="bed"><img src="https://sitare.in/wp-content/uploads/2026/11/General-3.jpg.webp" alt=""></figure>
+            <figure data-t="rec"><img src="https://sitare.in/wp-content/uploads/2026/11/Theatre.jpg.webp" alt="Home theatre"></figure>
+          </div>
+        </div></div></div>
+      </div>
+      <div class="phone"><div class="scr"><div class="m-hero"><img src="https://sitare.in/wp-content/uploads/2026/11/Theatre.jpg.webp" alt=""><small>Recreational</small><b>Home theatre</b><p>A dedicated screening room just for your stay.</p><span>Plan your stay</span></div><div class="m-top"><span>SITARE</span><span>MENU</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WORK: Social -->
+<section class="sg-section sg-section--auto" aria-label="Social media">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">Social media</p></div>
+  <div class="sg-tile sg-tile--center" style="grid-area:1/4/2/13"><p class="sg-label sg-label--muted">Instagram</p></div>
+  <div class="sg-tile sg-tile--cap" style="grid-column:1/5"><p class="sg-label sg-label--muted">04</p>
+    <div><p class="sg-heading sg-heading--s">Consistent with the website</p>
+    <ul class="checks"><li>Photography-led grid</li><li>Short captions in the same tone as the site</li><li>Every post points back to the WhatsApp enquiry</li></ul></div></div>
+  <div class="sg-tile sg-tile--frame" style="grid-column:5/13">
+    <div class="ig">
+      <figure><img src="https://sitare.in/wp-content/uploads/2026/09/Morning.webp" alt="Sitare mornings"></figure>
+      <figure><img src="https://sitare.in/wp-content/uploads/2026/11/Living-room.jpg.webp" alt=""></figure>
+      <figure><img src="https://sitare.in/wp-content/uploads/2026/09/Night.webp" alt="Sitare evenings"></figure>
+      <figure><img src="https://sitare.in/wp-content/uploads/2026/11/Bedroom.jpg.webp" alt=""></figure>
+      <figure><img src="https://sitare.in/wp-content/uploads/2026/08/4-2.webp" alt=""></figure>
+      <figure><img src="https://sitare.in/wp-content/uploads/2026/11/Kitchen.jpg.webp" alt=""></figure>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY SLIDER (reference: stage + meta + nav tiles) -->
+<section class="sg-section exp-slider" id="gallery" aria-roledescription="carousel" aria-label="Sitare imagery (left and right arrow keys)">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">Gallery</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-area:1/4/2/13"></div>
+  <div class="sg-img exp-slider__stage" id="stage" role="group" aria-label="Gallery images" tabindex="0" style="grid-area:2/1/12/9">
+    <img class="exp-slider__img" id="sImg" src="" alt="">
+    <span class="exp-slider__veil" id="sVeil" aria-hidden="true"></span>
+    <span class="exp-slider__status" id="sStatus" aria-live="polite"></span>
+    <span class="sg-veil" aria-hidden="true"></span>
+  </div>
+  <div class="sg-tile exp-slider__meta" style="grid-area:2/9/10/13">
+    <p class="exp-slider__count sg-count" aria-hidden="true"><span id="sCur">01</span> <span class="t">/ 06</span></p>
+    <p class="sg-body" id="sCap"></p>
+  </div>
+  <div class="exp-slider__nav-row" style="grid-area:10/9/12/13">
+    <button type="button" class="sg-tile exp-slider__nav" id="sPrev" aria-label="Previous image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="sg-tile exp-slider__nav" id="sNext" aria-label="Next image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</section>
+
+<!-- BRAND WORDMARK -->
+<section class="sg-section sg-section--auto sg-brand" id="brand" aria-label="Sitare wordmark">
+  <div class="sg-tile sg-tile--center" style="grid-area:1/1/2/4"><p class="sg-label">The brand</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-area:1/4/2/13"></div>
+  <div class="sg-tile sg-wordmark" id="wm" role="img" aria-label="Sitare" style="grid-column:1/13">
+    <span class="wm__slab" aria-hidden="true"></span>
+    <div class="wm__row" aria-hidden="true">
+      <span class="wm__l" style="--i:0"><span class="wm__g">S</span></span>
+      <span class="wm__l" style="--i:1"><span class="wm__g">I</span></span>
+      <span class="wm__l" style="--i:2"><span class="wm__g">T</span></span>
+      <span class="wm__l" style="--i:3"><span class="wm__g">A</span></span>
+      <span class="wm__l" style="--i:4"><span class="wm__g">R</span></span>
+      <span class="wm__l" style="--i:5"><span class="wm__g">E</span></span>
+    </div>
+  </div>
+  <div class="sg-tile sg-tile--end" style="grid-column:1/8"><p class="sg-label sg-label--muted">Sitare · Ooty, The Nilgiris</p></div>
+  <div class="sg-tile sg-tile--end" style="grid-column:8/13"><p class="sg-label sg-label--muted" style="text-align:right">Move over the letters</p></div>
+</section>
+
+<!-- CTA -->
+<section class="sg-section sg-section--auto" id="contact" aria-label="Get in touch">
+  <div class="sg-tile sg-tile--cta" style="grid-column:1/13;min-height:calc(var(--row)*3)"><h2 class="sg-display">Have a project in mind?</h2></div>
+  <div class="sg-tile" style="grid-column:1/6;min-height:calc(var(--row)*2)"><p class="sg-body">Tell us about your brand and we'll share how we'd approach it.</p></div>
+  <div class="sg-tile sg-tile--filler" aria-hidden="true" style="grid-column:6/10"></div>
+  <a class="sg-tile sg-tile--center sg-tile--link" href="mailto:hello@cloutgency.com" aria-label="Get in touch" style="grid-column:10/13;min-height:calc(var(--row)*2);flex-direction:row;align-items:center;justify-content:space-between;padding-inline:20px">
+    <p class="sg-label sg-label--plain">Get in touch</p><span class="sg-tile__arrow" aria-hidden="true">→</span>
+    <span class="sg-tile__corners" aria-hidden="true"></span>
+  </a>
+</section>
+
+<!-- FOOTER LINE -->
+<section class="sg-section sg-section--auto" aria-label="Footer" style="margin-bottom:0">
+  <div class="sg-tile sg-tile--end" style="grid-column:1/8"><p class="sg-label sg-label--muted">© 2026 Cloutgency · Chennai</p></div>
+  <div class="sg-tile sg-tile--end" style="grid-column:8/13"><a class="sg-label sg-label--muted" href="https://sitare.in/" target="_blank" rel="noopener" style="text-align:right">sitare.in ↗</a></div>
+</section>
+<div style="height:40px"></div>
+</main>
+</div>
+
+<!-- right-hand section navigation -->
+<aside class="side" aria-label="Case study sections">
+  <div class="side-title"><small>Case study</small><b>Sitare</b></div>
+  <nav>
+    <a href="#top"><small>01</small>Intro</a>
+    <a href="#overview"><small>02</small>Overview</a>
+    <a href="#problem"><small>03</small>Problem</a>
+    <a href="#approach"><small>04</small>Approach</a>
+    <a href="#work"><small>05</small>Work</a>
+    <a href="#gallery"><small>06</small>Gallery</a>
+    <a href="#brand"><small>07</small>Brand</a>
+    <a href="#contact"><small>08</small>Contact</a>
+  </nav>
+</aside>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Sitare website preview" aria-hidden="true">
+  <div class="modal-box">
+    <div class="modal-top">
+      <div class="tabs" id="devTabs"><button class="on" data-d="desktop">Desktop</button><button data-d="mobile">Mobile</button></div>
+      <button class="x" id="mclose" aria-label="Close">✕</button>
+    </div>
+    <div class="browser">
+      <div class="bar"><i></i><i></i><i></i><u>sitare.in</u></div>
+      <div class="viewport"><div class="ms">
+        <div class="ms-nav"><b>SITARE</b><nav><span>Solace</span><span>Serene</span><span>Sierra</span><span>Gallery</span></nav><em>Enquire Now</em></div>
+        <div class="ms-hero" data-hero>
+          <img src="https://sitare.in/wp-content/uploads/2026/08/5.webp" alt="" data-scene>
+          <small>Private hillside · Ooty</small><h4>Sitare</h4>
+          <p>Three villas. One compound. Morning mist in the garden, cinema nights when you want them, and nobody above or beside you.</p>
+          <div class="ms-cta"><span class="a">Enquire Now</span><span class="b">View Details</span></div>
+          <div class="doors">
+            <button class="door on" data-img="https://sitare.in/wp-content/uploads/2026/08/5.webp" aria-label="Solace"><img src="https://sitare.in/wp-content/uploads/2026/08/5.webp" alt=""><span>Solace</span></button>
+            <button class="door" data-img="https://sitare.in/wp-content/uploads/2026/08/4-1.webp" aria-label="Serene"><img src="https://sitare.in/wp-content/uploads/2026/08/4-1.webp" alt=""><span>Serene</span></button>
+            <button class="door" data-img="https://sitare.in/wp-content/uploads/2026/08/4-2.webp" aria-label="Sierra"><img src="https://sitare.in/wp-content/uploads/2026/08/4-2.webp" alt=""><span>Sierra</span></button>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="phone-only"><div class="phone"><div class="scr">
+      <div class="m-hero"><img src="https://sitare.in/wp-content/uploads/2026/08/4-1.webp" alt=""><small>Private hillside · Ooty</small><b>Sitare</b><p>Three villas. One compound.</p><span>Enquire Now</span></div>
+      <div class="m-top"><span>SITARE</span><span>MENU</span></div>
+    </div></div></div>
+  </div>
+</div>
+
+<div class="lb" id="lb" aria-hidden="true"><button class="x" id="lbx" aria-label="Close">✕</button><img alt="" id="lbi"></div>
+
+<script>
+(function(){
+  'use strict';
+  window.__sgStarted=true;
+  var INTRO=true;   /* set to false to skip the opening counter */
+  var html=document.documentElement;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $=function(s,c){return (c||document).querySelector(s)}, $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+  /* broken hotlinks never leave a hole */
+  $$('img').forEach(function(i){i.addEventListener('error',function(){i.style.visibility='hidden'})});
+
+  /* ---------- intro counter ---------- */
+  function runIntro(done){
+    var cnt=$('#introCount'),ov=$('.sg-intro'),t0=performance.now(),D=1100;
+    (function tick(t){
+      var p=Math.max(0,Math.min(1,(t-t0)/D)),e=1-Math.pow(1-p,3);
+      cnt.textContent=Math.round(e*100);
+      if(p<1){requestAnimationFrame(tick);return}
+      cnt.classList.add('out');
+      setTimeout(function(){
+        ov.classList.add('out');
+        html.classList.remove('intro');
+        setTimeout(done,250);
+      },420);
+    })(t0);
+  }
+
+  /* ---------- section reveals ---------- */
+  function glitch(wrap,dur){
+    if(reduce)return;
+    var cv=$('canvas',wrap),im=$('img',wrap);
+    if(!cv||!im||!im.complete||!im.naturalWidth)return;
+    var r=wrap.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+    var ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+    var sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),sw=W/sc,sx=(im.naturalWidth-sw)/2,sy=(im.naturalHeight-H/sc)/2,t0=performance.now();
+    (function f(t){
+      var p=(t-t0)/dur;ctx.clearRect(0,0,W,H);
+      if(p>=1)return;
+      var n=3+Math.floor(Math.random()*6*(1-p));
+      for(var i=0;i<n;i++){
+        var y=Math.random()*H,h=(.01+Math.random()*.07)*H,dx=(Math.random()-.5)*W*.12*(1-p);
+        try{ctx.drawImage(im,sx,sy+y/sc,sw,h/sc,dx,y,W,h)}catch(e){return}
+      }
+      requestAnimationFrame(f);
+    })(t0);
+  }
+  function observe(){
+    var secs=$$('.sg-section');
+    secs.forEach(function(s){
+      $$(':scope > .sg-tile, :scope > .sg-img, :scope > .exp-slider__nav-row',s).forEach(function(el,i){el.style.setProperty('--d',(i*.07)+'s')});
+    });
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting)return;
+        e.target.classList.add('in');io.unobserve(e.target);
+        if(e.target.id==='top')setTimeout(function(){glitch($('.sg-img--glitch'),700)},650);
+      });
+    },{threshold:.08,rootMargin:'0px 0px -6% 0px'});
+    secs.forEach(function(s){io.observe(s)});
+  }
+  var gl=$('.sg-img--glitch'),glBusy=false;
+  if(gl)gl.addEventListener('mouseenter',function(){if(glBusy)return;glBusy=true;glitch(gl,450);setTimeout(function(){glBusy=false},2000)});
+
+  if(html.classList.contains('js-reveal')&&INTRO)runIntro(observe);
+  else{html.classList.remove('intro');observe()}
+
+  /* ---------- side nav tracking ---------- */
+  var links=$$('.side nav a'),targets=links.map(function(l){return document.getElementById(l.getAttribute('href').slice(1))});
+  function onScroll(){
+    var cur=0;
+    targets.forEach(function(t,k){if(t&&t.getBoundingClientRect().top<innerHeight*.35)cur=k});
+    links.forEach(function(l,k){l.classList.toggle('on',k===cur)});
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+  /* ---------- door selector (page + modal) ---------- */
+  $$('[data-hero]').forEach(function(hero){
+    var scene=$('[data-scene]',hero);
+    $$('.door',hero).forEach(function(d){
+      d.addEventListener('click',function(){
+        $$('.door',hero).forEach(function(x){x.classList.remove('on')});d.classList.add('on');
+        scene.style.opacity=0;setTimeout(function(){scene.src=d.dataset.img;scene.style.opacity=1},200);
+      });
+    });
+  });
+
+  /* ---------- gallery filter ---------- */
+  var chips=$('#chips'),figs=$$('#galGrid figure');
+  chips.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    $$('button',chips).forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    figs.forEach(function(f){f.classList.toggle('off',b.dataset.f!=='all'&&f.dataset.t!==b.dataset.f)});
+  });
+
+  /* ---------- preview modal ---------- */
+  var modal=$('#modal'),lastFocus;
+  function openModal(){lastFocus=document.activeElement;modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('#mclose').focus()}
+  function closeModal(){if(!modal.classList.contains('open'))return;modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';if(lastFocus)lastFocus.focus()}
+  $$('[data-open-modal]').forEach(function(b){b.addEventListener('click',openModal)});
+  $('#mclose').addEventListener('click',closeModal);
+  modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+  $('#devTabs').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    $$('#devTabs button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    modal.classList.toggle('mobile',b.dataset.d==='mobile');
+  });
+
+  /* ---------- slider: veil wipe, arrows, keys, swipe, lightbox ---------- */
+  var S=[
+    ['https://sitare.in/wp-content/uploads/2026/11/Living-room.jpg.webp','Solace · Living room'],
+    ['https://sitare.in/wp-content/uploads/2026/11/Kitchen.jpg.webp','Solace · Kitchen'],
+    ['https://sitare.in/wp-content/uploads/2026/11/Recreation.jpg.webp','Solace · Recreation'],
+    ['https://sitare.in/wp-content/uploads/2026/11/Bedroom.jpg.webp','Solace · Bedroom'],
+    ['https://sitare.in/wp-content/uploads/2026/09/Morning.webp','Sitare · Mornings'],
+    ['https://sitare.in/wp-content/uploads/2026/09/Night.webp','Sitare · Evenings']
+  ];
+  var sImg=$('#sImg'),sVeil=$('#sVeil'),sCur=$('#sCur'),sCap=$('#sCap'),sStatus=$('#sStatus'),stage=$('#stage'),si=0,busy=false;
+  function paint(k){
+    si=(k+S.length)%S.length;sImg.src=S[si][0];sImg.alt=S[si][1];
+    sCur.textContent=String(si+1).padStart(2,'0');sCap.textContent=S[si][1];
+    sStatus.textContent='Image '+(si+1)+' of '+S.length;
+  }
+  function go(k){
+    if(busy)return;busy=true;
+    if(reduce){paint(k);busy=false;return}
+    sVeil.classList.remove('is-out');sVeil.classList.add('is-cover');
+    setTimeout(function(){
+      paint(k);
+      sVeil.classList.add('is-out');sVeil.classList.remove('is-cover');
+      setTimeout(function(){busy=false},400);
+    },390);
+  }
+  paint(0);
+  $('#sPrev').addEventListener('click',function(){go(si-1)});
+  $('#sNext').addEventListener('click',function(){go(si+1)});
+  stage.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')go(si-1);if(e.key==='ArrowRight')go(si+1)});
+  var px=0,pdx=0,pdown=false,pmoved=false;
+  stage.addEventListener('pointerdown',function(e){pdown=true;pmoved=false;px=e.clientX;pdx=0});
+  stage.addEventListener('pointermove',function(e){if(!pdown)return;pdx=e.clientX-px;if(Math.abs(pdx)>8)pmoved=true});
+  function pend(){if(!pdown)return;pdown=false;if(pdx<-50)go(si+1);else if(pdx>50)go(si-1)}
+  stage.addEventListener('pointerup',pend);stage.addEventListener('pointercancel',function(){pdown=false});
+  var lb=$('#lb'),lbi=$('#lbi');
+  stage.addEventListener('click',function(){if(pmoved)return;lbi.src=sImg.src;lb.classList.add('open');lb.setAttribute('aria-hidden','false')});
+  function closeLb(){lb.classList.remove('open');lb.setAttribute('aria-hidden','true')}
+  $('#lbx').addEventListener('click',closeLb);lb.addEventListener('click',function(e){if(e.target===lb)closeLb()});
+
+  /* ---------- Sitare wordmark: fit to width, hover slab ---------- */
+  var wm=$('#wm');
+  if(wm){
+    var row=$('.wm__row',wm),letters=$$('.wm__l',wm),slab=$('.wm__slab',wm),active=-1;
+    var fit=function(){
+      row.style.fontSize='100px';
+      var w=row.getBoundingClientRect().width,avail=wm.clientWidth-Math.max(8,wm.clientWidth*.02);
+      if(w>0)row.style.fontSize=Math.floor(100*avail/w*10)/10+'px';
+      if(active>=0)place(active,true);
+    };
+    var place=function(i,instant){
+      var l=letters[i];
+      if(instant){slab.style.transition='none'}
+      slab.style.left=(row.offsetLeft+l.offsetLeft)+'px';slab.style.width=l.offsetWidth+'px';
+      if(instant){void slab.offsetWidth;slab.style.transition=''}
+    };
+    var setActive=function(i){
+      if(i===active)return;
+      var first=active<0;active=i;
+      letters.forEach(function(l,k){l.classList.toggle('on',k===i)});
+      if(i<0){slab.style.opacity=0;return}
+      place(i,first);slab.style.opacity=1;
+    };
+    wm.addEventListener('pointermove',function(e){
+      var best=-1,bd=1e9;
+      letters.forEach(function(l,k){var r=l.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));if(d<bd){bd=d;best=k}});
+      setActive(best);
+    });
+    wm.addEventListener('pointerleave',function(){setActive(-1)});
+    fit();addEventListener('resize',fit);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  }
+
+  /* ---------- bracket cursor (desktop pointers only) ---------- */
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce){
+    var cur=$('.custom-cursor'),x=0,y=0,tx=0,ty=0,seen=false;
+    html.classList.add('has-cursor');
+    addEventListener('pointermove',function(e){
+      tx=e.clientX;ty=e.clientY;if(!seen){x=tx;y=ty;seen=true}
+      cur.classList.toggle('big',!!e.target.closest('a,button,.sg-tile--link,.exp-slider__stage,.sg-wordmark'));
+    },{passive:true});
+    document.addEventListener('mouseleave',function(){cur.classList.remove('big')});
+    (function loop(){x+=(tx-x)*.25;y+=(ty-y)*.25;cur.style.transform='translate3d('+x+'px,'+y+'px,0)';requestAnimationFrame(loop)})();
+  }
+
+  addEventListener('keydown',function(e){if(e.key==='Escape'){closeLb();closeModal()}});
+})();
+</script>
+</body>
+</html>

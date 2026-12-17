@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Services – Cube Component</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* =====================================================================
+   SERVICES CUBE  –  responsive 3D cube section
+   ---------------------------------------------------------------------
+   Desktop : [ text cube ][ media cube ]   side by side
+   Mobile  : text cube stacked on top of media cube   (< 768px)
+   Desktop cubes roll up/down; mobile cubes swing left/right.
+   The two cubes always turn in OPPOSITE directions.
+   ===================================================================== */
+
+:root{
+  --svc-yellow:#FFD700;
+  --svc-black:#060505;
+  --svc-ink:#060505;
+  --svc-white:#fff;
+  --svc-font:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--svc-black);color:var(--svc-white);font-family:var(--svc-font);-webkit-font-smoothing:antialiased}
+
+/* ---------- Section shell (tall track + sticky stage) ---------- */
+.svc{
+  --svc-step:100svh;                      /* scroll distance per service (bigger = less sensitive) */
+  --svc-n:5;                              /* set by JS from the item count       */
+  --gut:clamp(16px,4.5vw,64px);           /* side gutter                         */
+  --w:min(100vw - var(--gut) * 2,1440px); /* width of the whole cube composition */
+  --head:clamp(64px,11svh,120px);         /* "Our Services" band                 */
+  --h:min(var(--w) * .4925,70svh);        /* height of ONE cube face             */
+  --d:var(--h);                           /* cube depth = the side that turns    */
+
+  position:relative;
+  height:calc(100vh + (var(--svc-n) - 1) * var(--svc-step));
+  height:calc(100svh + (var(--svc-n) - 1) * var(--svc-step));
+  background:var(--svc-black);
+}
+.svc__pin{
+  position:sticky;top:0;
+  height:100vh;height:100svh;
+  overflow:hidden;                        /* clips corners that swing past the viewport */
+  display:flex;flex-direction:column;
+}
+.svc__title{
+  flex:none;height:var(--head);margin:0;
+  display:flex;align-items:center;justify-content:center;
+  font:400 clamp(16px,1.45vw,26px)/1 var(--svc-font);
+  color:var(--svc-white);letter-spacing:0;
+}
+.svc__body{flex:1;min-height:0;display:grid;place-items:center;padding-bottom:3svh}
+.svc__stage{
+  width:var(--w);
+  display:grid;grid-template-columns:1fr 1fr;
+  user-select:none;-webkit-user-select:none;touch-action:pan-y;
+}
+@media (hover:hover) and (pointer:fine){.svc__stage{cursor:grab}}
+.svc__stage.is-dragging{cursor:grabbing}
+
+/* ---------- Cube ---------- */
+.cube{position:relative;height:var(--h);perspective:calc(var(--d) * 4)}
+.cube--l{perspective-origin:100% 50%}     /* vanishing point sits on the seam */
+.cube--r{perspective-origin:0% 50%}
+.cube__fix,.cube__rig{position:absolute;inset:0;transform-style:preserve-3d}
+.cube__fix{transform:translateZ(calc(var(--d) / -2))}  /* axis in the middle of the prism */
+.cube__rig{will-change:transform}                      /* JS sets rotateX() here          */
+
+.face{
+  position:absolute;inset:0;overflow:hidden;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+  will-change:transform;
+  transform:rotateX(calc(var(--k) * -90deg)) translateZ(calc(var(--d) / 2));
+}
+.cube--r .face{transform:rotateX(calc(var(--k) * 90deg)) translateZ(calc(var(--d) / 2))}
+.face__shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3}
+
+/* ---------- Left face : service card (your yellow design) ---------- */
+.card{
+  position:absolute;inset:0;container-type:size;
+  background:var(--svc-yellow);color:var(--svc-ink);text-align:center;
+  font-family:var(--svc-font);
+}
+.card > *{position:absolute;left:0;right:0;margin:0}
+.card__num{
+  top:21.6%;transform:translateY(-50%);
+  font-size:39.5cqmin;font-weight:700;line-height:1;letter-spacing:-.02em;
+}
+.card__title{
+  top:46.9%;transform:translateY(-50%);
+  font-size:7.9cqmin;font-weight:700;line-height:1;letter-spacing:.005em;
+  text-transform:uppercase;white-space:nowrap;
+}
+.card__tag{
+  top:60.4%;transform:translateY(-50%);
+  left:8%;right:8%;
+  font-size:2.65cqmin;font-weight:400;line-height:1.35;
+  color:rgba(6,5,5,.72);text-wrap:balance;
+}
+.card__list{
+  list-style:none;padding:0;
+  left:6.9%;right:6.9%;bottom:6.4%;
+  display:grid;grid-template-columns:1fr 1fr;
+  font-size:2.65cqmin;font-weight:400;line-height:1;
+}
+.card__list li{height:6.1cqmin;display:flex;align-items:center;white-space:nowrap}
+.card__list li:nth-child(odd){justify-content:flex-end;padding-right:2.6cqmin;border-right:1px solid var(--svc-ink)}
+.card__list li:nth-child(even){justify-content:flex-start;padding-left:2.7cqmin}
+.card__list li:nth-child(n+3){border-top:1px solid var(--svc-ink)}
+
+/* ---------- Right face : image / video ---------- */
+.media{position:absolute;inset:0;background:#111;overflow:hidden}
+.media img,.media video{display:block;width:100%;height:100%;object-fit:cover}
+.media.is-empty{                         /* placeholder shown until a src is provided */
+  --sq:6.25cqw;
+  background:
+    conic-gradient(#ececec 25%,#fcfcfc 0 50%,#ececec 0 75%,#fcfcfc 0) 0 0 / calc(var(--sq) * 2) calc(var(--sq) * 2);
+}
+.face{container-type:size}               /* lets .media use cq units */
+
+/* ---------- Screen-reader / SEO copy (real text, visually hidden) ---------- */
+.svc__src{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;list-style:none;
+}
+
+/* ---------- Mobile : stacked cubes ---------- */
+@media (max-width:767px){
+  .svc{
+    --gut:16px;
+    --head:clamp(56px,10svh,96px);
+    --h:min(var(--w) * .985,(100svh - var(--head) - 6svh) / 2);
+    --d:var(--w);                         /* cubes swing sideways, so depth = width */
+    --svc-step:60svh;
+  }
+  .svc__stage{grid-template-columns:1fr}
+  .cube--l{perspective-origin:50% 100%}   /* vanishing point on the horizontal seam */
+  .cube--r{perspective-origin:50% 0%}
+  /* turn around the vertical axis: card swings one way, image the other */
+  .face{transform:rotateY(calc(var(--k) * 90deg)) translateZ(calc(var(--d) / 2))}
+  .cube--r .face{transform:rotateY(calc(var(--k) * -90deg)) translateZ(calc(var(--d) / 2))}
+
+  .card__num{font-size:40.5cqmin;top:21.5%}
+  .card__title{font-size:9.2cqmin;top:47%}
+  .card__tag{font-size:3.2cqmin;top:62%;left:7%;right:7%}
+  .card__list{left:4.4%;right:4.4%;bottom:5.6%;font-size:3.2cqmin}
+  .card__list li{height:7.4cqmin}
+  .card__list li:nth-child(odd){padding-right:4cqmin}
+  .card__list li:nth-child(even){padding-left:4cqmin}
+}
+
+/* ---------- No-JS fallback: show the plain list ---------- */
+.no-js .svc{height:auto}
+.no-js .svc__pin{position:static;height:auto;overflow:visible}
+.no-js .svc__stage{display:none}
+.no-js .svc__src{position:static;width:auto;height:auto;margin:0 auto;padding:24px var(--gut);clip:auto;clip-path:none;white-space:normal;color:#fff}
+
+/* ---------- DEMO ONLY (delete these with the .demo blocks) ---------- */
+.demo{display:grid;place-items:center;height:70vh;color:#777;font:400 14px/1 var(--svc-font);letter-spacing:.12em;text-transform:uppercase}
+</style>
+<script>document.documentElement.classList.add('no-js');</script>
+</head>
+<body>
+
+<div class="demo">Scroll ↓</div>
+
+<!-- =====================================================================
+     SERVICES CUBE — copy from here …
+     ---------------------------------------------------------------------
+     Options (all optional):
+       data-interval="6000"        auto-rotate every N ms (0 = off)
+       data-pause-on-hover="false" keep rotating while the mouse is over it
+       data-smooth="0.55"          turn smoothness in seconds (higher = slower)
+       data-drag="false"          disable click/drag (mouse) and swipe (mobile) to rotate
+     Scroll sensitivity: change --svc-step in the CSS (100svh = one full
+     screen of scrolling per service; larger = slower).
+     Per service <li>:
+       data-media-src="…"          image OR video (.mp4/.webm/.mov/.m4v/.ogv)
+       data-media-type="image|video"  (only if the file extension is unclear)
+       data-media-poster="…"       poster image for videos
+       data-media-alt="…"          alt text for images
+     Leave data-media-src empty to show the checkerboard placeholder.
+     Add or remove <li> items freely — the cube adapts to any count.
+     ===================================================================== -->
+<section class="svc" id="services" data-services-cube data-interval="6000" aria-labelledby="svc-heading">
+  <div class="svc__pin">
+    <h2 class="svc__title" id="svc-heading">Our Services</h2>
+    <div class="svc__body">
+      <div class="svc__stage" aria-hidden="true"><!-- cubes are built here by JS --></div>
+    </div>
+  </div>
+
+  <ol class="svc__src">
+    <li data-media-src="" data-media-alt="Branding work">
+      <h3>Branding</h3>
+      <p>Identity built to convert, not just look pretty.</p>
+      <ul><li>Identity</li><li>Strategy</li><li>Positioning</li><li>Guidelines</li></ul>
+    </li>
+    <li data-media-src="" data-media-alt="Digital marketing work">
+      <h3>Digital Marketing</h3>
+      <p>Culture moves fast. We build presence that keeps pace.</p>
+      <ul><li>Social Media</li><li>Strategy</li><li>Content Calendar</li><li>Community Mgmt</li></ul>
+    </li>
+    <li data-media-src="" data-media-alt="Content creation work">
+      <h3>Content Creation</h3>
+      <p>Scroll speed is brutal. Our content survives it.</p>
+      <ul><li>Video Production</li><li>Photography</li><li>Motion Graphics</li><li>Copywriting</li></ul>
+    </li>
+    <li data-media-src="" data-media-alt="Paid media work">
+      <h3>Paid Media</h3>
+      <p>Anyone can get clicks. We get customers.</p>
+      <ul><li>Meta &amp; Google Ads</li><li>Funnel Optimization</li><li>E-Commerce</li><li>AI Automation</li></ul>
+    </li>
+    <li data-media-src="" data-media-alt="Web design work">
+      <h3>Web Design</h3>
+      <p>Your site is judged in 3 seconds. We make them count.</p>
+      <ul><li>UI/UX</li><li>Development</li><li>CRO</li><li>SEO</li></ul>
+    </li>
+  </ol>
+</section>
+<!-- … to here (plus the CSS above and the script below) -->
+
+<div class="demo">End of section</div>
+<div class="demo"></div>
+
+<script>
+/* =====================================================================
+   SERVICES CUBE – behaviour
+   • 4 physical faces per cube; content is swapped while a face is at the
+     back, so any number of services loops forever in both directions.
+   • Left cube rotates +X, right cube rotates −X (opposite directions).
+   • Scroll (sticky section) scrubs the rotation; it snaps to a face when
+     scrolling stops.
+   • Auto-rotates every data-interval ms (default 6000). Pauses when the
+     section is off-screen, the tab is hidden, or the pointer is over it.
+   • Respects prefers-reduced-motion (no auto-rotate, instant turns).
+   ===================================================================== */
+(() => {
+  'use strict';
+  document.documentElement.classList.remove('no-js');
+
+  const mod   = (a, n) => ((a % n) + n) % n;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const pad2  = n => String(n).padStart(2, '0');
+  const VIDEO = /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i;
+  const h = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+
+  class ServicesCube {
+    constructor(root) {
+      this.root   = root;
+      this.pin    = root.querySelector('.svc__pin');
+      this.stage  = root.querySelector('.svc__stage');
+      this.srcEl  = root.querySelector('.svc__src');
+      this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      this.mobile  = matchMedia('(max-width: 767px)');   // stacked layout
+      this.opts = {
+        interval:     root.dataset.interval === undefined ? 6000 : +root.dataset.interval,
+        pauseOnHover: root.dataset.pauseOnHover !== 'false',
+        smooth:       +root.dataset.smooth || 0.55,
+        drag:         root.dataset.drag !== 'false'
+      };
+
+      const data = this.readItems();
+      this.count = data.length;                       // real number of services
+      if (!this.count) return;
+      let list = data.slice();
+      while (list.length < 4) list = list.concat(data); // need ≥ 4 distinct entries for the 4 faces
+      this.entries = list.map(d => this.makeEntry(d));
+      this.N = this.entries.length;
+
+      root.style.setProperty('--svc-n', this.count);
+      this.build();
+
+      this.pos = this.target = this.vel = 0;
+      this.hover = false; this.inView = false; this.running = false; this.dragging = false; this.dir = 1;
+      this.slotItem = [-1, -1, -1, -1];
+      this.measure();
+      this.lastS = this.scrollFloat();
+      this.pos = this.target = Math.round(this.lastS);
+      this.render();
+      this.bind();
+      root.__svc = this;
+    }
+
+    /* ---------- data ---------- */
+    readItems() {
+      return [...this.srcEl.children].map((li, i) => {
+        const src = li.dataset.mediaSrc || '';
+        return {
+          index: i,
+          title:   (li.querySelector('h3')?.textContent || '').trim(),
+          tagline: (li.querySelector('p')?.textContent  || '').trim(),
+          tags:    [...li.querySelectorAll('ul > li')].map(t => t.textContent.trim()),
+          media: {
+            src,
+            type:   li.dataset.mediaType || (VIDEO.test(src) ? 'video' : 'image'),
+            poster: li.dataset.mediaPoster || '',
+            alt:    li.dataset.mediaAlt || ''
+          }
+        };
+      });
+    }
+
+    makeEntry(d) {
+      /* card */
+      const card = h('div', 'card');
+      const num = h('span', 'card__num');   num.textContent = pad2(d.index + 1);
+      const ttl = h('h3', 'card__title');   ttl.textContent = d.title;
+      const tag = h('p',  'card__tag');     tag.textContent = d.tagline;
+      const ul  = h('ul', 'card__list');
+      d.tags.slice(0, 4).forEach(t => { const li = h('li'); li.textContent = t; ul.append(li); });
+      card.append(num, ttl, tag, ul);
+
+      /* media (image | video | placeholder) */
+      const media = h('div', 'media');
+      let video = null;
+      if (!d.media.src) {
+        media.classList.add('is-empty');
+      } else if (d.media.type === 'video') {
+        video = document.createElement('video');
+        video.muted = video.defaultMuted = true;
+        video.loop = true; video.playsInline = true; video.disablePictureInPicture = true;
+        video.preload = 'metadata';
+        video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('aria-hidden', 'true');
+        if (d.media.poster) video.poster = d.media.poster;
+        video.src = d.media.src;
+        media.append(video);
+      } else {
+        const img = new Image();
+        img.alt = d.media.alt; img.decoding = 'async'; img.draggable = false; img.src = d.media.src;
+        media.append(img);
+      }
+      return { card, media, video, active: false, data: d };
+    }
+
+    /* ---------- DOM ---------- */
+    build() {
+      const make = side => {
+        const cube = h('div', `cube cube--${side}`);
+        const fix = h('div', 'cube__fix'), rig = h('div', 'cube__rig');
+        const faces = [0, 1, 2, 3].map(k => {
+          const el = h('div', 'face'); el.style.setProperty('--k', k);
+          const shade = h('i', 'face__shade');
+          el.append(shade); rig.append(el);
+          return { el, shade };
+        });
+        fix.append(rig); cube.append(fix);
+        return { cube, rig, faces };
+      };
+      this.L = make('l'); this.R = make('r');
+      this.stage.replaceChildren(this.L.cube, this.R.cube);
+    }
+
+    assign(slot, idx) {
+      const e = this.entries[idx];
+      this.slotItem[slot] = idx;
+      const L = this.L.faces[slot], R = this.R.faces[slot];
+      L.el.replaceChildren(e.card,  L.shade);
+      R.el.replaceChildren(e.media, R.shade);
+    }
+
+    /* ---------- rendering ---------- */
+    render() {
+      const a = this.pos * 90;
+      /* desktop: roll up / down (X axis) · mobile: swing sideways (Y axis) */
+      const ax = this.mobile.matches ? 'Y' : 'X', sg = ax === 'Y' ? -1 : 1;
+      this.L.rig.style.transform = `rotate${ax}(${a * sg}deg)`;     // one way …
+      this.R.rig.style.transform = `rotate${ax}(${-a * sg}deg)`;    // … and the other
+      for (let slot = 0; slot < 4; slot++) {
+        const s   = slot + 4 * Math.round((this.pos - slot) / 4); // the step this face currently stands for
+        const idx = mod(s, this.N);
+        if (this.slotItem[slot] !== idx) this.assign(slot, idx);
+        const d = s - this.pos;
+        const shade = (Math.min(1, Math.abs(d)) * 0.5).toFixed(3);
+        this.L.faces[slot].shade.style.opacity = shade;
+        this.R.faces[slot].shade.style.opacity = shade;
+
+        const e = this.entries[idx], act = Math.abs(d) < 0.7;
+        if (e.video && e.active !== act) {
+          e.active = act;
+          if (act) { const p = e.video.play(); if (p && p.catch) p.catch(() => {}); }
+          else e.video.pause();
+        }
+      }
+    }
+
+    /* critically-damped spring toward `target` → smooth start & stop */
+    frame = now => {
+      const dt = Math.min(0.05, (now - this.last) / 1000 || 0.016);
+      this.last = now;
+      const st = this.reduced.matches ? 0.001 : (this.dragging ? 0.1 : this.opts.smooth);
+      const om = 2 / st, x = om * dt, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      const ch = this.pos - this.target, tmp = (this.vel + om * ch) * dt;
+      this.vel = (this.vel - om * tmp) * ex;
+      this.pos = this.target + (ch + tmp) * ex;
+      if (Math.abs(this.pos - this.target) < 5e-4 && Math.abs(this.vel) < 5e-4) {
+        this.pos = this.target; this.vel = 0; this.running = false;
+      }
+      this.render();
+      if (this.running) requestAnimationFrame(this.frame);
+    };
+    kick() {
+      if (this.running) return;
+      this.running = true; this.last = performance.now();
+      requestAnimationFrame(this.frame);
+    }
+
+    /* ---------- public API ---------- */
+    next()   { this.dir =  1; this.target = Math.round(this.target) + 1; this.kick(); this.schedule(); }
+    prev()   { this.dir = -1; this.target = Math.round(this.target) - 1; this.kick(); this.schedule(); }
+    goTo(i)  { const cur = mod(Math.round(this.target), this.count); this.target = Math.round(this.target) + (i - cur); this.kick(); this.schedule(); }
+
+    /* ---------- auto-rotate ---------- */
+    canAuto() { return this.opts.interval > 0 && this.inView && !this.hover && !this.dragging && !document.hidden && !this.reduced.matches; }
+    schedule() {
+      clearTimeout(this.timer);
+      if (this.canAuto()) this.timer = setTimeout(() => this.next(), this.opts.interval);
+    }
+
+    /* ---------- scroll ---------- */
+    measure() {
+      this.total  = Math.max(1, this.root.offsetHeight - this.pin.offsetHeight);
+      this.stepPx = this.total / Math.max(1, this.count - 1);
+    }
+    scrollFloat() {
+      return clamp(-this.root.getBoundingClientRect().top, 0, this.total) / this.stepPx;
+    }
+    onScroll = () => {
+      if (this.ticking) return;
+      this.ticking = true;
+      requestAnimationFrame(() => {
+        this.ticking = false;
+        const s = this.scrollFloat(), d = s - this.lastS;
+        this.lastS = s;
+        if (!d) return;
+        this.dir = d > 0 ? 1 : -1;
+        this.target += d;                         // scrub
+        this.kick(); this.schedule();
+        clearTimeout(this.snapT);
+        this.snapT = setTimeout(() => {           // settle on a face (direction-aware)
+          if (this.dragging) return;
+          this.target = this.dir > 0 ? Math.ceil(this.target - 0.3) : Math.floor(this.target + 0.3);
+          this.kick();
+        }, 120);
+      });
+    };
+
+    /* ---------- click / drag to rotate ---------- */
+    bindDrag() {
+      const st = this.stage;
+      let id = null, x0 = 0, y0 = 0, t0 = 0, moved = false;
+      st.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        if (e.pointerType !== 'mouse' && !this.mobile.matches) return;  // touch swipe only in the stacked layout
+        id = e.pointerId; x0 = e.clientX; y0 = e.clientY; t0 = this.target; moved = false;
+      });
+      st.addEventListener('pointermove', e => {
+        if (e.pointerId !== id) return;
+        const mob = this.mobile.matches;
+        const dx = e.clientX - x0, dy = e.clientY - y0;
+        if (!moved) {
+          const along = Math.abs(mob ? dx : dy), across = Math.abs(mob ? dy : dx);
+          if (along < 6 || along < across) return;
+          moved = true; this.dragging = true; st.classList.add('is-dragging');
+          try { st.setPointerCapture(id); } catch (_) {}
+          clearTimeout(this.snapT); this.schedule();
+        }
+        const size = (mob ? this.L.cube.offsetWidth : this.L.cube.offsetHeight) * 0.8;
+        const nt = t0 + (mob ? -dx : -dy) / size;        // drag up / left = next service
+        if (nt !== this.target) this.dir = nt > this.target ? 1 : -1;
+        this.target = nt; this.kick();
+      });
+      const end = e => {
+        if (e.pointerId !== id) return;
+        id = null;
+        if (!moved) return;
+        this.dragging = false; st.classList.remove('is-dragging');
+        this.target = this.dir > 0 ? Math.ceil(this.target - 0.2) : Math.floor(this.target + 0.2);
+        this.kick(); this.schedule();
+      };
+      st.addEventListener('pointerup', end);
+      st.addEventListener('pointercancel', end);
+      st.addEventListener('dragstart', e => e.preventDefault());
+    }
+
+    bind() {
+      addEventListener('scroll', this.onScroll, { passive: true });
+      new ResizeObserver(() => { this.measure(); this.lastS = this.scrollFloat(); }).observe(this.root);
+      new IntersectionObserver(([en]) => { this.inView = en.isIntersecting; this.schedule(); }, { threshold: 0.55 })
+        .observe(this.pin);
+      document.addEventListener('visibilitychange', () => this.schedule());
+      this.reduced.addEventListener?.('change', () => this.schedule());
+      this.mobile.addEventListener?.('change', () => this.render());
+      if (this.opts.drag) this.bindDrag();
+      if (this.opts.pauseOnHover) {
+        this.stage.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { this.hover = true; this.schedule(); } });
+        this.stage.addEventListener('pointerleave', () => { this.hover = false; this.schedule(); });
+      }
+    }
+  }
+
+  window.ServicesCube = ServicesCube;
+  document.querySelectorAll('[data-services-cube]').forEach(el => new ServicesCube(el));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue Noodles — Case Study</title>
+
+<!--
+  BLUE NOODLES CASE STUDY — SCRAPPED BASE v2
+  UI / interactions : Zajno "Flume" case page, recoloured to the Blue Noodles creative.
+  UX / section order: follows the Cloutgency "Super Chennai" case study.
+
+  Section order
+   1  Header (nav + mega panel + Contact)
+   2  Hero (counter, category, title, tagline, headline) + autoplay video
+   3  Intro & overview (opening, H2, tagline H3, two image blocks)
+   4  Challenge — "Brand's requirements"
+   5  Competitor analysis (+ community building)
+   6  Content strategy & formats
+   7  Campaigns
+   8  The outcome (stats)
+   9  Beyond the numbers
+   10 Project summary drawer (floating button)
+   11 All following projects
+   12 CTA
+   13 Footer
+
+  Repeating patterns are built ONCE and marked "REPEAT:". Copy is placeholder.
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ---- Lufga (licensed): drop woff2 files in ./fonts/ . Falls back to Outfit until then. ---- */
+  @font-face{font-family:'Lufga';font-weight:400;font-style:normal;font-display:swap;src:local('Lufga Regular'),local('Lufga-Regular'),url('/fonts/LufgaRegular.ttf') format('truetype')}
+  @font-face{font-family:'Lufga';font-weight:500;font-style:normal;font-display:swap;src:local('Lufga Medium'),local('Lufga-Medium'),url('/fonts/LufgaMedium.ttf') format('truetype')}
+  @font-face{font-family:'Lufga';font-weight:600;font-style:normal;font-display:swap;src:local('Lufga SemiBold'),local('Lufga-SemiBold'),url('/fonts/LufgaSemiBold.ttf') format('truetype')}
+  @font-face{font-family:'Lufga';font-weight:700;font-style:normal;font-display:swap;src:local('Lufga Bold'),local('Lufga-Bold'),url('/fonts/LufgaBold.ttf') format('truetype')}
+  @font-face{font-family:'Lufga';font-weight:500;font-style:italic;font-display:swap;src:local('Lufga Medium Italic'),local('Lufga-MediumItalic'),url('/fonts/LufgaMediumItalic.ttf') format('truetype')}
+  :root{
+    /* ---- Palette (Blue Noodles creative) ---- */
+    --blue:   #2340E8;
+    --blue-d: #1A2FB8;
+    --yellow: #FFC72C;
+    --cream:  #EAE5D6;
+    --ink:    #0C0C0C;
+
+    --font-head:'Lufga','Outfit',system-ui,sans-serif;
+    --font-body:'Outfit',system-ui,sans-serif;
+    --pad: clamp(20px, 4vw, 64px);
+    --ease: cubic-bezier(.65,0,.35,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--blue);color:var(--cream);
+    font-family:var(--font-body);font-size:17px;line-height:1.55;overflow-x:hidden;
+  }
+  body.is-locked{overflow:hidden;height:100vh}
+  a{color:inherit;text-decoration:none}
+  ul{list-style:none}
+  ::selection{background:var(--yellow);color:var(--ink)}
+
+  .display{font-family:var(--font-head);font-weight:700;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+  .serif{font-family:var(--font-head);font-style:italic;font-weight:500;letter-spacing:-.01em}
+  .hl{background:var(--yellow);color:var(--ink);padding:.04em .3em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .eyebrow{font:600 12px/1 var(--font-body);letter-spacing:.18em;text-transform:uppercase;color:var(--yellow);margin-bottom:28px;display:block}
+
+  /* ---------- cursor ---------- */
+  .cursor{
+    position:fixed;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--yellow);
+    pointer-events:none;z-index:9999;transform:translate(-50%,-50%);
+    transition:width .3s var(--ease),height .3s var(--ease),background .3s;
+  }
+  .cursor span{position:absolute;inset:0;display:grid;place-items:center;font:600 11px/1 var(--font-body);color:var(--ink);opacity:0;transition:opacity .2s;text-transform:uppercase;letter-spacing:.06em}
+  .cursor.is-link{width:84px;height:84px}
+  .cursor.is-link span{opacity:1}
+  .cursor.on-light{background:var(--ink)}
+  .cursor.on-light span{color:var(--cream)}
+  @media (hover:none){.cursor{display:none}}
+
+  /* ---------- hold-to-enter loader ---------- */
+  .loader{
+    position:fixed;inset:0;z-index:1000;background:var(--yellow);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+    cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;
+  }
+  .loader__word{font-size:clamp(64px,15vw,260px);position:relative;line-height:.85}
+  .loader__word i{position:absolute;left:0;bottom:0;width:100%;height:0%;overflow:hidden;color:var(--blue);font-style:normal}
+  .loader__word i b{position:absolute;left:0;bottom:0;width:100%;font-weight:400;height:100vh;display:flex;align-items:flex-end;justify-content:center}
+  .loader__word i b span{display:block;line-height:.85}
+  .loader__hint{font:500 13px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase}
+  .loader__pct{font:600 13px/1 var(--font-body);letter-spacing:.14em}
+
+  /* ---------- header + nav + mega ---------- */
+  .header{
+    position:fixed;inset:0 0 auto 0;z-index:100;display:flex;justify-content:space-between;align-items:center;
+    gap:24px;padding:22px var(--pad);pointer-events:none;transition:color .3s;
+  }
+  .header>*{pointer-events:auto}
+  .logo{font:700 22px/1 var(--font-head);text-transform:uppercase;letter-spacing:.02em}
+  .logo .serif{font-size:20px;text-transform:none}
+  .nav{display:flex;gap:clamp(16px,2.4vw,36px);margin-left:auto}
+  .nav>li{position:relative}
+  .nav>li>a{font:600 12px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;display:block;padding:10px 0;position:relative}
+  .nav>li>a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--yellow);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+  .nav>li:hover>a::after,.nav>li:focus-within>a::after{transform:scaleX(1)}
+  .mega{ /* hover panel; same pattern for Services / Work / Blogs / Careers */
+    position:absolute;top:100%;right:0;width:min(340px,80vw);padding-top:18px;
+    opacity:0;visibility:hidden;transform:translateY(10px);transition:all .4s var(--ease);
+  }
+  .nav>li:hover .mega,.nav>li:focus-within .mega{opacity:1;visibility:visible;transform:none}
+  .mega__box{background:var(--ink);color:var(--cream);padding:18px;border:1.5px solid rgba(234,229,214,.25)}
+  .mega__box small{display:block;font:600 11px/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--yellow);margin-bottom:14px}
+  .mega__thumb{display:block}
+  .mega__thumb .ph{aspect-ratio:4/3;min-height:0;margin-bottom:10px}
+  .mega__thumb span{font:700 16px/1 var(--font-head);text-transform:uppercase}
+
+  .btn-pill{
+    display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border:1.5px solid currentColor;border-radius:999px;
+    font:600 13px/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;position:relative;overflow:hidden;isolation:isolate;
+    transition:color .35s var(--ease),border-color .35s;background:none;color:inherit;cursor:pointer;
+  }
+  .btn-pill::before{content:"";position:absolute;inset:0;background:var(--yellow);z-index:-1;transform:translateY(101%);transition:transform .45s var(--ease);border-radius:inherit}
+  .btn-pill:hover{color:var(--ink);border-color:var(--yellow)}
+  .btn-pill:hover::before{transform:translateY(0)}
+  .header.on-light{color:var(--ink)}
+  .header.on-light .nav>li>a::after{background:var(--ink)}
+  .header.on-light .btn-pill::before{background:var(--ink)}
+  .header.on-light .btn-pill:hover{color:var(--cream);border-color:var(--ink)}
+
+  /* ---------- placeholder media ---------- */
+  .ph{
+    position:relative;width:100%;height:100%;min-height:200px;overflow:hidden;
+    background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(12,12,12,.14) 9px 10px),var(--cream);
+    color:var(--ink);display:grid;place-items:center;font:600 12px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;
+  }
+  .ph--blue{background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(255,255,255,.12) 9px 10px),var(--blue-d);color:var(--cream)}
+  .ph--yellow{background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(12,12,12,.12) 9px 10px),var(--yellow)}
+  .ph img,.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+  /* ---------- hero ---------- */
+  section{position:relative}
+  .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:130px var(--pad) 104px;overflow:hidden}
+  .hero__top{display:flex;align-items:center;gap:20px}
+  .counter{font:700 20px/1 var(--font-head);letter-spacing:.04em}
+  .counter i{font-style:normal;opacity:.6}
+  .chip{font:600 11px/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase;padding:8px 14px;border:1.5px solid var(--yellow);border-radius:999px;color:var(--yellow)}
+  .hero__title{font-size:clamp(46px,11.5vw,200px);margin:6vh 0}
+  .hero__title .line{display:block;overflow:hidden;padding-top:.06em}
+  .hero__title .line>span{display:inline-block;will-change:transform}
+  .hero__bottom{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--pad);align-items:end}
+  .hero__tag{grid-column:1 / span 5;font-size:clamp(24px,2.8vw,40px);line-height:1.1;color:var(--yellow)}
+  .hero__lede{grid-column:7 / span 6;font:700 clamp(20px,2.1vw,32px)/1.02 var(--font-head);text-transform:uppercase}
+
+  /* video / full-bleed */
+  .bleed{height:90vh;overflow:hidden;position:relative}
+  .bleed .ph{position:absolute;inset:-12% 0;height:124%;will-change:transform}
+
+  /* marquee */
+  .marquee{background:var(--yellow);color:var(--ink);overflow:hidden;white-space:nowrap;border-block:2px solid var(--ink);padding:14px 0}
+  .marquee__track{display:inline-flex;gap:48px;will-change:transform}
+  .marquee__track span{font:700 clamp(22px,3.2vw,44px)/1 var(--font-head);text-transform:uppercase;display:inline-flex;align-items:center;gap:48px}
+  .marquee__track span::after{content:"";width:.28em;height:.28em;background:currentColor;transform:rotate(45deg);flex:none}
+
+  /* ---------- shared layout ---------- */
+  .wrap{padding:clamp(72px,10vw,150px) var(--pad);position:relative;z-index:2}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--pad)}
+  h2.display{font-size:clamp(30px,4.6vw,80px)}
+  h3.display{font-size:clamp(24px,3vw,48px)}
+  p+p{margin-top:20px}
+  .rule{border:0;border-top:1.5px solid rgba(234,229,214,.35)}
+
+  /* 3 — intro */
+  .intro .lead{grid-column:1 / span 7}
+  .intro .lead .big{font-size:clamp(20px,1.9vw,28px);line-height:1.35;margin-bottom:48px;max-width:34ch;opacity:.95}
+  .intro .side{grid-column:9 / span 4;align-self:end}
+  .intro .side h3{font-size:clamp(26px,2.6vw,40px);line-height:1.1;color:var(--yellow);margin:28px 0}
+  .duo{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--pad);margin-top:clamp(56px,8vw,120px);align-items:end}
+  .duo__a{grid-column:1 / span 8;aspect-ratio:16/10}
+  .duo__b{grid-column:9 / span 4;aspect-ratio:3/4}
+
+  /* 4 — requirements (full-width image, then sticky heading + list) */
+  .shot{aspect-ratio:21/9;width:100%}
+  .req .grid{margin-top:clamp(48px,7vw,100px);align-items:start}
+  .req h2{grid-column:1 / span 5;position:sticky;top:14vh}
+  .req .body{grid-column:7 / span 6}
+  .req .body>p{margin-bottom:36px;max-width:50ch}
+  .list li{ /* REPEAT: list row (requirements) */
+    display:grid;grid-template-columns:56px 1fr;gap:20px;align-items:baseline;padding:26px 0;
+    border-top:1.5px solid rgba(234,229,214,.4);transition:padding-left .5s var(--ease),color .3s;
+  }
+  .list li:hover{padding-left:16px;color:var(--yellow)}
+  .list li .n{font:700 22px/1 var(--font-head);color:var(--yellow)}
+  .list li p{font-size:clamp(18px,1.7vw,24px);line-height:1.35;margin:0}
+
+  /* 5 — competitor */
+  .comp .row{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--pad);align-items:start}
+  .comp .row+.row{margin-top:clamp(64px,9vw,140px)}
+  .comp h2{grid-column:1 / span 6}
+  .comp .txt{grid-column:8 / span 5}
+  .comp .txt h3{font-size:clamp(26px,2.6vw,40px);line-height:1.1;color:var(--yellow);margin:28px 0 16px}
+
+  /* 6 — formats */
+  .fmt .head{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--pad);margin-bottom:clamp(48px,7vw,100px)}
+  .fmt .head h2{grid-column:1 / span 7}
+  .fmt .head p{grid-column:9 / span 4;align-self:end}
+  .format{margin-top:clamp(40px,6vw,80px)} /* REPEAT: format block (title, image, caption) */
+  .format h3{margin-bottom:20px}
+  .format .ph{aspect-ratio:16/8}
+  .format figcaption{margin-top:14px;font:600 12px/1.4 var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--yellow)}
+
+  /* 7 — campaigns (sticky media + copy) */
+  .camp .intro-h{margin-bottom:clamp(48px,7vw,100px)}
+  .camp .grid{align-items:start}
+  .camp__media{grid-column:1 / span 6;position:sticky;top:12vh;aspect-ratio:4/5}
+  .camp__copy{grid-column:8 / span 5;padding-top:8vh}
+  .camp__copy h3{margin-bottom:28px}
+  .camp__copy p{max-width:46ch}
+
+  /* 8 — outcome */
+  .outcome .ph{aspect-ratio:21/8}
+  .outcome h2{margin:clamp(40px,6vw,90px) 0 clamp(32px,5vw,70px)}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--pad)}
+  .stat{border-top:3px solid var(--yellow);padding-top:20px} /* REPEAT: stat card */
+  .stat .num{display:block;font-size:clamp(44px,5vw,88px);color:var(--yellow);line-height:.95}
+  .stat b{display:block;margin:14px 0 8px;font:600 12px/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase}
+  .stat p{font-size:15px;opacity:.85}
+
+  /* 9 — beyond */
+  .beyond{background:var(--cream);color:var(--ink)}
+  .beyond .grid{align-items:start}
+  .beyond h2{grid-column:1 / span 5}
+  .beyond .cols{grid-column:7 / span 6;display:grid;gap:36px}
+  .beyond .eyebrow{color:var(--blue)}
+  .beyond .cols p{font-size:clamp(18px,1.6vw,22px);line-height:1.45;margin:0} /* REPEAT: bold-lead paragraph */
+  .beyond .cols .hl{font-weight:600}
+
+  /* 11 — related */
+  .related{background:var(--ink);color:var(--cream)}
+  .related h2{margin-bottom:56px}
+  .rel{ /* REPEAT: project row */
+    display:grid;grid-template-columns:70px 1fr auto;gap:var(--pad);align-items:center;padding:30px 0;
+    border-top:1.5px solid rgba(234,229,214,.25);position:relative;overflow:hidden;isolation:isolate;
+  }
+  .rel::before{content:"";position:absolute;inset:0;background:var(--blue);z-index:-1;transform:scaleY(0);transform-origin:bottom;transition:transform .5s var(--ease)}
+  .rel:hover::before{transform:scaleY(1)}
+  .rel b{font:700 22px/1 var(--font-head);color:var(--yellow)}
+  .rel span{font:700 clamp(22px,2.8vw,44px)/1 var(--font-head);text-transform:uppercase}
+  .rel em{font-style:normal;font-size:22px;transition:transform .4s var(--ease)}
+  .rel:hover em{transform:translate(6px,-6px)}
+
+  /* 12 — CTA */
+  .cta{background:var(--yellow);color:var(--ink);text-align:center;overflow:hidden}
+  .cta .wrap{display:flex;flex-direction:column;align-items:center;gap:48px}
+  .cta h2{font-size:clamp(40px,8.5vw,148px)}
+  .magnet{
+    width:clamp(150px,16vw,220px);aspect-ratio:1;border-radius:50%;background:var(--blue);color:var(--cream);display:grid;place-items:center;
+    font:600 13px/1.3 var(--font-body);letter-spacing:.14em;text-transform:uppercase;text-align:center;transition:background .35s;will-change:transform;
+  }
+  .magnet:hover{background:var(--ink)}
+
+  /* 13 — footer */
+  .footer{background:var(--ink);color:var(--cream);padding:clamp(56px,8vw,110px) var(--pad) 28px}
+  .footer__grid{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:var(--pad)}
+  .footer .logo{font-size:34px;display:block;margin-bottom:16px}
+  .footer .tagline{max-width:26ch;font-size:clamp(20px,2vw,28px);line-height:1.15;color:var(--yellow)}
+  .footer h4{font:600 12px/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--yellow);margin-bottom:18px}
+  .footer li{margin-bottom:10px}
+  .footer li a{transition:color .3s}
+  .footer li a:hover{color:var(--yellow)}
+  .footer address{font-style:normal;margin-bottom:20px}
+  .footer__bar{display:flex;justify-content:space-between;gap:20px;margin-top:clamp(48px,7vw,100px);padding-top:22px;border-top:1.5px solid rgba(234,229,214,.25);font:500 12px/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase}
+
+  /* ---------- drip line ---------- */
+  .drip{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:1}
+  .drip svg{width:100%;height:100%;display:block;overflow:visible}
+  .drip path{fill:none;stroke:var(--yellow);stroke-width:3;stroke-linecap:round;opacity:.9}
+  .drip circle{fill:var(--yellow)}
+
+  /* ---------- summary drawer ---------- */
+  .fab{position:fixed;right:var(--pad);bottom:24px;z-index:90;background:var(--yellow);color:var(--ink);border-color:var(--ink)}
+  .fab::before{background:var(--ink)}
+  .fab:hover{color:var(--cream);border-color:var(--ink)}
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:min(480px,100%);z-index:500;background:var(--cream);color:var(--ink);
+    padding:28px 32px 40px;overflow-y:auto;transform:translateX(102%);transition:transform .7s var(--ease);
+  }
+  .drawer.open{transform:none}
+  .drawer__close{position:absolute;top:18px;right:22px;font:700 34px/1 var(--font-head);background:none;border:0;color:inherit;cursor:pointer}
+  .drawer dl{margin:48px 0 32px;display:grid;gap:18px}
+  .drawer dt{font:600 11px/1 var(--font-body);letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+  .drawer dd{font:700 20px/1.1 var(--font-head);text-transform:uppercase}
+  .drawer h3{font:700 20px/1 var(--font-head);text-transform:uppercase;margin:28px 0 10px;color:var(--blue)}
+  .scrim{position:fixed;inset:0;background:rgba(12,12,12,.5);z-index:480;opacity:0;visibility:hidden;transition:opacity .5s}
+  .scrim.open{opacity:1;visibility:visible}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(40px)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:900px){
+    .nav{display:none}
+    .header .btn-pill{margin-left:auto}
+    .hero__tag,.hero__lede{grid-column:1 / -1}
+    .intro .lead,.intro .side,.comp h2,.comp .txt,.req h2,.req .body,
+    .fmt .head h2,.fmt .head p,.camp__media,.camp__copy,.beyond h2,.beyond .cols{grid-column:1 / -1}
+    .duo__a,.duo__b{grid-column:1 / -1}
+    .req h2{position:relative;top:auto;margin-bottom:24px}
+    .camp__media{position:relative;top:auto}
+    .stats{grid-template-columns:1fr 1fr}
+    .footer__grid{grid-template-columns:1fr 1fr}
+    .rel{grid-template-columns:50px 1fr auto}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+
+<body class="is-locked">
+
+<div class="cursor" aria-hidden="true"><span>View</span></div>
+
+<!-- hold-to-enter loader -->
+<div class="loader" id="loader" role="button" tabindex="0" aria-label="Press and hold to enter">
+  <div class="loader__word display" aria-hidden="true">Hold<i><b><span>Hold</span></b></i></div>
+  <div class="loader__hint">Press &amp; hold anywhere</div>
+  <div class="loader__pct" id="pct">0%</div>
+</div>
+
+<!-- 1 — HEADER -->
+<header class="header" id="header">
+  <a href="#" class="logo" data-cursor="Home">Agency<span class="serif">&nbsp;logo</span></a>
+  <ul class="nav">
+    <li><a href="#">About Us</a></li>
+    <li><a href="#">Our Services</a></li>
+    <li>
+      <a href="#">Our Work</a>
+      <!-- Mega panel: the same pattern is reused for Services / Blogs / Careers -->
+      <div class="mega"><div class="mega__box">
+        <small>Our work</small>
+        <!-- REPEAT: work thumbnail -->
+        <a href="#" class="mega__thumb" data-cursor="Open"><div class="ph ph--blue">Thumb</div><span>Project name</span></a>
+      </div></div>
+    </li>
+    <li><a href="#">Blogs</a></li>
+    <li><a href="#">Careers</a></li>
+  </ul>
+  <a href="#contact" class="btn-pill" data-cursor="Talk">Contact Us</a>
+</header>
+
+<main>
+
+  <!-- 2 — HERO -->
+  <section class="hero" id="hero">
+    <div class="hero__top">
+      <span class="counter">01 <i>/ 16</i></span>
+      <span class="chip">Category</span>
+    </div>
+    <h1 class="hero__title display" id="heroTitle">
+      <span class="line"><span>Blue</span></span>
+      <span class="line"><span><mark class="hl">Noodles</mark></span></span>
+    </h1>
+    <div class="hero__bottom">
+      <p class="hero__tag serif rv">Tagline goes here. Short. Memorable.</p>
+      <p class="hero__lede rv">How we took [brand] from [start point] to [headline result]</p>
+    </div>
+  </section>
+
+  <!-- hero video (autoplay, muted, loop) -->
+  <section class="bleed">
+    <div class="ph ph--yellow" data-parallax>
+      Hero video
+      <!-- <video src="hero.mp4" autoplay muted loop playsinline></video> -->
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track" id="marquee">
+      <span>Keep scrolling</span><span>Keep scrolling</span><span>Keep scrolling</span><span>Keep scrolling</span>
+      <span>Keep scrolling</span><span>Keep scrolling</span><span>Keep scrolling</span><span>Keep scrolling</span>
+    </div>
+  </div>
+
+  <!-- sections 3–9 sit on the drip-line backdrop -->
+  <div id="flow" style="position:relative">
+    <div class="drip" aria-hidden="true">
+      <svg id="dripSvg" preserveAspectRatio="none"><path id="dripPath" d=""/><circle id="dripDrop" r="9" cx="-50" cy="-50"/></svg>
+    </div>
+
+    <!-- 3 — INTRO & OVERVIEW -->
+    <section class="intro">
+      <div class="wrap">
+        <div class="grid">
+          <div class="lead">
+            <span class="eyebrow rv">Overview</span>
+            <p class="big rv">Opening paragraph: the context and the gap the brand was facing before we started.</p>
+            <h2 class="display rv">[Brand] was built to <mark class="hl">change that.</mark></h2>
+          </div>
+          <div class="side">
+            <p class="rv">Paragraph on the launch, the people behind it and the ambition.</p>
+            <h3 class="serif rv">The tagline, restated.</h3>
+            <p class="rv">Paragraph on what the brand covers and who it speaks to.</p>
+          </div>
+        </div>
+        <div class="duo">
+          <div class="duo__a rv"><div class="ph ph--blue">Landscape image / reel</div></div>
+          <div class="duo__b rv"><div class="ph ph--yellow">Vertical image / reel</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 — CHALLENGE: BRAND'S REQUIREMENTS -->
+    <section class="req">
+      <div class="wrap">
+        <div class="shot rv"><div class="ph ph--blue">Full-width image</div></div>
+        <div class="grid">
+          <h2 class="display rv">Brand’s <mark class="hl">requirements</mark></h2>
+          <div class="body">
+            <p class="rv">Intro paragraph: what the brand asked us to deliver.</p>
+            <ul class="list">
+              <!-- REPEAT: requirement row -->
+              <li class="rv"><span class="n">01</span><p>Requirement statement goes here.</p></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 — COMPETITOR ANALYSIS (+ community building) -->
+    <section class="comp">
+      <div class="wrap">
+        <div class="row">
+          <h2 class="display rv">Competitor <mark class="hl">analysis</mark></h2>
+          <div class="txt">
+            <p class="rv">Paragraph naming the competitors studied and what the landscape looked like.</p>
+            <h3 class="serif rv">What we did.</h3>
+            <p class="rv">Paragraph on the findings and the strategic gap we chose to own.</p>
+          </div>
+        </div>
+        <div class="row">
+          <h2 class="display rv">Community building <mark class="hl">from zero</mark></h2>
+          <div class="txt"><p class="rv">Paragraph on how the audience was built from scratch.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 — CONTENT STRATEGY & FORMATS -->
+    <section class="fmt">
+      <div class="wrap">
+        <div class="head">
+          <h2 class="display rv">Content strategy <mark class="hl">&amp; formats</mark></h2>
+          <p class="rv">Intro paragraph on the content pillars and how formats were chosen.</p>
+        </div>
+        <!-- REPEAT: format block -->
+        <figure class="format rv">
+          <h3 class="display">Format name</h3>
+          <div class="ph ph--blue">Format image</div>
+          <figcaption>Optional caption</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 7 — CAMPAIGNS -->
+    <section class="camp">
+      <div class="wrap">
+        <div class="intro-h"><span class="eyebrow rv">Campaigns</span><h2 class="display rv">Campaigns that <mark class="hl">landed</mark></h2></div>
+        <div class="grid">
+          <!-- REPEAT: campaign block (media + title + paragraph) -->
+          <div class="camp__media rv"><div class="ph ph--yellow">Campaign image</div></div>
+          <div class="camp__copy">
+            <h3 class="display rv">Campaign name</h3>
+            <p class="rv">Paragraph on the idea, the execution and what it did for the brand.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 — THE OUTCOME -->
+    <section class="outcome">
+      <div class="wrap">
+        <div class="rv"><div class="ph ph--blue" style="aspect-ratio:21/8">“What improved” image</div></div>
+        <h2 class="display rv">The <mark class="hl">outcome</mark></h2>
+        <div class="stats">
+          <!-- REPEAT: stat card -->
+          <div class="stat rv">
+            <span class="num display" data-count="1.6" data-dec="1" data-suffix="M">0</span>
+            <b>Label</b>
+            <p>One line describing the metric.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 — BEYOND THE NUMBERS -->
+    <section class="beyond">
+      <div class="wrap">
+        <div class="grid">
+          <h2 class="display rv">Beyond the <mark class="hl">numbers</mark></h2>
+          <div class="cols">
+            <!-- REPEAT: bold-lead paragraph -->
+            <p class="rv"><span class="hl">Bold lead-in.</span> Supporting sentence expanding on the qualitative win.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div><!-- /flow -->
+
+  <!-- 11 — ALL FOLLOWING PROJECTS -->
+  <section class="related">
+    <div class="wrap">
+      <h2 class="display rv">All following <mark class="hl">projects</mark></h2>
+      <!-- REPEAT: project row -->
+      <a href="#" class="rel rv" data-cursor="Open"><b>02</b><span>Next project name</span><em>↗</em></a>
+    </div>
+  </section>
+
+  <!-- 12 — CTA -->
+  <section class="cta" id="contact">
+    <div class="wrap">
+      <h2 class="display rv">Ready to<br>make some<br>noise?</h2>
+      <a href="#" class="magnet" id="magnet" data-cursor="Go"><span>Contact<br>us</span></a>
+    </div>
+  </section>
+
+  <!-- 13 — FOOTER -->
+  <footer class="footer">
+    <div class="footer__grid">
+      <div>
+        <a href="#" class="logo">Agency<span class="serif">&nbsp;logo</span></a>
+        <p class="tagline serif">Agency tagline goes here.</p>
+      </div>
+      <nav>
+        <h4>Navigate</h4>
+        <ul>
+          <li><a href="#">About</a></li><li><a href="#">Services</a></li><li><a href="#">Works</a></li>
+          <li><a href="#">Careers</a></li><li><a href="#">Contact</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h4>Contact</h4>
+        <address>+00 00000 00000<br>Street address,<br>City, State</address>
+        <a href="#" class="btn-pill" data-cursor="Talk">Contact Us</a>
+      </div>
+      <div>
+        <h4>Stay inspired</h4>
+        <ul><li><a href="#">LinkedIn</a></li><li><a href="#">Instagram</a></li><li><a href="#">Maps</a></li></ul>
+      </div>
+    </div>
+    <div class="footer__bar"><span>© Your Agency</span><a href="#" id="toTop" data-cursor="Top">To top ↑</a></div>
+  </footer>
+</main>
+
+<!-- 10 — PROJECT SUMMARY DRAWER -->
+<button class="btn-pill fab" id="fab" data-cursor="Open">Project summary</button>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Project summary">
+  <button class="drawer__close" id="drawerClose" aria-label="Close">×</button>
+  <dl>
+    <div><dt>Project</dt><dd>Blue Noodles</dd></div>
+    <div><dt>Services</dt><dd>Service one, service two</dd></div>
+    <div><dt>Industry</dt><dd>Industry</dd></div>
+  </dl>
+  <h3>Challenge</h3>
+  <p>Two-line summary of the challenge.</p>
+  <h3>How we made it happen</h3>
+  <p>Two-line summary of the approach and result.</p>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  /* ---- safety: if GSAP fails to load, show everything ---- */
+  if(!window.gsap){
+    document.body.classList.remove('is-locked');
+    const l=document.getElementById('loader'); if(l) l.remove();
+    document.querySelectorAll('.rv').forEach(e=>{e.style.opacity=1;e.style.transform='none'});
+    return;
+  }
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ---- cursor ---- */
+  const cur = document.querySelector('.cursor');
+  const curLabel = cur.querySelector('span');
+  const xTo = gsap.quickTo(cur,'x',{duration:.25,ease:'power3'});
+  const yTo = gsap.quickTo(cur,'y',{duration:.25,ease:'power3'});
+  window.addEventListener('pointermove',e=>{xTo(e.clientX);yTo(e.clientY)});
+  document.querySelectorAll('a,button,[data-cursor]').forEach(el=>{
+    el.addEventListener('pointerenter',()=>{curLabel.textContent=el.dataset.cursor||'View';cur.classList.add('is-link')});
+    el.addEventListener('pointerleave',()=>cur.classList.remove('is-link'));
+  });
+
+  /* ---- hold-to-enter loader ---- */
+  const loader = document.getElementById('loader');
+  const fill   = loader.querySelector('i');
+  const pctEl  = document.getElementById('pct');
+  const prog   = {v:0};
+  let entered=false, holdTween;
+  function render(){fill.style.height=(prog.v*100)+'%';pctEl.textContent=Math.round(prog.v*100)+'%'}
+  function startHold(){
+    if(entered) return;
+    holdTween && holdTween.kill();
+    holdTween = gsap.to(prog,{v:1,duration:(1-prog.v)*1.4+.01,ease:'none',onUpdate:render,onComplete:enter});
+  }
+  function releaseHold(){
+    if(entered) return;
+    holdTween && holdTween.kill();
+    holdTween = gsap.to(prog,{v:0,duration:prog.v*.7+.01,ease:'power2.out',onUpdate:render});
+  }
+  function enter(){
+    entered=true;
+    gsap.timeline()
+      .to(loader,{yPercent:-100,duration:1,ease:'power4.inOut'})
+      .add(()=>{document.body.classList.remove('is-locked');loader.remove();ScrollTrigger.refresh()},'-=.2')
+      .add(introHero,'-=.7');
+  }
+  loader.addEventListener('pointerdown',startHold);
+  window.addEventListener('pointerup',releaseHold);
+  loader.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){e.preventDefault();startHold()}});
+  loader.addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='Enter')releaseHold()});
+  /* dev shortcut: Esc skips the loader (or closes the drawer) */
+  window.addEventListener('keydown',e=>{
+    if(e.key!=='Escape') return;
+    if(!entered){holdTween&&holdTween.kill();prog.v=1;render();enter()}
+    else closeDrawer();
+  });
+
+  /* ---- hero intro ---- */
+  gsap.set('#heroTitle .line>span',{yPercent:110});
+  function introHero(){
+    gsap.to('#heroTitle .line>span',{yPercent:0,duration:1.1,ease:'power4.out',stagger:.12});
+  }
+
+  /* ---- marquee (scroll-velocity aware); 8 items, animate by half = seamless ---- */
+  const loop = gsap.to('#marquee',{xPercent:-50,duration:22,ease:'none',repeat:-1});
+  ScrollTrigger.create({
+    onUpdate:self=>{
+      const v=gsap.utils.clamp(-8,8,self.getVelocity()/300);
+      gsap.to(loop,{timeScale:1+Math.abs(v),duration:.2,overwrite:true});
+      gsap.to(loop,{timeScale:1,duration:1,delay:.2});
+    }
+  });
+
+  /* ---- reveals ---- */
+  gsap.utils.toArray('.rv').forEach(el=>{
+    gsap.to(el,{opacity:1,y:0,duration:1,ease:'power3.out',
+      scrollTrigger:{trigger:el,start:'top 90%',toggleActions:'play none none none'}});
+  });
+
+  /* ---- parallax media ---- */
+  gsap.utils.toArray('[data-parallax]').forEach(el=>{
+    gsap.fromTo(el,{yPercent:-8},{yPercent:8,ease:'none',
+      scrollTrigger:{trigger:el.parentElement,start:'top bottom',end:'bottom top',scrub:true}});
+  });
+
+  /* ---- stat count-up ---- */
+  gsap.utils.toArray('.num[data-count]').forEach(el=>{
+    const end=parseFloat(el.dataset.count), dec=parseInt(el.dataset.dec||0,10);
+    const pre=el.dataset.prefix||'', suf=el.dataset.suffix||'';
+    const o={v:0};
+    gsap.to(o,{v:end,duration:1.8,ease:'power2.out',
+      onUpdate:()=>{el.textContent=pre+o.v.toFixed(dec)+suf},
+      scrollTrigger:{trigger:el,start:'top 88%',once:true}});
+  });
+
+  /* ---- drip line ---- */
+  const flow=document.getElementById('flow'), svg=document.getElementById('dripSvg');
+  const path=document.getElementById('dripPath'), drop=document.getElementById('dripDrop');
+  function buildDrip(){
+    const w=flow.offsetWidth,h=flow.offsetHeight;
+    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+    const xs=[w*.5,w*.06,w*.94,w*.1,w*.9,w*.5], seg=h/(xs.length-1);
+    let d=`M ${xs[0]} 0`;
+    for(let i=1;i<xs.length;i++){
+      const y0=(i-1)*seg,y1=i*seg;
+      d+=` C ${xs[i-1]} ${y0+seg*.55}, ${xs[i]} ${y1-seg*.55}, ${xs[i]} ${y1}`;
+    }
+    path.setAttribute('d',d);
+    const L=path.getTotalLength();
+    path.style.strokeDasharray=L; path.style.strokeDashoffset=L;
+    return L;
+  }
+  let L=buildDrip(), dripST;
+  function bindDrip(){
+    dripST && dripST.kill();
+    dripST=ScrollTrigger.create({
+      trigger:flow,start:'top 70%',end:'bottom 70%',scrub:true,
+      onUpdate:self=>{
+        const p=self.progress;
+        path.style.strokeDashoffset=L*(1-p);
+        const pt=path.getPointAtLength(L*p);
+        drop.setAttribute('cx',pt.x); drop.setAttribute('cy',pt.y);
+      }
+    });
+  }
+  bindDrip();
+  window.addEventListener('resize',()=>{L=buildDrip();bindDrip();ScrollTrigger.refresh()});
+
+  /* ---- header + cursor flip to ink over the yellow CTA ---- */
+  const header=document.getElementById('header');
+  ScrollTrigger.create({
+    trigger:'.cta',start:'top 60px',end:'bottom top',
+    onToggle:s=>{header.classList.toggle('on-light',s.isActive);cur.classList.toggle('on-light',s.isActive)}
+  });
+
+  /* ---- magnetic CTA ---- */
+  const mag=document.getElementById('magnet');
+  mag.addEventListener('pointermove',e=>{
+    const r=mag.getBoundingClientRect();
+    gsap.to(mag,{x:(e.clientX-r.left-r.width/2)*.35,y:(e.clientY-r.top-r.height/2)*.35,duration:.4,ease:'power3'});
+  });
+  mag.addEventListener('pointerleave',()=>gsap.to(mag,{x:0,y:0,duration:.8,ease:'elastic.out(1,.4)'}));
+
+  /* ---- summary drawer ---- */
+  const drawer=document.getElementById('drawer'), scrim=document.getElementById('scrim');
+  function openDrawer(){drawer.classList.add('open');scrim.classList.add('open');drawer.setAttribute('aria-hidden','false')}
+  function closeDrawer(){drawer.classList.remove('open');scrim.classList.remove('open');drawer.setAttribute('aria-hidden','true')}
+  document.getElementById('fab').addEventListener('click',openDrawer);
+  document.getElementById('drawerClose').addEventListener('click',closeDrawer);
+  scrim.addEventListener('click',closeDrawer);
+  [drawer.querySelector('.drawer__close'),document.getElementById('fab')].forEach(el=>{
+    el.addEventListener('pointerenter',()=>{curLabel.textContent=el.dataset.cursor||'Close';cur.classList.add('is-link')});
+    el.addEventListener('pointerleave',()=>cur.classList.remove('is-link'));
+  });
+
+  /* ---- to top ---- */
+  document.getElementById('toTop').addEventListener('click',e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})});
+})();
+</script>
+</body>
+</html>
