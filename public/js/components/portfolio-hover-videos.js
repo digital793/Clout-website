@@ -1,5 +1,6 @@
 (function () {
   function initPortfolioHoverVideos() {
+    if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
     document.querySelectorAll(".card_image_wraper").forEach(wrapper => {
       const video = wrapper.querySelector(".thumbline_bg_vid video");
       if (!video) return;

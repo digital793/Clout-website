@@ -214,6 +214,7 @@ document.addEventListener("DOMContentLoaded", function () {
     check();
 
     window.__animateWorkCardIn = animateIn;
+    window.__refreshWorkCards = check;
 
     let resizeTimer;
     window.addEventListener("resize", () => {
@@ -300,6 +301,7 @@ document.addEventListener("DOMContentLoaded", function () {
       "all"
     ).toLowerCase();
     /* --- show / hide cards --- */
+    let matchCount = 0;
     cards.forEach(card => {
       const cardWrap   = card.closest("a") || card;
       const categories = (card.getAttribute("filter-item") || "")
@@ -307,13 +309,39 @@ document.addEventListener("DOMContentLoaded", function () {
         .split(" ");
       const match = (filter === "all" || categories.includes(filter));
       cardWrap.style.display = match ? "" : "none";
-      if (match && typeof window.__animateWorkCardIn === "function") {
-        const rect = cardWrap.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-          window.__animateWorkCardIn(cardWrap);
+      if (match) {
+        matchCount++;
+        if (typeof window.__animateWorkCardIn === "function") {
+          if (filter !== "all") {
+            window.__animateWorkCardIn(cardWrap);
+          } else {
+            const rect = cardWrap.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
+              window.__animateWorkCardIn(cardWrap);
+            }
+          }
         }
       }
     });
+    if (typeof window.__refreshWorkCards === "function") {
+      requestAnimationFrame(window.__refreshWorkCards);
+    }
+    const grid = document.querySelector(".card_wraper_ourwork");
+    if (grid) {
+      let emptyNote = grid.parentElement.querySelector(".work-filter-empty");
+      if (matchCount === 0) {
+        if (!emptyNote) {
+          emptyNote = document.createElement("div");
+          emptyNote.className = "work-filter-empty";
+          emptyNote.style.cssText = "text-align:center;padding:36px 20px;color:#fff8db;font-size:15px;";
+          emptyNote.innerHTML = 'No Home-featured projects in this category yet. <a href="/our-works" style="color:#ffd700;text-decoration:underline;font-weight:700;margin-left:6px;">View all projects &rarr;</a>';
+          grid.after(emptyNote);
+        }
+        emptyNote.style.display = "block";
+      } else if (emptyNote) {
+        emptyNote.style.display = "none";
+      }
+    }
     /* --- update dropdown toggle label if tab is inside a dropdown --- */
     const dropdown = tab.closest(".w-dropdown");
     if (dropdown) {

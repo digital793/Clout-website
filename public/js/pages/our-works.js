@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", function () {
       tab.getAttribute("data-filter") ||
       "all"
     ).toLowerCase();
+    let matchCount = 0;
     cards.forEach(card => {
       const cardWrap   = card.closest("a") || card;
       const categories = (card.getAttribute("filter-item") || "")
@@ -48,13 +49,23 @@ document.addEventListener("DOMContentLoaded", function () {
         .split(" ");
       const match = (filter === "all" || categories.includes(filter));
       cardWrap.style.display = match ? "" : "none";
-      if (match && typeof window.__animateWorkCardIn === "function") {
-        const rect = cardWrap.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-          window.__animateWorkCardIn(cardWrap);
+      if (match) {
+        matchCount++;
+        if (typeof window.__animateWorkCardIn === "function") {
+          if (filter !== "all") {
+            window.__animateWorkCardIn(cardWrap);
+          } else {
+            const rect = cardWrap.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) {
+              window.__animateWorkCardIn(cardWrap);
+            }
+          }
         }
       }
     });
+    if (typeof window.__refreshWorkCards === "function") {
+      requestAnimationFrame(window.__refreshWorkCards);
+    }
     /* --- update dropdown toggle label --- */
     const dropdown = tab.closest(".w-dropdown");
     if (dropdown) {
@@ -193,6 +204,7 @@ document.addEventListener("DOMContentLoaded", function () {
     check();
 
     window.__animateWorkCardIn = animateIn;
+    window.__refreshWorkCards = check;
 
     let resizeTimer;
     window.addEventListener("resize", () => {
