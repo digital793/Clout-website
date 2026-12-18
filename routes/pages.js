@@ -278,10 +278,7 @@ router.get('/careers', (req, res) => {
     'Careers — Join Our Team | Cloutgency',
     "Join the Cloutgency team! Hiring is paused right now, but we are always glad to see work from talented creatives, marketers, and developers."
   );
-  // Hiring is paused: list no roles, so the page shows "No openings currently"
-  // (matches the mobile menu). Roles stay saved in the CMS; set to false to list them again.
-  const HIRING_PAUSED = true;
-  const careers = HIRING_PAUSED ? [] : cmsStore.getCollection('careers')
+  const careers = cmsStore.getCollection('careers')
     .filter(c => isItemLive(c))
     .sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
   pageData.careers = careers;
@@ -289,10 +286,25 @@ router.get('/careers', (req, res) => {
 });
 
 // ─── Career Sub-pages ────────────────────────────────────────────────────────
+function renderCareerDraft404(req, res) {
+  return res.status(404).render('404', {
+    title: 'Position Not Found | Cloutgency',
+    meta: {
+      description: 'This career opportunity is currently in draft.',
+      canonical: `${siteUrl}${req.path}`
+    },
+    currentPath: req.path
+  });
+}
+
 const staticCareerPages = ['internship', 'apply-job', 'apply-web-internship'];
 
 staticCareerPages.forEach(slug => {
   router.get(`/careers/${slug}`, (req, res) => {
+    const hasLiveCareers = cmsStore.getCollection('careers').some(isItemLive);
+    if (!hasLiveCareers && (!req.session || !req.session.user)) {
+      return renderCareerDraft404(req, res);
+    }
     const viewName = `careers/${slug}`;
     const currentPath = `/careers/${slug}`;
     const pageTitle = `${slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())} — Careers | Cloutgency`;
@@ -307,6 +319,10 @@ router.get('/careers/:slug', (req, res, next) => {
   const career = cmsStore.getCollection('careers').find(c => c.slug === slug);
   const customViewPath = path.join(__dirname, '..', 'views', 'careers', `${slug}.ejs`);
 
+  if (career && !isItemLive(career) && (!req.session || !req.session.user)) {
+    return renderCareerDraft404(req, res);
+  }
+
   if (fs.existsSync(customViewPath)) {
     const pageTitle = career ? `${career.title} — Careers | Cloutgency` : `${slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase())} — Careers | Cloutgency`;
     const description = career ? (career.shortDesc || career.overview) : `Apply for the ${slug.replace(/-/g, ' ')} position at Cloutgency. Join our growing team in Chennai.`;
@@ -316,16 +332,6 @@ router.get('/careers/:slug', (req, res, next) => {
   }
 
   if (career) {
-    if (!isItemLive(career) && (!req.session || !req.session.user)) {
-      return res.status(404).render('404', {
-        title: 'Position Not Found | Cloutgency',
-        meta: {
-          description: 'This career opportunity is currently in draft.',
-          canonical: `${siteUrl}${req.path}`
-        },
-        currentPath: req.path
-      });
-    }
     const pageTitle = `${career.title} — Careers | Cloutgency`;
     const description = career.shortDesc || career.overview || `Apply for the ${career.title} position at Cloutgency. Join our growing team in Chennai.`;
     const pageData = getPageMeta(currentPath, pageTitle, description);

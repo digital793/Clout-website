@@ -1,5 +1,22 @@
 const http = require('http');
 const app = require('../server');
+const cmsStore = require('../db/cmsStore');
+
+const isCareerLive = (c) => Boolean(c) && c.status !== 'draft' && c.isActive !== false && c.isPublished !== false;
+
+function getExpectedStatus(route) {
+  if (route === '/404') return 404;
+  if (route === '/401') return 401;
+  if (['/careers/internship', '/careers/apply-job', '/careers/apply-web-internship'].includes(route)) {
+    return cmsStore.getCollection('careers').some(isCareerLive) ? 200 : 404;
+  }
+  if (route.startsWith('/careers/')) {
+    const slug = route.slice('/careers/'.length);
+    const career = cmsStore.getCollection('careers').find(c => c.slug === slug);
+    return (!career || isCareerLive(career)) ? 200 : 404;
+  }
+  return 200;
+}
 
 const testRoutes = [
   '/',
@@ -39,7 +56,7 @@ const server = app.listen(0, async () => {
         let data = '';
         res.on('data', chunk => data += chunk);
         res.on('end', () => {
-          const expectedStatus = route === '/404' ? 404 : route === '/401' ? 401 : 200;
+          const expectedStatus = getExpectedStatus(route);
           const statusOk = res.statusCode === expectedStatus;
           const hasContent = data.length > 500;
           if (statusOk && hasContent) {

@@ -211,7 +211,7 @@
 
     <!-- Phone preview -->
     <link rel="stylesheet" href="/css/nav-phone.css?v=2">
-    <script src="/js/nav-phone.js?v=1"></script>
+    <script src="/js/nav-phone.js?v=2"></script>
 
     <!-- NAVBAR JAVASCRIPT -->
     <script>
@@ -287,13 +287,18 @@
       }
 
       /* ── Toggle ── */
+      function syncMenuState(nextOpen) {
+        isOpen = nextOpen;
+        navToggle.classList.toggle('open', isOpen);
+        navOverlay.classList.toggle('open', isOpen);
+        document.body.classList.toggle('nav-menu-open', isOpen);
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+      }
+
       navToggle.addEventListener('click', e => {
         const r = navToggle.getBoundingClientRect();
         spawnRipple(r.left + r.width/2, r.top + r.height/2);
-        isOpen = !isOpen;
-        navToggle.classList.toggle('open', isOpen);
-        navOverlay.classList.toggle('open', isOpen);
-        document.body.style.overflow = isOpen ? 'hidden' : '';
+        syncMenuState(!isOpen);
         if (window.NavPhone) { if (isOpen) NavPhone.open(); else NavPhone.close(); }
         if (!isOpen) { hideAll(); clearActive(); }
       });
@@ -311,17 +316,16 @@
         item.addEventListener('touchstart', () => { clearActive(); item.classList.add('touch-active'); showPreview(key); }, { passive: true });
         item.addEventListener('touchend', () => { setTimeout(() => item.classList.remove('touch-active'), 400); });
         item.querySelector('a').addEventListener('click', () => {
-          isOpen = false;
-          navToggle.classList.remove('open');
-          navOverlay.classList.remove('open');
-          document.body.style.overflow = '';
+          syncMenuState(false);
           if (window.NavPhone) NavPhone.close();
           hideAll(); clearActive();
         });
       });
       document.addEventListener('touchstart', e => {
         if (isOpen && !navOverlay.contains(e.target) && !navToggle.contains(e.target)) {
-          isOpen = false; navToggle.classList.remove('open'); navOverlay.classList.remove('open'); document.body.style.overflow = ''; if (window.NavPhone) NavPhone.close(); hideAll(); clearActive();
+          syncMenuState(false);
+          if (window.NavPhone) NavPhone.close();
+          hideAll(); clearActive();
         }
       }, { passive: true });
     </script>

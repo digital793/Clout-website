@@ -159,7 +159,7 @@ let openT=null,liveT=null;
 api.show=k=>{if(LABEL[k])show(k)};
 api.open=()=>{fit();ph.classList.remove('live');tiltOn=false;clearTimeout(liveT);liveT=setTimeout(()=>{ph.classList.add('live');tiltOn=true},1500);
  requestAnimationFrame(()=>requestAnimationFrame(()=>host.classList.add('open')));
- clearTimeout(openT);openT=setTimeout(()=>{if(!cur)show(pageKey())},700)};
+ clearTimeout(openT);if(!cur)show(pageKey())};
 api.close=()=>{clearTimeout(openT);clearTimeout(liveT);host.classList.remove('open');stopAll()};
 }
 

@@ -4,18 +4,44 @@ const mysql = require('mysql2/promise');
 
 let pool = null;
 
+function resolveDbConfig() {
+  if (process.env.DB_NAME && process.env.DB_USER) {
+    return {
+      host: process.env.DB_HOST || 'localhost',
+      port: parseInt(process.env.DB_PORT, 10) || 3306,
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME
+    };
+  }
+  if (process.env.DATABASE_URL) {
+    try {
+      const u = new URL(process.env.DATABASE_URL);
+      return {
+        host: u.hostname || 'localhost',
+        port: parseInt(u.port, 10) || 3306,
+        user: decodeURIComponent(u.username || ''),
+        password: decodeURIComponent(u.password || ''),
+        database: decodeURIComponent((u.pathname || '').replace(/^\//, ''))
+      };
+    } catch (err) {
+      console.warn('✦ Invalid DATABASE_URL:', err.message);
+    }
+  }
+  return null;
+}
+
 function getPool() {
-  if (!pool && process.env.DB_NAME && process.env.DB_USER) {
+  if (!pool) {
+    const cfg = resolveDbConfig();
+    if (!cfg || !cfg.database || !cfg.user) return null;
     try {
       pool = mysql.createPool({
-        host: process.env.DB_HOST || 'localhost',
-        port: parseInt(process.env.DB_PORT) || 3306,
-        user: process.env.DB_USER,
-        password: process.env.DB_PASSWORD,
-        database: process.env.DB_NAME,
+        ...cfg,
         waitForConnections: true,
         connectionLimit: 10,
         queueLimit: 0,
+        connectTimeout: 5000,
         enableKeepAlive: true,
         keepAliveInitialDelay: 0,
       });

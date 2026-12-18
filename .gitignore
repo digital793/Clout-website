@@ -8,3 +8,9 @@ cloutgency.webflow/
 # Exclude uncompressed raw testimonial videos (>100MB blocked by GitHub)
 public/videos/testimonials/*.mp4
 !public/videos/testimonials/optimized/
+
+# Exclude runtime-mutated CMS store, SQL dumps, and user uploads so Git pushes never undo live Admin edits
+data/cms_store.json
+*.sql
+public/images/uploads/*
+!public/images/uploads/.gitkeep

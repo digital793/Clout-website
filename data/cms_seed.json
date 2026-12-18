@@ -20,21 +20,6 @@
         "users"
       ],
       "createdAt": "2026-10-05T10:16:33.236Z"
-    },
-    {
-      "id": 2,
-      "username": "Test Editor",
-      "email": "editor@cloutgency.com",
-      "password": "$2b$10$.A3HWmJ2gRhADg8hvLDl8OayYn8skiCc.L1Ztg7rDZUXdO7pGCsS.",
-      "role": "editor",
-      "privileges": [
-        "dashboard",
-        "pages",
-        "seo",
-        "works",
-        "blogs"
-      ],
-      "createdAt": "2026-10-05T10:18:12.785Z"
     }
   ],
   "seo": {
@@ -48,7 +33,7 @@
     "gtmId": "GTM-XXXXXXX",
     "gaId": "G-9P586QVTT9",
     "metaPixelId": "",
-    "phone": "+91 74184 85333",
+    "phone": "",
     "email": "info@cloutgency.com",
     "instagram": "https://www.instagram.com/cloutgency?igsh=eGUyNGxwNTkybHll",
     "linkedin": "https://www.linkedin.com/company/cloutgency/",
@@ -280,7 +265,7 @@
         "description": "Ready to elevate your brand presence? Fill out the brief or reach out to us directly."
       },
       "info": {
-        "phone": "+91 74184 85333",
+        "phone": "",
         "email": "info@cloutgency.com",
         "location": "Chennai, Tamil Nadu, India",
         "replyTime": "Usually reply within 4 hours"
@@ -1343,1958 +1328,211 @@
       "isActive": true
     }
   ],
-  "submissions": {
-    "contact": [
-      {
-        "id": 1794908780593,
-        "name": "Naresh Megavarnan",
-        "email": "naresh@cloutgency.com",
-        "phone": "9566876223",
-        "company": "clout",
-        "service": "Photography & Videography",
-        "message": "test",
-        "budget": "",
-        "createdAt": "2026-11-17T09:46:20.593Z"
-      }
-    ],
-    "careers": [
-      {
-        "id": 1794910183255,
-        "name": "Naresh Megavarnan",
-        "email": "naresh@cloutgency.com",
-        "phone": "9566876223",
-        "role": "Video Editor Intern",
-        "resume": "https://example.com/naresh-resume.pdf",
-        "portfolio": "https://cloutgency.com/our-services",
-        "onsite": "Yes",
-        "message": "Test career submission for Video Editor Intern.",
-        "createdAt": "2026-11-17T10:09:43.255Z"
-      }
-    ]
-  },
-  "traffic": [
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195473124
-    },
-    {
-      "path": "/our-services",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195473172
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195780374
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195780507
-    },
-    {
-      "path": "/our-services",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195780645
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195781238
-    },
-    {
-      "path": "/contact-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195781374
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195781474
-    },
-    {
-      "path": "/careers",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195782090
-    },
-    {
-      "path": "/our-services",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195813402
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195854300
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791195859785
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791196147046
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791196149652
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791196211939
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791196333777
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791196335330
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791199341853
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791199517188
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791199601046
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791199642632
-    },
-    {
-      "path": "/our-services",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791204640909
-    },
-    {
-      "path": "/our-services",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791205406191
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791438744704
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791438749960
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791438756614
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791438952282
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791438968314
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791438977552
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791438982519
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791438997408
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439003275
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439006846
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439015154
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439098222
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439127499
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439137141
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439142230
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439360483
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439365930
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439368680
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439370461
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439628993
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439924790
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439930807
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791439942723
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791440047562
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791440054555
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791440207679
-    },
-    {
-      "path": "/our-services",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791440267627
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791440273320
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791440303564
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791440343251
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791442146176
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791442155855
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791442187472
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791442282617
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791442335325
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791443418917
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791443433271
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791443443029
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791443445045
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791443621554
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791444884726
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791445584040
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791445642532
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791445646203
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791445655742
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791445657701
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791445690276
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791445776809
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791450836993
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791451858815
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791452029944
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791452072437
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791452104617
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791452190391
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791452268190
-    },
-    {
-      "path": "/our-works",
-      "ip": "::ffff:127.0.0.1",
-      "referrer": "",
-      "time": 1791452325068
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791452410005
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791452760799
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791452901286
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791452984617
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453021688
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453025180
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453057096
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453070856
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453201867
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453280048
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453326556
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453349470
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453828349
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453834005
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791453989559
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791454619615
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791454622656
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791454634008
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791454637365
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791454643813
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791454672791
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791454697316
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791454787215
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791454860332
-    },
-    {
-      "path": "/",
-      "ip": "::ffff:127.0.0.1",
-      "referrer": "",
-      "time": 1791454898349
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791455031730
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791455062813
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791455069828
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791455169362
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791455512178
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791455549570
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791455885422
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791456343821
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791459531967
-    },
-    {
-      "path": "/blog",
-      "ip": "::ffff:127.0.0.1",
-      "referrer": "",
-      "time": 1791459818347
-    },
-    {
-      "path": "/blog/psychology-of-colour-in-branding",
-      "ip": "::ffff:127.0.0.1",
-      "referrer": "",
-      "time": 1791459818447
-    },
-    {
-      "path": "/blog/not-a-real-article",
-      "ip": "::ffff:127.0.0.1",
-      "referrer": "",
-      "time": 1791459818480
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791459843167
-    },
-    {
-      "path": "/blog/psychology-of-colour-in-branding",
-      "ip": "::ffff:127.0.0.1",
-      "referrer": "",
-      "time": 1791459864864
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791459933170
-    },
-    {
-      "path": "/blog/why-gen-z-ignores-traditional-ads",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791459934356
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460279857
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460298971
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460304818
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460308851
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460312034
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460330638
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460439545
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460453268
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460470217
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460484838
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460488962
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791460501930
-    },
-    {
-      "path": "/careers",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463100436
-    },
-    {
-      "path": "/careers/video-editor",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463104848
-    },
-    {
-      "path": "/careers/video-editor",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463109506
-    },
-    {
-      "path": "/blogs/how-to-choose-a-creative-agency-for-brand-strategy",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463559408
-    },
-    {
-      "path": "/case-study/super-chennai",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463559431
-    },
-    {
-      "path": "/careers/graphic-designer-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463559444
-    },
-    {
-      "path": "/careers",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463611783
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463632805
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463679508
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463681835
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463734662
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1791463786514
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793956008201
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793956011832
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793956055662
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793956057905
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793956094024
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793956101347
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793956147863
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793958480755
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793960171559
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793960282306
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793966340778
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793966345555
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793966354405
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793966360517
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793966377953
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793968874924
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1793969545398
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301583778
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301608355
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301610454
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301617536
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301619844
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301680130
-    },
-    {
-      "path": "/about-us/admin",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301706070
-    },
-    {
-      "path": "/about-us/Admin",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301714266
-    },
-    {
-      "path": "/Admin",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301722462
-    },
-    {
-      "path": "/Admin",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794301984111
-    },
-    {
-      "path": "/dashboard",
-      "ip": "::ffff:127.0.0.1",
-      "referrer": "",
-      "time": 1794308325486
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794807281880
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794807297658
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794807302276
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794807317146
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794807333963
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794807335939
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794808417355
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794808425829
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794809096926
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794810038363
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794810042854
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794810045316
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794812623593
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794812628522
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794891995142
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907254156
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907269527
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279055
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279171
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279190
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279211
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279219
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279243
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279251
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "http://localhost:3000/",
-      "time": 1794907279277
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "http://localhost:3000/",
-      "time": 1794907279284
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279328
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279335
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279354
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279360
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279407
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279416
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279445
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279455
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279507
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279513
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279552
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279577
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279591
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279603
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279678
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279689
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279695
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279709
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279776
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279782
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279794
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907279819
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907292903
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907295549
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907295703
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907295820
-    },
-    {
-      "path": "/login",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907322864
-    },
-    {
-      "path": "/Admin",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907327002
-    },
-    {
-      "path": "/Admin",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794907329866
-    },
-    {
-      "path": "/contact-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794908761771
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794908791423
-    },
-    {
-      "path": "/careers",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794908795785
-    },
-    {
-      "path": "/careers/video-editor",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794908800233
-    },
-    {
-      "path": "/careers/apply-job",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1794908803467
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1795427716879
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1795427721196
-    },
-    {
-      "path": "/",
-      "ip": "192.168.1.192",
-      "referrer": "",
-      "time": 1795427854748
-    },
-    {
-      "path": "/about-us",
-      "ip": "192.168.1.192",
-      "referrer": "",
-      "time": 1795428879932
-    },
-    {
-      "path": "/about-us",
-      "ip": "192.168.1.192",
-      "referrer": "",
-      "time": 1795429502809
-    },
-    {
-      "path": "/our-services",
-      "ip": "192.168.1.192",
-      "referrer": "",
-      "time": 1795429601444
-    },
-    {
-      "path": "/our-works",
-      "ip": "192.168.1.192",
-      "referrer": "",
-      "time": 1795431623046
-    },
-    {
-      "path": "/blog",
-      "ip": "192.168.1.192",
-      "referrer": "",
-      "time": 1795431669906
-    },
-    {
-      "path": "/careers",
-      "ip": "192.168.1.192",
-      "referrer": "",
-      "time": 1795431913747
-    },
-    {
-      "path": "/careers/web-development-intern",
-      "ip": "192.168.1.192",
-      "referrer": "",
-      "time": 1795433215808
-    },
-    {
-      "path": "/careers/web-development-intern",
-      "ip": "192.168.1.192",
-      "referrer": "",
-      "time": 1795433238506
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051099
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051145
-    },
-    {
-      "path": "/our-services",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051155
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051166
-    },
-    {
-      "path": "/contact-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051179
-    },
-    {
-      "path": "/careers",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051185
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051199
-    },
-    {
-      "path": "/careers/internship",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051222
-    },
-    {
-      "path": "/careers/apply-job",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051234
-    },
-    {
-      "path": "/careers/apply-web-internship",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051245
-    },
-    {
-      "path": "/careers/content-creator-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051252
-    },
-    {
-      "path": "/careers/content-writer-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051268
-    },
-    {
-      "path": "/careers/graphic-designer-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051280
-    },
-    {
-      "path": "/careers/junior-graphic-designer",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051295
-    },
-    {
-      "path": "/careers/product-manager-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051304
-    },
-    {
-      "path": "/careers/project-manager-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051316
-    },
-    {
-      "path": "/careers/sales-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051331
-    },
-    {
-      "path": "/careers/video-editor-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051345
-    },
-    {
-      "path": "/careers/web-development-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051351
-    },
-    {
-      "path": "/careers/graphic-designer",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051362
-    },
-    {
-      "path": "/careers/video-editor",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051369
-    },
-    {
-      "path": "/404",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051385
-    },
-    {
-      "path": "/401",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018051401
-    },
-    {
-      "path": "/careers/senior-motion-designer",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018866501
-    },
-    {
-      "path": "/careers",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018866516
-    },
-    {
-      "path": "/careers",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796018866533
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111239
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111278
-    },
-    {
-      "path": "/our-services",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111300
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111314
-    },
-    {
-      "path": "/contact-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111323
-    },
-    {
-      "path": "/careers",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111334
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111341
-    },
-    {
-      "path": "/careers/internship",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111363
-    },
-    {
-      "path": "/careers/apply-job",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111371
-    },
-    {
-      "path": "/careers/apply-web-internship",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111378
-    },
-    {
-      "path": "/careers/content-creator-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111384
-    },
-    {
-      "path": "/careers/content-writer-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111391
-    },
-    {
-      "path": "/careers/graphic-designer-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111399
-    },
-    {
-      "path": "/careers/junior-graphic-designer",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111405
-    },
-    {
-      "path": "/careers/product-manager-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111410
-    },
-    {
-      "path": "/careers/project-manager-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111418
-    },
-    {
-      "path": "/careers/sales-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111424
-    },
-    {
-      "path": "/careers/video-editor-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111433
-    },
-    {
-      "path": "/careers/web-development-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111439
-    },
-    {
-      "path": "/careers/graphic-designer",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111446
-    },
-    {
-      "path": "/careers/video-editor",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111452
-    },
-    {
-      "path": "/404",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111457
-    },
-    {
-      "path": "/401",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796039111464
-    },
-    {
-      "path": "/",
-      "ip": "127.0.0.1",
-      "referrer": "",
-      "time": 1796894519488
-    },
-    {
-      "path": "/about-us",
-      "ip": "127.0.0.1",
-      "referrer": "",
-      "time": 1796894571903
-    },
-    {
-      "path": "/our-works",
-      "ip": "127.0.0.1",
-      "referrer": "",
-      "time": 1796894697201
-    },
-    {
-      "path": "/learning-center/topic/work-orders/",
-      "ip": "127.0.0.1",
-      "referrer": "",
-      "time": 1796899238747
-    },
-    {
-      "path": "/",
-      "ip": "127.0.0.1",
-      "referrer": "",
-      "time": 1796900753990
-    },
-    {
-      "path": "/",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733338
-    },
-    {
-      "path": "/about-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733356
-    },
-    {
-      "path": "/our-services",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733365
-    },
-    {
-      "path": "/our-works",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733371
-    },
-    {
-      "path": "/contact-us",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733379
-    },
-    {
-      "path": "/careers",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733384
-    },
-    {
-      "path": "/blog",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733390
-    },
-    {
-      "path": "/careers/internship",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733406
-    },
-    {
-      "path": "/careers/apply-job",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733412
-    },
-    {
-      "path": "/careers/apply-web-internship",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733418
-    },
-    {
-      "path": "/careers/content-creator-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733424
-    },
-    {
-      "path": "/careers/content-writer-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733429
-    },
-    {
-      "path": "/careers/graphic-designer-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733434
-    },
-    {
-      "path": "/careers/junior-graphic-designer",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733439
-    },
-    {
-      "path": "/careers/product-manager-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733445
-    },
-    {
-      "path": "/careers/project-manager-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733450
-    },
-    {
-      "path": "/careers/sales-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733455
-    },
-    {
-      "path": "/careers/video-editor-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733460
-    },
-    {
-      "path": "/careers/web-development-intern",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733466
-    },
-    {
-      "path": "/careers/graphic-designer",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733473
-    },
-    {
-      "path": "/careers/video-editor",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733478
-    },
-    {
-      "path": "/404",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733482
-    },
-    {
-      "path": "/401",
-      "ip": "::1",
-      "referrer": "",
-      "time": 1796977733486
+  "testimonials": [
+    {
+      "id": 1,
+      "page": "home",
+      "name": "Ranjeeth Rathod",
+      "role": "MD - DRA Homes, Superchennai",
+      "text": "Cloutgency understands what Gen-Z & Gen Alpha audience want, they bring fresh and vibrant ideas to life.",
+      "video": "/videos/testimonials/optimized/dra-ranjeeth-coloured-1.web.mp4",
+      "poster": "/videos/testimonials/dra-ranjeeth-coloured-1.jpg",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": 2,
+      "page": "home",
+      "name": "Dr. Bhairavi Senthil",
+      "role": "Founder - DR.B 360 DERMATOLOGY EXPERIENTIAL CENTER",
+      "text": "Cloutgency delivered exactly what I envisioned for my clinic - creative, sharp, receptive. Two years in, and I've found family in this team",
+      "video": "/videos/testimonials/optimized/dr-b-testimonial.web.mp4",
+      "poster": "/videos/testimonials/dr-b-testimonial.jpg",
+      "sortOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": 3,
+      "page": "home",
+      "name": "Anush Rajasekaran",
+      "role": "Co-Founder - Soft Serve.co",
+      "text": "Cloutgency is doing a phenomenal job in the marketing game, their team of fresh & talented minds are easy to work with.",
+      "video": "/videos/testimonials/optimized/soft-serve-testimony.web.mp4",
+      "poster": "/videos/testimonials/soft-serve-testimony.jpg",
+      "sortOrder": 3,
+      "isActive": true
+    },
+    {
+      "id": 4,
+      "page": "home",
+      "name": "Rajparis",
+      "role": "Client testimonial",
+      "text": "",
+      "video": "/videos/testimonials/optimized/rajparis-testimonial-updated-version.web.mp4",
+      "poster": "/videos/testimonials/rajparis-testimonial-updated-version.jpg",
+      "sortOrder": 4,
+      "isActive": true
+    },
+    {
+      "id": 5,
+      "page": "home",
+      "name": "Murali",
+      "role": "Client testimonial",
+      "text": "",
+      "video": "/videos/testimonials/optimized/murali-testimonial-final.web.mp4",
+      "poster": "/videos/testimonials/murali-testimonial-final.jpg",
+      "sortOrder": 5,
+      "isActive": true
+    },
+    {
+      "id": 6,
+      "page": "home",
+      "name": "Anantha",
+      "role": "Client testimonial",
+      "text": "",
+      "video": "/videos/testimonials/optimized/anantha-testimonial.web.mp4",
+      "poster": "/videos/testimonials/anantha-testimonial.jpg",
+      "sortOrder": 6,
+      "isActive": true
+    },
+    {
+      "id": 7,
+      "page": "home",
+      "name": "Manoj Vasudevan",
+      "role": "Head of Sales & Marketing - DRA Homes",
+      "text": "Clout team made an exceptional job in scaling our social media presence in a very short time, it's been a fun & exciting journey with them.",
+      "video": "/videos/testimonials/optimized/dra-x-cloutgency-v1.web.mp4",
+      "poster": "/videos/testimonials/dra-x-cloutgency-v1.jpg",
+      "sortOrder": 7,
+      "isActive": true
+    },
+    {
+      "id": 8,
+      "page": "about",
+      "name": "Ranjith Rathod",
+      "role": "MD - DRA Homes, Superchennai",
+      "text": "Cloutgency understands what Gen-Z & Gen Alpha audience want, they bring fresh and vibrant ideas to life.",
+      "video": "/videos/testimonials/optimized/dra-ranjeeth-coloured-1.web.mp4",
+      "poster": "/videos/testimonials/dra-ranjeeth-coloured-1.jpg",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": 9,
+      "page": "about",
+      "name": "Dr. Bhairavi Senthil",
+      "role": "Founder - DR.B 360 DERMATOLOGY EXPERIENTIAL CENTER",
+      "text": "Cloutgency delivered exactly what I envisioned for my clinic - creative, sharp, receptive. Two years in, and I've found family in this team",
+      "video": "/videos/testimonials/optimized/dr-b-testimonial.web.mp4",
+      "poster": "/videos/testimonials/dr-b-testimonial.jpg",
+      "sortOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": 10,
+      "page": "about",
+      "name": "Anush Rajasekaran",
+      "role": "Co-Founder - Soft Serve.co",
+      "text": "Cloutgency is doing a phenomenal job in the marketing game, their team of fresh & talented minds are easy to work with.",
+      "video": "/videos/testimonials/optimized/soft-serve-testimony.web.mp4",
+      "poster": "/videos/testimonials/soft-serve-testimony.jpg",
+      "sortOrder": 3,
+      "isActive": true
+    },
+    {
+      "id": 11,
+      "page": "about",
+      "name": "Manoj Vasudevan",
+      "role": "Head of Sales & Marketing - DRA Homes",
+      "text": "Clout team made an exceptional job in scaling our social media presence in a very short time, it's been a fun & exciting journey with them.",
+      "video": "/videos/testimonials/optimized/dra-x-cloutgency-v1.web.mp4",
+      "poster": "/videos/testimonials/dra-x-cloutgency-v1.jpg",
+      "sortOrder": 4,
+      "isActive": true
     }
   ],
-  "blogContentMigrationVersion": 1,
+  "serviceCube": [
+    {
+      "id": 1,
+      "name": "Branding",
+      "line": "Identity *built to convert*, not just look pretty.",
+      "points": [
+        "Identity",
+        "Strategy",
+        "Positioning",
+        "Guidelines"
+      ],
+      "media": "/videos/clout-SEO_mp4.mp4",
+      "poster": "/videos/clout-SEO_poster.0000000.jpg",
+      "alt": "Branding work",
+      "sortOrder": 1,
+      "isActive": true
+    },
+    {
+      "id": 2,
+      "name": "Digital Marketing",
+      "line": "Culture moves fast. We build presence that *keeps pace*.",
+      "points": [
+        "Social Media",
+        "Strategy",
+        "Content Calendar",
+        "Community Mgmt"
+      ],
+      "media": "/videos/digital-marketing_1_mp4.mp4",
+      "poster": "/videos/digital-marketing_1_poster.0000000.jpg",
+      "alt": "Digital marketing work",
+      "sortOrder": 2,
+      "isActive": true
+    },
+    {
+      "id": 3,
+      "name": "Content Creation",
+      "line": "Scroll speed is brutal. Our content *survives it*.",
+      "points": [
+        "Video Production",
+        "Photography",
+        "Motion Graphics",
+        "Copywriting"
+      ],
+      "media": "/videos/digital-marketing_1_mp4.mp4",
+      "poster": "/videos/digital-marketing_1_poster.0000000.jpg",
+      "alt": "Content creation work",
+      "sortOrder": 3,
+      "isActive": true
+    },
+    {
+      "id": 4,
+      "name": "Performance Marketing",
+      "line": "Anyone can get clicks. *We get customers.*",
+      "points": [
+        "Meta & Google Ads",
+        "Funnel Optimization",
+        "E-Commerce",
+        "AI Automation"
+      ],
+      "media": "/videos/performace-marketing_mp4.mp4",
+      "poster": "/videos/performace-marketing_poster.0000000.jpg",
+      "alt": "Performance marketing work",
+      "sortOrder": 4,
+      "isActive": true
+    },
+    {
+      "id": 5,
+      "name": "Web Design",
+      "line": "Your site is judged in *3 seconds*. We make them count.",
+      "points": [
+        "UI/UX",
+        "Development",
+        "CRO",
+        "SEO"
+      ],
+      "media": "/videos/Web_mp4.mp4",
+      "poster": "/videos/Web_poster.0000000.jpg",
+      "alt": "Web design work",
+      "sortOrder": 5,
+      "isActive": true
+    }
+  ],
   "careers": [
     {
       "id": 1,
@@ -3332,8 +1570,10 @@
       ],
       "applyUrl": "/careers/apply-job",
       "sortOrder": 1,
-      "isActive": true,
-      "featured": true
+      "isActive": false,
+      "featured": true,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 2,
@@ -3370,8 +1610,10 @@
       ],
       "applyUrl": "/careers/apply-job",
       "sortOrder": 2,
-      "isActive": true,
-      "featured": true
+      "isActive": false,
+      "featured": true,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 3,
@@ -3406,8 +1648,10 @@
       ],
       "applyUrl": "/careers/apply-job",
       "sortOrder": 3,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 4,
@@ -3442,8 +1686,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 4,
-      "isActive": true,
-      "featured": true
+      "isActive": false,
+      "featured": true,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 5,
@@ -3478,8 +1724,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 5,
-      "isActive": true,
-      "featured": true
+      "isActive": false,
+      "featured": true,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 6,
@@ -3514,8 +1762,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 6,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 7,
@@ -3550,8 +1800,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 7,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 8,
@@ -3586,8 +1838,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 8,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 9,
@@ -3622,8 +1876,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 9,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 10,
@@ -3658,8 +1914,10 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 10,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     },
     {
       "id": 11,
@@ -3694,28 +1952,16 @@
       ],
       "applyUrl": "/careers/apply-web-internship",
       "sortOrder": 11,
-      "isActive": true,
-      "featured": false
+      "isActive": false,
+      "featured": false,
+      "status": "draft",
+      "isPublished": false
     }
   ],
-  "smtp": {
-    "enabled": true,
-    "provider": "gmail",
-    "host": "smtp.gmail.com",
-    "port": 465,
-    "secure": true,
-    "user": "digital@cloutgency.com",
-    "pass": "kqixucutoltvpqir",
-    "fromName": "Cloutgency",
-    "fromEmail": "",
-    "leadReceiver": "",
-    "autoReplyContact": true,
-    "autoReplyCareers": true,
-    "contactReplySubject": "We received your message — Cloutgency",
-    "contactReplyMessage": "",
-    "careerReplySubject": "Application received for {{role}} — Cloutgency",
-    "careerReplyMessage": "",
-    "updatedAt": "2026-12-10T11:20:23.250Z",
-    "updatedBy": "superadmin"
-  }
+  "submissions": {
+    "contact": [],
+    "careers": []
+  },
+  "traffic": [],
+  "blogContentMigrationVersion": 1
 }

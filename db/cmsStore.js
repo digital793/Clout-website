@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const { getPool } = require('./index');
@@ -9,24 +10,74 @@ const { migrateBlogsFromWebflow } = require('./blogExportMigration');
 const { INTEGRATIONS_BY_ID } = require('../constants/integrationsCatalog');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
-const STORE_FILE = path.join(DATA_DIR, 'cms_store.json');
+const SEED_FILE = path.join(DATA_DIR, 'cms_seed.json');
+const LEGACY_STORE_FILE = path.join(DATA_DIR, 'cms_store.json');
 
-// Ensure data folder exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+const COLLECTION_TABLES = {
+  services: 'cms_services',
+  works: 'cms_works',
+  caseStudies: 'cms_case_studies',
+  blogs: 'cms_blogs',
+  team: 'cms_team',
+  testimonials: 'cms_testimonials',
+  serviceCube: 'cms_service_cube',
+  careers: 'cms_careers'
+};
+
+/**
+ * Resolve runtime JSON store path outside Git-replaced build directories in production
+ * when possible, while keeping local development at data/cms_store.json.
+ */
+function resolveStoreFile() {
+  if (process.env.CMS_STORE_PATH) {
+    return path.resolve(process.env.CMS_STORE_PATH);
+  }
+  if (process.env.CMS_DATA_DIR) {
+    return path.join(path.resolve(process.env.CMS_DATA_DIR), 'cms_store.json');
+  }
+  if (process.env.NODE_ENV === 'production') {
+    const homeDir = os.homedir();
+    if (homeDir && homeDir !== '/' && !__dirname.startsWith(path.join(homeDir, '.cloutgency-data'))) {
+      const persistentDir = path.join(homeDir, '.cloutgency-data');
+      try {
+        fs.mkdirSync(persistentDir, { recursive: true });
+        fs.accessSync(persistentDir, fs.constants.W_OK);
+        return path.join(persistentDir, 'cms_store.json');
+      } catch {
+        // Fall back to workspace data/cms_store.json when homeDir is not writable
+      }
+    }
+  }
+  return LEGACY_STORE_FILE;
 }
 
-// In-memory cache
+const STORE_FILE = resolveStoreFile();
+const STORE_DIR = path.dirname(STORE_FILE);
+if (!fs.existsSync(STORE_DIR)) {
+  fs.mkdirSync(STORE_DIR, { recursive: true });
+}
+
+// In-memory cache & MySQL initialization state
 let cache = null;
+let mysqlHydrated = false;
+let initPromise = null;
 
 // Initialize or load JSON store
 function loadJsonStore() {
   if (cache) return cache;
 
-  if (fs.existsSync(STORE_FILE)) {
+  const initialReadPath = fs.existsSync(STORE_FILE)
+    ? STORE_FILE
+    : (fs.existsSync(LEGACY_STORE_FILE) ? LEGACY_STORE_FILE : (fs.existsSync(SEED_FILE) ? SEED_FILE : null));
+
+  if (initialReadPath) {
     try {
-      const raw = fs.readFileSync(STORE_FILE, 'utf8');
+      const raw = fs.readFileSync(initialReadPath, 'utf8');
       cache = JSON.parse(raw);
+      // Persist immediately when bootstrapping STORE_FILE from seed/legacy snapshot
+      if (initialReadPath !== STORE_FILE) {
+        saveJsonStore(cache);
+      }
     } catch (e) {
       console.warn('✦ CMS: Error parsing existing store JSON, generating fresh copy from seed');
       cache = null;
@@ -79,8 +130,8 @@ function loadJsonStore() {
     saveJsonStore(cache);
   }
 
-  // Ensure careers collection exists
-  if (cache && (!cache.careers || !Array.isArray(cache.careers) || cache.careers.length === 0)) {
+  // Ensure careers collection exists before MySQL hydration
+  if (cache && !mysqlHydrated && (!cache.careers || !Array.isArray(cache.careers) || cache.careers.length === 0)) {
     cache.careers = JSON.parse(JSON.stringify(defaultSeed.careers || []));
     saveJsonStore(cache);
   }
@@ -145,17 +196,229 @@ function saveJsonStore(data) {
   }
 }
 
-// ─── MySQL Initialization & Auto Schema ──────────────────────────────────────
-async function initCmsDatabase() {
-  loadJsonStore();
-  const pool = getPool();
-  if (!pool) {
-    console.log('✦ CMS: Running on local high-performance store (MySQL pool idle)');
+function parseJsonSafe(raw, fallback = null) {
+  if (raw == null) return fallback;
+  if (typeof raw !== 'string') return raw;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+async function upsertSetting(conn, key, value) {
+  const json = JSON.stringify(value);
+  await conn.query(
+    'INSERT INTO cms_settings (setting_key, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?',
+    [key, json, json]
+  );
+}
+
+async function syncCollectionsFromMysql(conn, settingsMap) {
+  for (const [key, tbl] of Object.entries(COLLECTION_TABLES)) {
+    const [rows] = await conn.query(`SELECT item_id, data_json FROM ${tbl} ORDER BY item_id ASC`);
+    const dbItems = rows.map(r => parseJsonSafe(r.data_json)).filter(Boolean);
+    const seedKey = `seeded_collection_${key}`;
+
+    if (settingsMap.has(seedKey)) {
+      cache[key] = dbItems;
+      continue;
+    }
+
+    const baseList = Array.isArray(cache[key]) && cache[key].length
+      ? cache[key]
+      : JSON.parse(JSON.stringify(defaultSeed[key] || []));
+
+    if (dbItems.length > 0) {
+      // Preserve existing baseline entries while letting legacy DB rows win on matching IDs
+      const mergedMap = new Map(baseList.map(item => [String(item.id), item]));
+      for (const dbItem of dbItems) {
+        mergedMap.set(String(dbItem.id), dbItem);
+      }
+      cache[key] = Array.from(mergedMap.values());
+    } else {
+      cache[key] = baseList;
+    }
+
+    for (const item of cache[key]) {
+      const json = JSON.stringify(item);
+      await conn.query(
+        `INSERT INTO ${tbl} (item_id, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?`,
+        [item.id, json, json]
+      );
+    }
+    await upsertSetting(conn, seedKey, { seededAt: new Date().toISOString() });
+  }
+}
+
+async function syncPagesFromMysql(conn, settingsMap) {
+  const [rows] = await conn.query('SELECT page_slug, section_key, content_json FROM cms_page_content');
+  if (!cache.pages) cache.pages = {};
+
+  if (rows.length > 0 || settingsMap.has('seeded_pages')) {
+    const dbSlugs = new Map();
+    for (const row of rows) {
+      const parsed = parseJsonSafe(row.content_json);
+      if (parsed === null) continue;
+      if (!cache.pages[row.page_slug]) cache.pages[row.page_slug] = {};
+      cache.pages[row.page_slug][row.section_key] = parsed;
+      dbSlugs.set(`${row.page_slug}::${row.section_key}`, true);
+    }
+    if (!settingsMap.has('seeded_pages')) {
+      for (const [slug, sections] of Object.entries(cache.pages)) {
+        for (const [secKey, val] of Object.entries(sections || {})) {
+          if (!dbSlugs.has(`${slug}::${secKey}`)) {
+            const json = JSON.stringify(val);
+            await conn.query(
+              'INSERT INTO cms_page_content (page_slug, section_key, content_json) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE content_json = ?',
+              [slug, secKey, json, json]
+            );
+          }
+        }
+      }
+      await upsertSetting(conn, 'seeded_pages', { seededAt: new Date().toISOString() });
+    }
     return;
   }
 
+  for (const [slug, sections] of Object.entries(cache.pages)) {
+    for (const [secKey, val] of Object.entries(sections || {})) {
+      const json = JSON.stringify(val);
+      await conn.query(
+        'INSERT INTO cms_page_content (page_slug, section_key, content_json) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE content_json = ?',
+        [slug, secKey, json, json]
+      );
+    }
+  }
+  await upsertSetting(conn, 'seeded_pages', { seededAt: new Date().toISOString() });
+}
+
+async function syncSeoFromMysql(conn, settingsMap) {
+  const [rows] = await conn.query('SELECT setting_key, data_json FROM cms_seo_settings');
+  if (!cache.seo) cache.seo = JSON.parse(JSON.stringify(defaultSeed.seo));
+  if (!cache.seo.pages) cache.seo.pages = {};
+
+  if (rows.length > 0 || settingsMap.has('seeded_seo')) {
+    for (const row of rows) {
+      const parsed = parseJsonSafe(row.data_json);
+      if (!parsed) continue;
+      if (row.setting_key === 'global_seo') {
+        const existingPages = cache.seo.pages;
+        cache.seo = { ...cache.seo, ...parsed, pages: parsed.pages || existingPages };
+      } else if (row.setting_key.startsWith('page_seo_')) {
+        const pagePath = row.setting_key.slice('page_seo_'.length);
+        cache.seo.pages[pagePath] = parsed;
+      }
+    }
+    if (!settingsMap.has('seeded_seo')) {
+      await upsertSetting(conn, 'seeded_seo', { seededAt: new Date().toISOString() });
+    }
+    return;
+  }
+
+  const globalJson = JSON.stringify(cache.seo);
+  await conn.query(
+    'INSERT INTO cms_seo_settings (setting_key, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?',
+    ['global_seo', globalJson, globalJson]
+  );
+  for (const [pagePath, seoObj] of Object.entries(cache.seo.pages || {})) {
+    const json = JSON.stringify(seoObj);
+    await conn.query(
+      'INSERT INTO cms_seo_settings (setting_key, data_json) VALUES (?, ?) ON DUPLICATE KEY UPDATE data_json = ?',
+      [`page_seo_${pagePath}`, json, json]
+    );
+  }
+  await upsertSetting(conn, 'seeded_seo', { seededAt: new Date().toISOString() });
+}
+
+async function syncUsersFromMysql(conn) {
+  const [rows] = await conn.query(
+    'SELECT id, username, email, password, role, privileges, created_at as createdAt FROM cms_users ORDER BY id ASC'
+  );
+  if (rows.length === 0) {
+    for (const u of (cache.users || [])) {
+      await conn.query(
+        'INSERT INTO cms_users (username, email, password, role, privileges) VALUES (?, ?, ?, ?, ?)',
+        [u.username, u.email, u.password, u.role, JSON.stringify(u.privileges || [])]
+      );
+    }
+    if (cache.users && cache.users.length) {
+      console.log('✦ CMS: Seeded admin users into MySQL');
+    }
+    return;
+  }
+
+  cache.users = rows.map(r => ({
+    id: r.id,
+    username: r.username,
+    email: r.email,
+    password: r.password,
+    role: r.role,
+    privileges: parseJsonSafe(r.privileges, []) || [],
+    createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : new Date().toISOString()
+  }));
+}
+
+async function syncSettingsFromMysql(conn, settingsMap) {
+  const smtpDb = settingsMap.get('smtp_config');
+  if (smtpDb) {
+    const localTime = cache.smtp && cache.smtp.updatedAt ? Date.parse(cache.smtp.updatedAt) : 0;
+    const dbTime = smtpDb.updatedAt ? Date.parse(smtpDb.updatedAt) : 0;
+    if (!cache.smtp || !cache.smtp.pass || dbTime >= localTime) {
+      cache.smtp = smtpDb;
+    }
+  } else if (cache.smtp) {
+    await upsertSetting(conn, 'smtp_config', cache.smtp);
+  }
+
+  const intDb = settingsMap.get('integrations_config');
+  if (intDb && typeof intDb === 'object') {
+    const localUpdated = cache.integrationsUpdatedAt ? Date.parse(cache.integrationsUpdatedAt) : 0;
+    const dbUpdated = intDb.updatedAt ? Date.parse(intDb.updatedAt) : 0;
+    if (!cache.integrations || Object.keys(cache.integrations).length === 0 || dbUpdated >= localUpdated) {
+      cache.integrations = intDb.items || {};
+      cache.integrationsUpdatedAt = intDb.updatedAt || new Date().toISOString();
+    }
+  } else if (cache.integrations && Object.keys(cache.integrations).length > 0) {
+    await upsertSetting(conn, 'integrations_config', {
+      items: cache.integrations,
+      updatedAt: cache.integrationsUpdatedAt || new Date().toISOString()
+    });
+  }
+
+  const leadDb = settingsMap.get('lead_settings');
+  if (leadDb && typeof leadDb === 'object') {
+    const localLeadTime = cache.leadSettings && cache.leadSettings.updatedAt ? Date.parse(cache.leadSettings.updatedAt) : 0;
+    const dbLeadTime = leadDb.updatedAt ? Date.parse(leadDb.updatedAt) : 0;
+    if (!cache.leadSettings || dbLeadTime >= localLeadTime) {
+      cache.leadSettings = leadDb;
+    }
+  } else if (cache.leadSettings) {
+    await upsertSetting(conn, 'lead_settings', cache.leadSettings);
+  }
+}
+
+async function syncTrafficFromMysql(conn) {
+  const [rows] = await conn.query(
+    'SELECT path, ip_hash AS ip, referrer, UNIX_TIMESTAMP(created_at) * 1000 AS time FROM site_traffic ORDER BY id DESC LIMIT 10000'
+  );
+  if (rows.length > 0) {
+    cache.traffic = rows.reverse();
+  }
+}
+
+// ─── MySQL Initialization & Auto Schema ──────────────────────────────────────
+async function runInitCmsDatabase() {
+  loadJsonStore();
+  const pool = getPool();
+  if (!pool) {
+    console.log(`✦ CMS: Running on local store (${STORE_FILE})`);
+    return;
+  }
+
+  let conn;
   try {
-    const conn = await pool.getConnection();
+    conn = await pool.getConnection();
 
     // 1. Users Table
     await conn.query(`
@@ -194,16 +457,7 @@ async function initCmsDatabase() {
     `);
 
     // 4. Dynamic Collections Tables
-    const collections = [
-      'cms_services',
-      'cms_works',
-      'cms_case_studies',
-      'cms_blogs',
-      'cms_team',
-      'cms_testimonials',
-      'cms_careers'
-    ];
-    for (const tbl of collections) {
+    for (const tbl of Object.values(COLLECTION_TABLES)) {
       await conn.query(`
         CREATE TABLE IF NOT EXISTS ${tbl} (
           id INT AUTO_INCREMENT PRIMARY KEY,
@@ -227,7 +481,7 @@ async function initCmsDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
-    // 6. System Settings Table (SMTP configuration, etc.)
+    // 6. System Settings Table (SMTP, Integrations, Lead Settings, Seed Markers)
     await conn.query(`
       CREATE TABLE IF NOT EXISTS cms_settings (
         id INT AUTO_INCREMENT PRIMARY KEY,
@@ -237,66 +491,45 @@ async function initCmsDatabase() {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
 
-    // Sync SMTP, Integrations, and Lead Settings config from MySQL if missing or newer locally
-    try {
-      const [settingRows] = await conn.query(
-        'SELECT setting_key, data_json FROM cms_settings WHERE setting_key IN (?, ?, ?)',
-        ['smtp_config', 'integrations_config', 'lead_settings']
-      );
-      for (const row of settingRows) {
-        if (!row.data_json) continue;
-        const parsed = JSON.parse(row.data_json);
-        if (row.setting_key === 'smtp_config') {
-          const localTime = cache && cache.smtp && cache.smtp.updatedAt ? Date.parse(cache.smtp.updatedAt) : 0;
-          const dbTime = parsed && parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
-          if (parsed && (!cache.smtp || !cache.smtp.pass || dbTime > localTime)) {
-            cache.smtp = parsed;
-            saveJsonStore(cache);
-          }
-        } else if (row.setting_key === 'integrations_config' && parsed && typeof parsed === 'object') {
-          const localUpdated = cache && cache.integrationsUpdatedAt ? Date.parse(cache.integrationsUpdatedAt) : 0;
-          const dbUpdated = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
-          if (!cache.integrations || Object.keys(cache.integrations).length === 0 || dbUpdated > localUpdated) {
-            cache.integrations = parsed.items || {};
-            cache.integrationsUpdatedAt = parsed.updatedAt || new Date().toISOString();
-            saveJsonStore(cache);
-          }
-        } else if (row.setting_key === 'lead_settings' && parsed && typeof parsed === 'object') {
-          const localLeadTime = cache && cache.leadSettings && cache.leadSettings.updatedAt ? Date.parse(cache.leadSettings.updatedAt) : 0;
-          const dbLeadTime = parsed.updatedAt ? Date.parse(parsed.updatedAt) : 0;
-          if (!cache.leadSettings || dbLeadTime > localLeadTime) {
-            cache.leadSettings = parsed;
-            saveJsonStore(cache);
-          }
-        }
-      }
-    } catch (syncErr) {
-      console.warn('MySQL settings sync notice:', syncErr.message);
+    const [allSettings] = await conn.query('SELECT setting_key, data_json FROM cms_settings');
+    const settingsMap = new Map();
+    for (const row of allSettings) {
+      const parsed = parseJsonSafe(row.data_json);
+      if (parsed !== null) settingsMap.set(row.setting_key, parsed);
     }
 
-    // Seed default super admin if none exists
-    const [userRows] = await conn.query('SELECT COUNT(*) as cnt FROM cms_users');
-    if (userRows[0].cnt === 0 && cache && cache.users && cache.users.length > 0) {
-      const u = cache.users[0];
-      await conn.query(
-        'INSERT INTO cms_users (username, email, password, role, privileges) VALUES (?, ?, ?, ?, ?)',
-        [u.username, u.email, u.password, u.role, JSON.stringify(u.privileges)]
-      );
-      console.log('✦ CMS: Seeded Super Admin into MySQL');
-    }
+    await syncUsersFromMysql(conn);
+    await syncSettingsFromMysql(conn, settingsMap);
+    await syncSeoFromMysql(conn, settingsMap);
+    await syncPagesFromMysql(conn, settingsMap);
+    await syncCollectionsFromMysql(conn, settingsMap);
+    await syncTrafficFromMysql(conn);
 
-    conn.release();
-    console.log('✦ CMS: MySQL tables verified & synchronized');
+    mysqlHydrated = true;
+    saveJsonStore(cache);
+    console.log('✦ CMS: MySQL tables verified & full store synchronized');
   } catch (err) {
     console.warn('✦ CMS MySQL initialization warning:', err.message);
+  } finally {
+    if (conn) conn.release();
   }
+}
+
+function initCmsDatabase() {
+  if (!initPromise) {
+    initPromise = runInitCmsDatabase();
+  }
+  return initPromise;
 }
 
 // ─── Data Access API ─────────────────────────────────────────────────────────
 
 const cmsStore = {
-  // Store initialization
+  // Store initialization (shared promise so callers can await hydration cleanly)
   init: initCmsDatabase,
+  ready() {
+    return initPromise || initCmsDatabase();
+  },
 
   // ── SEO ───────────────────────────────────────────────────────────────────
   getSeo() {
@@ -441,16 +674,7 @@ const cmsStore = {
 
     const pool = getPool();
     if (pool) {
-      const collectionToTable = {
-        services: 'cms_services',
-        works: 'cms_works',
-        caseStudies: 'cms_case_studies',
-        blogs: 'cms_blogs',
-        team: 'cms_team',
-        testimonials: 'cms_testimonials',
-        careers: 'cms_careers'
-      };
-      const tbl = collectionToTable[collectionName];
+      const tbl = COLLECTION_TABLES[collectionName];
       if (tbl) {
         try {
           await pool.query(
@@ -478,16 +702,7 @@ const cmsStore = {
 
     const pool = getPool();
     if (pool) {
-      const collectionToTable = {
-        services: 'cms_services',
-        works: 'cms_works',
-        caseStudies: 'cms_case_studies',
-        blogs: 'cms_blogs',
-        team: 'cms_team',
-        testimonials: 'cms_testimonials',
-        careers: 'cms_careers'
-      };
-      const tbl = collectionToTable[collectionName];
+      const tbl = COLLECTION_TABLES[collectionName];
       if (tbl) {
         try {
           await pool.query(`DELETE FROM ${tbl} WHERE item_id = ?`, [id]);
@@ -1052,7 +1267,7 @@ const cmsStore = {
       legacyLeadReceiver: String((data.smtp && data.smtp.leadReceiver) || '').trim(),
       recipients,
       thankYouContactCaption: String(s.thankYouContactCaption !== undefined ? s.thankYouContactCaption : 'For more details, contact').trim(),
-      thankYouContactNumber: String(s.thankYouContactNumber !== undefined ? s.thankYouContactNumber : '+91 99627 08049').trim(),
+      thankYouContactNumber: String(s.thankYouContactNumber !== undefined ? s.thankYouContactNumber : '').trim(),
       contactSuccessMessage: String(s.contactSuccessMessage !== undefined ? s.contactSuccessMessage : "Your message has been sent! We'll get back to you within 24 hours.").trim(),
       careerSuccessMessage: String(s.careerSuccessMessage !== undefined ? s.careerSuccessMessage : "Application received! We'll review your profile and get in touch soon.").trim(),
       updatedAt: s.updatedAt || null,
