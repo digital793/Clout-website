@@ -590,7 +590,7 @@
           <h3 class="item-title">${item.name || item.title || 'Untitled'}</h3>
           <p class="item-desc">${collectionType === 'team' ? `Flip: ${item.altName || item.name} · ${item.bio || item.role || '—'}` : (collectionType === 'works' ? `${item.client || ''}${item.highlightText ? ` · Highlight: ${item.highlightText}` : ''}${item.videoUrl ? ' · Hover video' : ''}${isDraft ? ' · Draft' : ''}` : (item.shortDesc || item.summary || item.excerpt || item.bio || '—'))}</p>
           <div class="item-actions">
-            ${collectionType === 'works' ? `<button type="button" class="btn-move-item" title="Move earlier on the page" aria-label="Move earlier" onclick="moveWork(${item.id},-1)">&larr;</button><button type="button" class="btn-move-item" title="Move later on the page" aria-label="Move later" onclick="moveWork(${item.id},1)">&rarr;</button>` : ''}
+            ${(collectionType === 'works' || collectionType === 'team') ? `<button type="button" class="btn-move-item" title="Move earlier on the page" aria-label="Move earlier" onclick="moveWork(${item.id},-1)">&larr;</button><button type="button" class="btn-move-item" title="Move later on the page" aria-label="Move later" onclick="moveWork(${item.id},1)">&rarr;</button>` : ''}
             <button type="button" class="btn-edit-item" style="flex:1;" data-item="${JSON.stringify(item).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}" onclick="openEditModal(this.dataset.item)">Edit ✎</button>
             <button type="button" class="btn-item-status ${isDraft ? 'is-draft' : 'is-live'}" onclick="toggleItemStatus('${collectionKey}', ${item.id})" title="${isDraft ? 'Publish Live to website' : 'Save as Draft (Hide from site)'}">
               ${isDraft ? '✦ Make Live' : '⏻ Draft'}
@@ -1697,7 +1697,7 @@
       });
     }
 
-    // Our Works: move a card one place and save the new order
+    // Our Works / Team: move a card one place and save the new order
     async function moveWork(id, dir) {
       const grid = document.getElementById('colItemsGrid');
       const cards = Array.from(grid.querySelectorAll('.item-card'));
@@ -1707,11 +1707,11 @@
       if (dir < 0) grid.insertBefore(cards[i], cards[j]); else grid.insertBefore(cards[j], cards[i]);
       const ids = Array.from(grid.querySelectorAll('.item-card')).map(c => c.id.replace('card_', ''));
       try {
-        const res = await fetch('/api/admin/collections/works/order', {
+        const res = await fetch('/api/admin/collections/' + COLKEY + '/order', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids })
         });
         const r = await res.json();
-        if (r.success) showToast('Order saved — Our Works is updated');
+        if (r.success) showToast(COLKEY === 'team' ? 'Order saved — About Us team is updated' : 'Order saved — Our Works is updated');
         else { showToast(r.error || 'Could not save the order', true); setTimeout(() => location.reload(), 1200); }
       } catch (err) { showToast('Error: ' + err.message, true); }
     }

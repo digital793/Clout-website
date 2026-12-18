@@ -189,10 +189,10 @@ const keyToPrivilege = {
   careers: 'careers'
 };
 
-// Reorder Our Works cards: ids in the new order (sortOrder = position)
+// Reorder Our Works or Team cards: ids in the new order (sortOrder = position)
 router.post('/collections/:key/order', requireAuth, async (req, res) => {
   const key = req.params.key;
-  if (key !== 'works') return res.status(400).json({ success: false, error: 'This collection cannot be reordered here' });
+  if (key !== 'works' && key !== 'team') return res.status(400).json({ success: false, error: 'This collection cannot be reordered here' });
   return requirePrivilege(keyToPrivilege[key])(req, res, async () => {
     try {
       const ids = Array.isArray(req.body.ids) ? req.body.ids.map(String) : [];

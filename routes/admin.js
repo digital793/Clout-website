@@ -244,7 +244,7 @@ router.get('/collections/:type', requireAuth, (req, res, next) => {
   return requirePrivilege(config.priv)(req, res, () => {
     const items = cmsStore.getCollection(config.key).slice();
     // Our Works: list cards in the order they show on the site
-    if (config.key === 'works') items.sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
+    if (config.key === 'works' || config.key === 'team') items.sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0));
     res.render('admin/collections', {
       title: `${config.title} — Cloutgency CMS`,
       activeTab: type,
