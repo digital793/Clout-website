@@ -433,3 +433,47 @@ window.Webflow.push(() => {
     updateActiveService();
     setInterval(updateActiveService, 100);
 });
+
+/* Mobile Hero Star Zoom-Out Scroll Animation (<= 991px) */
+document.addEventListener("DOMContentLoaded", function () {
+  var hero = document.querySelector(".hero_v2");
+  var star = hero ? hero.querySelector(".image-224") : null;
+  if (!hero || !star) return;
+
+  var rafPending = false;
+  var clamp = function (v, min, max) { return Math.min(max, Math.max(min, v)); };
+
+  function updateMobileHeroStar() {
+    rafPending = false;
+    if (window.innerWidth > 991) {
+      star.style.removeProperty("--hero-star-scale");
+      star.style.removeProperty("--hero-star-rot");
+      star.style.removeProperty("--hero-star-opacity");
+      return;
+    }
+
+    var rect = hero.getBoundingClientRect();
+    var maxTravel = Math.max(1, hero.offsetHeight - window.innerHeight);
+    var p = clamp(-rect.top / maxTravel, 0, 1);
+
+    var zoomT = clamp(p / 0.52, 0, 1);
+    var scale = 1 + Math.pow(zoomT, 1.35) * 54;
+    var rot = zoomT * 240;
+    var fade = 1 - clamp((p - 0.48) / 0.18, 0, 1);
+
+    star.style.setProperty("--hero-star-scale", scale.toFixed(3));
+    star.style.setProperty("--hero-star-rot", rot.toFixed(2) + "deg");
+    star.style.setProperty("--hero-star-opacity", fade.toFixed(3));
+  }
+
+  function scheduleUpdate() {
+    if (!rafPending) {
+      rafPending = true;
+      requestAnimationFrame(updateMobileHeroStar);
+    }
+  }
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate, { passive: true });
+  updateMobileHeroStar();
+});

@@ -505,7 +505,10 @@ option{
     max-width: 2.25rem !important;
     height: auto !important;
     display: block;
-    transform: none !important;
+    transform-origin: center center !important;
+    transform: scale(var(--hero-star-scale, 1)) rotate(var(--hero-star-rot, 0deg)) !important;
+    opacity: var(--hero-star-opacity, 1) !important;
+    will-change: transform, opacity;
   }
 
   .hero_v2 .text-block-102 {
