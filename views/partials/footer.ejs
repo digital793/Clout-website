@@ -220,20 +220,24 @@
       .footer-v2 {
         height: auto !important;
         min-height: 0 !important;
+        overflow: visible !important;
       }
       .footer_v2 {
-        height: auto !important;
-        min-height: auto !important;
+        height: 360vh !important;
+        min-height: 0 !important;
         margin-bottom: 0 !important;
-        padding: 44px 0 32px !important;
+        padding: 0 !important;
+        overflow: visible !important;
       }
       .footer_v2_wraper {
-        height: auto !important;
-        position: static !important;
-        top: auto !important;
-        justify-content: center !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        position: sticky !important;
+        top: 0 !important;
+        justify-content: flex-end !important;
+        padding-bottom: max(20px, env(safe-area-inset-bottom, 20px)) !important;
       }
-      .logo_content_bg_hidder {
+      .footer_wraper {
         display: none !important;
       }
     }
