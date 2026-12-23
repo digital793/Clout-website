@@ -4,7 +4,7 @@
   currentPath,
   wfPage: '6a11a2ea45457fc67ca969f3',
   bodyClass: 'body-10',
-  extraHead: "<link href=\"/css/pages/about-us.css?v=7\" rel=\"stylesheet\" type=\"text/css\">"
+  extraHead: "<link href=\"/css/pages/about-us.css?v=10\" rel=\"stylesheet\" type=\"text/css\">"
 }) %>
 
 <%- include('partials/navbar') %>
@@ -72,8 +72,9 @@
 }
 </style>
                 <div class="video-mask-section">
+                  <div class="genz-wave" aria-hidden="true"></div>
                   <div style="padding:56.25% 0 0 0; position:relative;">
-                    <iframe src="https://player.vimeo.com/video/1200049715?autoplay=1&muted=1&loop=1&background=1&title=0&byline=0&portrait=0&badge=0&autopause=0&player_id=0&app_id=58479" frameborder="0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute; top:0; left:0; width:100%; height:100%;" title="5745035_Coll_wavebreak_Animation_1280x720">
+                    <iframe id="genzVideo" src="https://player.vimeo.com/video/1200049715?autoplay=1&muted=1&loop=1&background=1&title=0&byline=0&portrait=0&badge=0&autopause=0&player_id=0&app_id=58479" frameborder="0" allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute; top:0; left:0; width:100%; height:100%;" title="5745035_Coll_wavebreak_Animation_1280x720">
                     </iframe>
                   </div>
                   <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 285 80" preserveaspectratio="xMidYMid slice">
@@ -87,12 +88,32 @@
                   </svg>
                 </div>
                 <script>
-document.querySelectorAll('.video-mask-section video').forEach(video => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        video.removeAttribute('autoplay');
-        video.pause();
+/* GEN-Z letters: the Vimeo wave fades in only once it is really playing. Until then, or if Vimeo
+   stalls or is blocked, the built-in wave behind it (.genz-wave) fills the letters, so they are never blank. */
+(function () {
+  var frame = document.getElementById('genzVideo');
+  if (!frame) return;
+  var origin = 'https://player.vimeo.com', stall = null, last = -1;
+  function send(method, value) {
+    if (frame.contentWindow) frame.contentWindow.postMessage(JSON.stringify({ method: method, value: value }), origin);
+  }
+  function listen() { send('addEventListener', 'timeupdate'); }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== origin || e.source !== frame.contentWindow) return;
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+    if (!d) return;
+    if (d.event === 'ready') listen();
+    if (d.event === 'timeupdate' && d.data && d.data.seconds !== last) {
+      last = d.data.seconds;
+      if (last > 0) frame.classList.add('is-playing');
+      clearTimeout(stall);
+      stall = setTimeout(function () { frame.classList.remove('is-playing'); }, 2500);
     }
-});
+  });
+  frame.addEventListener('load', listen);
+  listen();
+})();
 </script>
               </div>
             </div>

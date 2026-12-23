@@ -519,3 +519,85 @@
   .about_hero_wraper{padding-top:96px;min-height:75vh}
 }
 .about_hero_wraper .video-mask-section svg{inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px)}
+
+/* GEN-Z letters: built-in wave shown until (or instead of) the Vimeo one */
+.genz-wave{position:absolute;inset:0;background:
+  radial-gradient(circle at 50% 50%,#ff4d00 0 34%,transparent 35%) 0 0/84px 84px,
+  radial-gradient(circle at 50% 50%,#00c2ff 0 26%,transparent 27%) 30px 20px/132px 118px,
+  radial-gradient(circle at 50% 50%,#ff4fd8 0 22%,transparent 23%) 80px 60px/150px 104px,
+  linear-gradient(100deg,#ff9500,#ffd84a);
+  animation:genzWave 9s linear infinite}
+@keyframes genzWave{to{background-position:84px -84px,-102px 138px,230px -44px,0 0}}
+#genzVideo{opacity:0;transition:opacity .5s ease}
+#genzVideo.is-playing{opacity:1}
+@media (prefers-reduced-motion:reduce){.genz-wave{animation:none}}
+
+/* The team dropdown scrolls under the navbar (300), not over it */
+.team-section .w-dropdown{z-index:20}
+
+/* Tablets and phones: principles rows share one spacing and one text size */
+@media screen and (max-width:991px){
+  .section-52{padding-top:48px;padding-bottom:64px}
+  .div-block-234{padding-top:0}
+  .section-53{padding-top:16px}
+  .container-40{padding-bottom:64px}
+  .section-53 .div-block-235,.section-53 .div-block-235-1{margin-bottom:0;padding:32px 0;align-items:center}
+  .section-53 .div-block-235{margin-top:40px}
+  .section-53 .div-block-237{width:46%;padding-left:0;align-items:baseline}
+  .section-53 .div-block-238{width:28px;flex:none}
+  .section-53 .div-block-236{width:50%}
+  .section-53 .text-block-81{margin:0;font-size:22px;line-height:1.3}
+  .section-53 .text-block-82{font-size:13px}
+  .section-53 .div-block-236>div{font-size:16px;line-height:1.5}
+  .section-52 .heading-59{margin:0}
+  .section-52 .text-block-80{margin:32px 0 0;max-width:640px;font-size:18px;line-height:1.6;text-align:left}
+  .section-52 .bold-text-3,.section-53 .heading-60{font-size:40px;line-height:1.2;margin:0}
+}
+@media screen and (max-width:767px){
+  .section-52{padding-top:40px;padding-bottom:56px}
+  .section-52 .div-block-233{padding-left:24px;padding-right:24px}
+  .container-40{padding:0 24px 56px}
+  .section-52 .bold-text-3,.section-53 .heading-60{font-size:clamp(22px,6.6vw,36px)}
+  .section-52 .text-block-80{margin-top:24px;font-size:16px}
+  .section-53 .div-block-235{margin-top:28px}
+  .section-53 .div-block-235,.section-53 .div-block-235-1{flex-flow:column;align-items:flex-start;gap:8px;padding:24px 0}
+  .section-53 .div-block-237,.section-53 .div-block-236{width:100%}
+  .section-53 .div-block-236{padding-left:28px}
+  .section-53 .text-block-81{font-size:20px}
+  .section-53 .div-block-236>div{font-size:15px}
+
+  /* GEN-Z on its own centred line, the same size as the lines around it */
+  .about_hero_wraper .gen-z_wrpaer_text{margin-top:0}
+  .about_hero_wraper .gen_z_text{width:auto;right:auto;padding-bottom:0}
+  .about_hero_wraper .video-mask-section{width:320px;height:90px;min-height:0;aspect-ratio:auto}
+  .about_hero_wraper .video-mask-section svg text{font-size:50px}
+  .about_hero_wraper .text-block-98{left:auto}
+  .about_hero_wraper .arrow_scroll{margin-top:14px}
+}
+@media screen and (max-width:479px){
+  .about_hero_wraper .video-mask-section{width:214px;height:60px}
+}
+/* Three team cards a row on large phones: four left the names spilling out */
+@media screen and (min-width:480px) and (max-width:767px){
+  .team-section .team-grid:not(.hidden){grid-template-columns:repeat(3,1fr)}
+}
+@media screen and (max-width:767px){
+  .team-section .card-info-front,.team-section .card-info{padding:6px 8px}
+  .team-section .heading-48{font-size:14px;line-height:1.25;margin:0}
+}
+
+/* One continuous black from the hero to the team: the sections were #060505 around a #000 block,
+   which showed as a box behind the story */
+.about_hero_wraper,.section-52,.section-53,.team-section,.section-52 .div-block-233{background-color:#000}
+
+/* Our Story: more room above, below and beside the text */
+@media screen and (max-width:991px){
+  .section-52{padding-top:104px;padding-bottom:112px}
+  .section-52 .div-block-233{padding-left:56px;padding-right:56px}
+  .section-52 .text-block-80{margin-top:48px;max-width:600px;line-height:1.75}
+}
+@media screen and (max-width:479px){
+  .section-52{padding-top:80px;padding-bottom:88px}
+  .section-52 .div-block-233{padding-left:28px;padding-right:28px}
+  .section-52 .text-block-80{margin-top:36px;line-height:1.7}
+}

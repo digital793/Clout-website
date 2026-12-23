@@ -211,7 +211,7 @@
 
     <!-- Phone preview -->
     <link rel="stylesheet" href="/css/nav-phone.css?v=2">
-    <script src="/js/nav-phone.js?v=2"></script>
+    <script src="/js/nav-phone.js?v=4"></script>
 
     <!-- NAVBAR JAVASCRIPT -->
     <script>
@@ -311,7 +311,9 @@
 
       navItems.forEach(item => {
         const key = item.dataset.preview;
-        item.addEventListener('mouseenter', () => { if (!isTouch()) showPreview(key); });
+        /* always follow the pointer: touchscreen laptops report (hover: none) even with a mouse in use */
+        item.addEventListener('mouseenter', () => showPreview(key));
+        item.querySelector('a').addEventListener('focus', () => { if (isOpen) showPreview(key); });
         item.addEventListener('mouseleave', () => { if (!isTouch()) hideAll(); });
         item.addEventListener('touchstart', () => { clearActive(); item.classList.add('touch-active'); showPreview(key); }, { passive: true });
         item.addEventListener('touchend', () => { setTimeout(() => item.classList.remove('touch-active'), 400); });

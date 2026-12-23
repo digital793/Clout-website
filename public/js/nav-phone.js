@@ -159,14 +159,9 @@ let openT=null,liveT=null;
 api.show=k=>{if(LABEL[k])show(k)};
 api.open=()=>{fit();ph.classList.remove('live');tiltOn=false;clearTimeout(liveT);liveT=setTimeout(()=>{ph.classList.add('live');tiltOn=true},1500);
  requestAnimationFrame(()=>requestAnimationFrame(()=>host.classList.add('open')));
- clearTimeout(openT);if(!cur)show(pageKey())};
+ clearTimeout(openT);if(!cur)show('about') /* always start on the first link, then follow the pointer */};
 api.close=()=>{clearTimeout(openT);clearTimeout(liveT);host.classList.remove('open');stopAll()};
 }
-
-/* open on the section the visitor is already on */
-function pageKey(){const p=location.pathname;
- if(p.indexOf('/about')===0)return 'about';if(p.indexOf('/our-services')===0)return 'services';
- if(p.indexOf('/blog')===0)return 'blog';if(p.indexOf('/career')===0)return 'careers';return 'work'}
 
 /* size the phone to whatever space the window leaves, and keep the ring clear of the links */
 function fit(){if(!built)return;const w=innerWidth,h=innerHeight,inn=document.querySelector('#navOverlay .nav-overlay-inner'),st=host;let s,gap;

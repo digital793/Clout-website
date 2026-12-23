@@ -5,6 +5,7 @@
 <script>document.documentElement.className="js"</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cha Wellness — Case Study | Cloutgency</title>
+<link rel="icon" href="/images/favicon-48.png" type="image/png" sizes="48x48">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
@@ -416,6 +417,7 @@
   .cs-outcome .cs-img{aspect-ratio:21/8;margin-left:clamp(16px,3vw,48px)}
   .cs-outcome .cs-h{margin:clamp(40px,6vw,90px) 0 clamp(32px,5vw,70px) clamp(16px,3vw,48px)}
   .cs-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(16px,2vw,32px);padding-left:clamp(16px,3vw,48px)}
+  .cs-stats--three{grid-template-columns:repeat(3,1fr)}
   .cs-stat{border-top:1px solid var(--cs-lime);padding-top:20px}
   .cs-stat .num{display:block;font-family:var(--cs-display);font-size:clamp(40px,4.6vw,80px);color:var(--cs-lime);line-height:.95}
   .cs-stat b{display:block;margin:14px 0 8px;font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
@@ -475,7 +477,7 @@
   @media (max-width:900px){
     .cs-lead,.cs-side,.cs-req .cs-h,.cs-body,.cs-comp .cs-h,.cs-txt,.cs-beyond .cs-h,.cs-cols,.cs-duo__a,.cs-duo__b{grid-column:1 / -1}
     .cs-req .cs-h{position:relative;top:auto;margin-bottom:12px}
-    .cs-stats{grid-template-columns:1fr 1fr}
+    .cs-stats,.cs-stats.cs-stats--three{grid-template-columns:1fr 1fr}
     .cs-footer__grid{grid-template-columns:1fr 1fr}
     .cs-rel{grid-template-columns:44px 1fr auto}
     .cs-grid,.cs-comp .cs-row,.cs-duo,.cs-stats{padding-left:0}
@@ -964,23 +966,15 @@
 <body>
 
 <header class="cs-header" id="csHeader">
-  <a href="#" class="cs-logo" data-bind="logo" data-top></a>
+  <a href="/" class="cs-logo" data-bind="logo"></a>
   <ul class="cs-nav">
-    <li><a href="#overview" data-go="#overview">About Us</a></li>
-    <li><a href="#challenge" data-go="#challenge">Our Services</a></li>
-    <li>
-      <a href="#campaigns" data-go="campaigns">Our Work</a>
-      <!-- Mega panel: same pattern reusable for Services / Blogs / Careers -->
-      <div class="cs-mega"><div class="cs-mega__box">
-        <small>Our work</small>
-        <!-- REPEAT: work thumbnail -->
-        <a href="#related" class="cs-mega__thumb" data-go="#related"><div class="cs-ph" style="--h:90">Thumb</div><span>Project name</span></a>
-      </div></div>
-    </li>
-    <li><a href="#">Blogs</a></li>
-    <li><a href="#">Careers</a></li>
+    <li><a href="/about-us">About Us</a></li>
+    <li><a href="/our-services">Our Services</a></li>
+    <li><a href="/our-works">Our Work</a></li>
+    <li><a href="/blog">Blogs</a></li>
+    <li><a href="/careers">Careers</a></li>
   </ul>
-  <a href="#contact" class="cs-pill cs-pill--solid" data-go="#contact">Contact Us</a>
+  <a href="/contact-us" class="cs-pill cs-pill--solid">Contact Us</a>
 </header>
 
 <section class="oa" id="oa" aria-label="Project hero and Campaigns / Social IPs">
@@ -1078,8 +1072,8 @@
     <div class="cs-grid">
       <div class="cs-lead">
         <span class="cs-eyebrow rv">(Overview)</span>
-        <p class="cs-big rv">Opening paragraph: the context and the gap the brand was facing before we started.</p>
-        <h2 class="cs-h rv">[Brand] was built to <em>change that.</em></h2>
+        <p class="cs-big rv">Launching a matcha brand in Chennai is a bold bet. This is a city that runs on filter coffee, strong, dark and served in steel tumblers.</p>
+        <h2 class="cs-h rv">Chã Wellness was built to <em>change that.</em></h2>
       </div>
       <div class="cs-side">
         <dl class="cs-meta rv">
@@ -1087,9 +1081,9 @@
           <div><dt>What we did</dt><dd data-join="services"></dd></div>
           <div><dt>Industry</dt><dd data-bind="industry"></dd></div>
         </dl>
-        <p class="rv">Paragraph on the launch, the people behind it and the ambition.</p>
-        <h3 class="cs-sub rv">The tagline, restated.</h3>
-        <p class="rv">Paragraph on what the brand covers and who it speaks to.</p>
+        <p class="rv">Chã started with a vision, a product and a deep conviction that Chennai was ready for a matcha brand that took wellness seriously. Everything else was built from the ground up.</p>
+        <h3 class="cs-sub rv">A matcha brand built from zero</h3>
+        <p class="rv">It speaks to people who care about what they put into their bodies, how it makes them feel, and how it looks on their feed while they do it.</p>
       </div>
     </div>
     <div class="cs-duo">
@@ -1112,13 +1106,13 @@
     <div class="cs-grid">
       <h2 class="cs-h rv">Brand’s <em>requirements</em></h2>
       <div class="cs-body">
-        <p class="rv">Intro paragraph: what the brand asked us to deliver.</p>
+        <p class="rv">Zero followers. Zero content. No visual identity in the digital space. Chã needed all of it built from scratch.</p>
         <ul class="cs-list">
           <!-- REPEAT: requirement row -->
-          <li class="rv"><span class="n">01</span><p>Requirement statement goes here.</p></li>
-          <li class="rv"><span class="n">02</span><p>Requirement statement goes here.</p></li>
-          <li class="rv"><span class="n">03</span><p>Requirement statement goes here.</p></li>
-          <li class="rv"><span class="n">04</span><p>Requirement statement goes here.</p></li>
+          <li class="rv"><span class="n">01</span><p>A launch event that introduced Chã to the city as a full sensory experience.</p></li>
+          <li class="rv"><span class="n">02</span><p>Pop-ups and exhibitions that brought the first sip to the people ready for it.</p></li>
+          <li class="rv"><span class="n">03</span><p>A social media presence built from scratch: strategy, visual direction and voice.</p></li>
+          <li class="rv"><span class="n">04</span><p>Creator collaborations with voices the wellness community already trusts.</p></li>
         </ul>
       </div>
     </div>
@@ -1130,7 +1124,7 @@
   <div class="cs-wrap">
     <div class="cs-row">
       <h2 class="cs-h rv">Community building <em>from zero</em></h2>
-      <div class="cs-txt"><p class="rv">Paragraph on how the audience was built from scratch.</p></div>
+      <div class="cs-txt"><p class="rv">Pop-ups, exhibitions and events put the matcha in people’s hands. Creators chosen for genuine alignment shared what it actually felt like. The brief was simple: do not promote Chã, experience Chã.</p></div>
     </div>
   </div>
 </section>
@@ -1221,13 +1215,10 @@
   <div class="cs-wrap">
     <div class="cs-img rv"><div class="cs-reels"><div class="cs-reel"><video src="/case-study/media/cha/visuals/visual-9.mp4" muted loop playsinline preload="metadata"></video></div><div class="cs-reel"><video src="/case-study/media/cha/visuals/visual-video-3.mp4" muted loop playsinline preload="metadata"></video></div><div class="cs-reel"><video src="/case-study/media/cha/visuals/visual-8.mp4" muted loop playsinline preload="metadata"></video></div><div class="cs-reel"><video src="/case-study/media/cha/visuals/visual-7.mp4" muted loop playsinline preload="metadata"></video></div></div></div>
     <h2 class="cs-h rv">The <em>outcome</em></h2>
-    <div class="cs-stats">
-      <!-- REPEAT: stat card. PLACEHOLDER numbers: replace data-count / data-suffix -->
-      <div class="cs-stat rv"><span class="num" data-count="1.6" data-dec="1" data-suffix="M">0</span><b>Metric label</b><p>One line describing the metric.</p></div>
-      <div class="cs-stat rv"><span class="num" data-count="48" data-suffix="%">0</span><b>Metric label</b><p>One line describing the metric.</p></div>
-      <div class="cs-stat rv"><span class="num" data-count="12" data-suffix="K">0</span><b>Metric label</b><p>One line describing the metric.</p></div>
-      <div class="cs-stat rv"><span class="num" data-count="3.2" data-dec="1" data-suffix="x">0</span><b>Metric label</b><p>One line describing the metric.</p></div>
-      <div class="cs-stat rv"><span class="num" data-count="100" data-suffix="+">0</span><b>Metric label</b><p>One line describing the metric.</p></div>
+    <div class="cs-stats cs-stats--three">
+      <div class="cs-stat rv"><span class="num" data-count="4" data-suffix="x">0</span><b>Sales growth</b><p>Chã Wellness sales, scaled.</p></div>
+      <div class="cs-stat rv"><span class="num" data-count="360" data-suffix="°">0</span><b>Marketing</b><p>Branding, content, campaigns, events and website.</p></div>
+      <div class="cs-stat rv"><span class="num" data-count="1">0</span><b>Year together</b><p>From a blank digital canvas to a community.</p></div>
     </div>
   </div>
 </section>
@@ -1239,9 +1230,9 @@
       <h2 class="cs-h rv">Beyond the <em>numbers</em></h2>
       <div class="cs-cols">
         <!-- REPEAT: bold-lead paragraph -->
-        <p class="rv"><b>Bold lead-in.</b> Supporting sentence expanding on the qualitative win.</p>
-        <p class="rv"><b>Bold lead-in.</b> Supporting sentence expanding on the qualitative win.</p>
-        <p class="rv"><b>Bold lead-in.</b> Supporting sentence expanding on the qualitative win.</p>
+        <p class="rv"><b>They came back as a story.</b> People who tasted Chã at a pop-up told their friends about it that evening.</p>
+        <p class="rv"><b>It felt like discovery.</b> Creators shared their real experience, so the content never read as promotion.</p>
+        <p class="rv"><b>Advocates, not just followers.</b> The community took part in what Chã was becoming.</p>
       </div>
     </div>
   </div>
@@ -1252,9 +1243,9 @@
   <div class="cs-wrap">
     <h2 class="cs-h rv">All following <em>projects</em></h2>
     <!-- REPEAT: project row -->
-    <a href="#" class="cs-rel rv"><b>02</b><span>Next project name</span><em>↗</em></a>
-    <a href="#" class="cs-rel rv"><b>03</b><span>Next project name</span><em>↗</em></a>
-    <a href="#" class="cs-rel rv"><b>04</b><span>Next project name</span><em>↗</em></a>
+    <a href="/case-study/super-chennai" class="cs-rel rv"><b>02</b><span>Super Chennai</span><em>↗</em></a>
+    <a href="/case-study/dra" class="cs-rel rv"><b>03</b><span>DRA</span><em>↗</em></a>
+    <a href="/case-study/kkix" class="cs-rel rv"><b>04</b><span>KKIX Customs</span><em>↗</em></a>
   </div>
 </section>
 
@@ -1262,7 +1253,7 @@
 <section class="cs cs-cta" id="contact">
   <div class="cs-wrap">
     <h2 class="cs-h rv">Ready to<br>make some<br><em>noise?</em></h2>
-    <a href="#" class="cs-magnet" id="csMagnet"><span>Contact us</span></a>
+    <a href="/contact-us" class="cs-magnet" id="csMagnet"><span>Contact us</span></a>
   </div>
 </section>
 
@@ -1270,21 +1261,21 @@
 <footer class="cs-footer">
   <div class="cs-footer__grid">
     <div>
-      <a href="#" class="cs-logo" data-bind="logo" data-top></a>
-      <p class="cs-footer__tag">Agency tagline goes here.</p>
+      <a href="/" class="cs-logo" data-bind="logo"></a>
+      <p class="cs-footer__tag">Making consumer brands impossible to ignore</p>
     </div>
     <nav>
       <h4>Navigate</h4>
-      <ul><li><a href="#overview" data-go="#overview">About</a></li><li><a href="#challenge" data-go="#challenge">Services</a></li><li><a href="#related" data-go="#related">Works</a></li><li><a href="#">Careers</a></li><li><a href="#contact" data-go="#contact">Contact</a></li></ul>
+      <ul><li><a href="/about-us">About</a></li><li><a href="/our-services">Services</a></li><li><a href="/our-works">Works</a></li><li><a href="/careers">Careers</a></li><li><a href="/contact-us">Contact</a></li></ul>
     </nav>
     <div>
       <h4>Contact</h4>
-      <address>+00 00000 00000<br>Street address,<br>City, State</address>
-      <a href="#contact" class="cs-pill cs-pill--solid" data-go="#contact">Contact Us</a>
+      <address>1st floor, HM Centre,<br>Nungambakkam High Rd, Thousand Lights West,<br>Chennai - 600034</address>
+      <a href="/contact-us" class="cs-pill cs-pill--solid">Contact Us</a>
     </div>
     <div>
       <h4>Stay inspired</h4>
-      <ul><li><a href="#">LinkedIn</a></li><li><a href="#">Instagram</a></li><li><a href="#">Maps</a></li></ul>
+      <ul><li><a href="https://www.linkedin.com/company/cloutgency/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li><li><a href="https://www.instagram.com/cloutgency" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="https://maps.app.goo.gl/Gqdga13yKHVy3b7b7?g_st=ac" target="_blank" rel="noopener noreferrer">Maps</a></li></ul>
     </div>
   </div>
   <div class="cs-footer__bar"><span>© <span data-bind="logo"></span></span><a href="#" data-top>To top ↑</a></div>
@@ -1337,15 +1328,15 @@ const ITEMS = [
    ===================================================================== */
 const CONFIG = {
   logo:     "Cloutgency",
-  project:  "Project Name",
-  category: "Category",
+  project:  "Chã Wellness",
+  category: "Matcha & wellness",
   counter:  "01 / 16",
-  tagline:  "Tagline goes here. Short. Memorable.",
-  lede:     "How we took [brand] from [start point] to [headline result]",
-  services: ["Branding","Social media","Campaigns","Content"],      // "what we did"
-  industry: "Industry",
-  challenge:"Two-line summary of the challenge the brand came to us with.",
-  approach: "Two-line summary of how we approached it and what changed."
+  tagline:  "A feeling. A ritual. A community.",
+  lede:     "How we took Chã Wellness from zero followers to a wellness community, and scaled sales 4x",
+  services: ["Branding","E-commerce website","Social media","Influencer collaborations","Events and pop-ups"],      // "what we did"
+  industry: "Wellness, matcha",
+  challenge:"Introduce ceremonial grade matcha to a filter coffee city, with no followers, no content and no visual identity in place.",
+  approach: "We built the brand from scratch: launch event, pop-ups, social media, creator collaborations, campaigns and a conversion-focused website. Sales scaled 4x."
 };
 
 /* Content system (pinned phone section). One entry = one scroll step.
@@ -1359,25 +1350,25 @@ const BRAND_TINTS=["#FBD0E1","#B0DEF2","#D4B5D6","#3D5EAC","#007850"];
 const tintOf=o=>o.tint||BRAND_TINTS[Math.floor((o.hue??90)/10)%BRAND_TINTS.length];
 const SPEC_LABELS = { role:"Role", cadence:"Cadence", length:"Length", result:"Result" };
 const STEPS = [
-  { type:"reel", name:"Reel name", hue:100, tint:"#FBD0E1", media:["/case-study/media/cha/visuals/visual-video-2.mp4"],
-    role:"Reach", cadence:"[N]× per week", length:"[15–30] sec", result:"[Metric goes here]",
-    desc:"Short description of this format and the job it does in the strategy.",
+  { type:"reel", name:"Reels", hue:100, tint:"#FBD0E1", media:["/case-study/media/cha/visuals/visual-video-2.mp4"],
+    role:"Reach",
+    desc:"Ritual on film: pouring, whisking, the first sip. Reels bring new people to the brand.",
     notes:[
       { side:"l", x:12, y:11, k:"Hook",         t:"The first 3 seconds: the reason to stay." },
       { side:"r", x:93, y:60, k:"Engagement",   t:"Built-in prompts to share, save or comment." },
       { side:"l", x:10, y:81, k:"Caption + CTA", t:"One line of context, one clear action." }
     ] },
-  { type:"carousel", name:"Carousel name", hue:75, tint:"#B0DEF2", media:["/case-study/media/cha/tiles/cha-matcha-curious.jpg","/case-study/media/cha/tiles/cha-l-theanine.jpg","/case-study/media/cha/tiles/cha-umami.jpg"],
-    role:"Engage", cadence:"[N]× per week", length:"[5–8] slides", result:"[Metric goes here]",
-    desc:"Short description of this format and the job it does in the strategy.",
+  { type:"carousel", name:"Carousels", hue:75, tint:"#B0DEF2", media:["/case-study/media/cha/tiles/cha-matcha-curious.jpg","/case-study/media/cha/tiles/cha-l-theanine.jpg","/case-study/media/cha/tiles/cha-umami.jpg"],
+    role:"Engage",
+    desc:"Swipe-through posts that explain matcha, one idea per slide.",
     notes:[
       { side:"l", x:10, y:25, k:"Cover slide",  t:"One idea, one headline. The scroll-stopper." },
       { side:"r", x:92, y:42, k:"Swipe path",   t:"Each slide earns the next swipe." },
       { side:"l", x:46, y:63, k:"Save trigger", t:"The last slide asks for a save or share." }
     ] },
-  { type:"static", name:"Static post name", hue:130, tint:"#D4B5D6", media:["/case-study/media/cha/tiles/cha-sippi-cup.jpg"],
-    role:"Convert", cadence:"[N]× per week", length:"Single frame", result:"[Metric goes here]",
-    desc:"Short description of this format and the job it does in the strategy.",
+  { type:"static", name:"Static posts", hue:130, tint:"#D4B5D6", media:["/case-study/media/cha/tiles/cha-sippi-cup.jpg"],
+    role:"Convert", length:"Single frame",
+    desc:"One strong image for a product, a drop or an event.",
     notes:[
       { side:"l", x:12, y:38, k:"Visual anchor", t:"One image that carries the whole message." },
       { side:"r", x:90, y:68, k:"Action row",    t:"Where saves and shares are won." },

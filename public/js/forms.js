@@ -171,13 +171,37 @@ document.addEventListener('DOMContentLoaded', () => {
   // ─── Newsletter Form ────────────────────────────────────────────────────────
   const newsletterForm = document.getElementById('News_letter');
   if (newsletterForm) {
-    newsletterForm.addEventListener('submit', (e) => {
+    newsletterForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (newsletterForm.dataset.sending) return;
       const parentWrap = newsletterForm.closest('.w-form') || newsletterForm.parentElement;
       const successBox = parentWrap.querySelector('.w-form-done');
-      newsletterForm.style.display = 'none';
-      if (successBox) successBox.style.display = 'block';
+      const failBox    = parentWrap.querySelector('.w-form-fail');
+      const emailInput = newsletterForm.querySelector('input[type="email"], input[name="email"]');
+      if (failBox) failBox.style.display = 'none';
+      newsletterForm.dataset.sending = '1';
+      try {
+        // Sign-ups land in the same leads list as the contact form
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Newsletter subscriber',
+            email: emailInput ? emailInput.value.trim() : '',
+            service: 'Newsletter',
+            message: 'Newsletter sign-up from the home page.',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || 'Sign-up failed');
+        newsletterForm.style.display = 'none';
+        if (successBox) successBox.style.display = 'block';
+      } catch (err) {
+        if (failBox) failBox.style.display = 'block';
+      } finally {
+        delete newsletterForm.dataset.sending;
+      }
     });
   }
 

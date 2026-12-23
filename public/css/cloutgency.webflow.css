@@ -15225,9 +15225,9 @@ a {
 }
 
 .footer_v2 {
-  height: 400vh;
+  height: 180vh;
   margin-top: 0;
-  margin-bottom: 40px;
+  margin-bottom: 0;
   position: relative;
 }
 
@@ -24015,4 +24015,12 @@ a {
   font-weight: 400 700;
   font-style: italic;
   font-display: swap;
+}
+
+/* Footer on tablets and phones: same scroll-reveal as desktop (keep in step with views/partials/footer.ejs) */
+@media screen and (max-width: 991px) {
+  .footer-v2 { height: auto; min-height: 0; overflow: visible; }
+  .footer_v2 { height: 180vh; min-height: 0; margin-bottom: 0; padding: 0; overflow: visible; }
+  .footer_v2_wraper { height: 100vh; height: 100dvh; position: sticky; top: 0; justify-content: flex-end; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .footer_wraper { display: none; }
 }

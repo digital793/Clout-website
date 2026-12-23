@@ -5,7 +5,7 @@
   const tags = Array.isArray(item.tags) ? item.tags : [];
   const cardClass = index % 2 === 0 ? 'left_card_wraper_ourwork' : 'right_card_wraper_ourwork';
 %>
-<a data-work-card="<%= item.id %>" cursor-text="<%= item.client || '' %>" href="<%= item.link || '#' %>" class="<%= cardClass %> w-inline-block">
+<a data-work-card="<%= item.id %>" cursor-text="<%= item.client || '' %>" <% if (item.link && item.link !== '#') { %>href="<%= item.link %>"<% } %> class="<%= cardClass %> w-inline-block">
   <div filter-item="<%= item.category || '' %>" class="filter-card">
     <div class="card_image_wraper">
       <img src="<%= item.image %>" loading="lazy" alt="<%= item.client || item.title %>" class="image-205 sample">
