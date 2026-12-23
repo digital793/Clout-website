@@ -24024,3 +24024,8 @@ a {
   .footer_v2_wraper { height: 100vh; height: 100dvh; position: sticky; top: 0; justify-content: flex-end; padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
   .footer_wraper { display: none; }
 }
+/* Phones: the original footer animation, as in views/partials/footer.ejs */
+@media screen and (max-width: 479px) {
+  .footer_v2 { height: 360vh; }
+  .footer_v2_logo_content { font-size: min(48px, 12.3vw); }
+}

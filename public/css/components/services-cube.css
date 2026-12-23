@@ -83,7 +83,7 @@
   background:var(--svc-yellow);color:var(--svc-ink);text-align:center;
   font-family:var(--svc-font);
 }
-.svc .card > *{position:absolute;left:0;right:0;margin:0;color:inherit;font-family:inherit;text-transform:none}
+.svc .card > *{position:absolute;left:0;right:0;margin:0;padding:0;color:inherit;font-family:inherit;text-transform:none}
 .svc .card__num{
   top:24%;transform:translateY(-50%);
   font-size:36cqmin;font-weight:700;line-height:1;letter-spacing:-.02em;
