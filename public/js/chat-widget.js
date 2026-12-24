@@ -221,7 +221,8 @@
     }
   `;
   /* keep "To top" clear of the chat button */
-  style.textContent += "#toTopBtn{left:auto!important;right:86px!important;bottom:22px!important}" +
+  style.textContent += "#toTopBtn{left:auto!important;right:86px!important;bottom:22px!important;background:rgba(17,17,17,.72)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)!important;border-radius:50px!important;padding:8px 12px!important;font:600 12px/21.12px Lufga,Arial,sans-serif!important;gap:2px!important}" +
+    "#toTopBtn span{font-size:16px!important;font-weight:600!important;line-height:1!important}" +
     "@media(max-width:768px){#toTopBtn{right:78px!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;transform:none!important}}";
   document.head.appendChild(style);
   document.body.insertAdjacentHTML("beforeend", `<div class="clout-wa-popup" id="cloutWaPopup" role="dialog" aria-label="Cloutgency WhatsApp Chat" aria-hidden="true">
